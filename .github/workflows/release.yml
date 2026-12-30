@@ -18,6 +18,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - name: Test the engine
+        working-directory: engine
+        run: |
+          npm ci
+          node --test tests/*.test.mjs
       - name: Test and build the planner
         working-directory: explorer
         run: |
