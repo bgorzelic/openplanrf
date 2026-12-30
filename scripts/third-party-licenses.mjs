@@ -8,6 +8,7 @@ const parts = [['OpenplanRF', `${read('NOTICE')}\n\n${read('LICENSE')}`]];
 // esbuild only builds the apps and is not part of them.
 const SKIP = /^(@esbuild\/|esbuild$|@napi-rs\/)/;
 // Packages that ship no license file: the text from their source repository, kept in scripts/license-texts/ with its address.
+// A first line "License: ..." there replaces the label from package.json, for a package whose declared license is not the one its content is under.
 const kept = (name) => { const p = `scripts/license-texts/${name.replace('/', '__')}.txt`; return existsSync(join(root, p)) ? read(p) : null; };
 for (const app of ['explorer', 'importer']) {
   const lock = JSON.parse(read(`${app}/package-lock.json`)).packages;
@@ -20,7 +21,7 @@ for (const app of ['explorer', 'importer']) {
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')), kind = pkg.license ?? pkg.licenses?.map((l) => l.type).join(', ');
     const text = file ? readFileSync(join(dir, file), 'utf8').trim() : kept(name);
     if (!text) throw new Error(`${name} ships no license file: add its text as scripts/license-texts/${name.replace('/', '__')}.txt`);
-    parts.push([`${name} ${info.version} (${kind ?? 'see text'})`, text]);
+    parts.push([`${name} ${info.version} (${(!file && text.match(/^License: (.+)/)?.[1]) || (kind ?? 'see text')})`, text]);
   }
 }
 for (const f of readdirSync(join(root, 'fonts/licenses')).sort()) parts.push([`Typeface: ${f.replace('-OFL.txt', '')}`, read(`fonts/licenses/${f}`)]);
