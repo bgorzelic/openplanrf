@@ -38,6 +38,8 @@ Wi-Fi planning tools tend to be either free and tied to one vendor's hardware, o
 
 **No coding needed.** Download `openplanrf-planner.html` from the [latest release](https://github.com/bgorzelic/openplanrf/releases/latest) and open it in your browser (we test in Chrome). Sample buildings are already inside. To trace walls from PDF, DXF and IFC drawings, also try `openplanrf-importer.html`.
 
+Then follow the [user guide](docs/guide/README.md), starting with [your first design](docs/guide/first-design.md).
+
 **From source.** You need Git, Node.js 22 and Python 3.
 
 ```sh
