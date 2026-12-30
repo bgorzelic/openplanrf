@@ -4,7 +4,7 @@
 
 For engineers opening OpenplanRF for the first time. It assumes you know Wi-Fi, not this tool.
 
-Start with [Your first design](first-design.md). It uses a built-in sample, so you need no floor plan. To get the planner itself, see [Get it running](../../README.md#get-it-running).
+Start with [Your first design](first-design.md). It uses a built-in sample, so you need no floor plan. To get the planner itself, [download it](https://github.com/bgorzelic/openplanrf/releases/latest/download/openplanrf-planner.html) and open it in your browser.
 
 | Guide | Read it to |
 |---|---|

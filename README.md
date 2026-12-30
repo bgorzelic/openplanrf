@@ -1,84 +1,66 @@
-<p align="center">
-  <img src="brand/openplanrf-mark.svg" width="88" alt="">
-</p>
-
-<h1 align="center">OpenplanRF</h1>
-
-<p align="center">
-  <b>Free, open, vendor-neutral Wi-Fi design that runs in your browser.</b><br>
-  Bring a floor plan. Get predicted coverage, a channel plan, design checks and a bill of materials, all from one model.
-</p>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.webp">
+    <img src="docs/images/banner-light.webp" alt="OpenplanRF: free, open Wi-Fi design for any vendor's hardware" width="100%">
+  </picture>
+</h1>
 
 <p align="center">
-  <a href="https://github.com/bgorzelic/openplanrf/actions/workflows/ci.yml"><img src="https://github.com/bgorzelic/openplanrf/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0F6E8C" alt="Apache 2.0 license"></a>
-  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-1E7A46" alt="Contributions welcome"></a>
+  Bring a floor plan. See predicted coverage in 2D and 3D, plan channels, check the design<br>and hand over a report with a bill of materials. It runs in your browser, with no account.
 </p>
 
 <p align="center">
-  <a href="https://github.com/bgorzelic/openplanrf/releases/latest"><b>Download</b></a> ·
-  <a href="#get-it-running">Get it running</a> ·
+  <a href="https://github.com/bgorzelic/openplanrf/releases/latest/download/openplanrf-planner.html"><img src="docs/images/download-button.png" height="46" alt="Download the planner"></a>
+</p>
+
+<p align="center">
+  One HTML file, 4 MB. Open it in your browser and pick a sample building.
+</p>
+
+<p align="center">
+  <a href="docs/guide/README.md">User guide</a> &nbsp;&nbsp;|&nbsp;&nbsp;
+  <a href="https://openplanrf.com">Website</a> &nbsp;&nbsp;|&nbsp;&nbsp;
+  <a href="ROADMAP.md">Roadmap</a> &nbsp;&nbsp;|&nbsp;&nbsp;
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/bgorzelic/openplanrf/releases/latest"><img src="https://img.shields.io/github/v/release/bgorzelic/openplanrf?color=0F6078&label=release" alt="Latest release"></a>
+  <a href="https://github.com/bgorzelic/openplanrf/actions/workflows/ci.yml"><img src="https://github.com/bgorzelic/openplanrf/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0F6078" alt="Apache 2.0 license"></a>
+</p>
+
+## Move an access point, see what it costs
+
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/coverage-dark.webp">
-  <img src="docs/images/coverage-light.webp" alt="The planner showing predicted 5 GHz coverage of a sample clinic: 31 access points on the plan, signal contours with their dBm values, and a list of the weakest rooms.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/move-an-access-point-dark.webp">
+  <img src="docs/images/move-an-access-point-light.webp" width="100%" alt="Animation: an access point is dragged out of a clinic's pharmacy. The pharmacy turns red, its level drops to -74 dBm and the share of the floor that meets -67 dBm falls from 99.9% to 98%. Then it is dragged back.">
 </picture>
 
-## Why this exists
+A sample clinic on 5 GHz. All levels on this page are predicted and uncalibrated.
 
-Wi-Fi planning tools tend to be either free and tied to one vendor's hardware, or neutral and sold by the seat. OpenplanRF is neutral and free, and you can open it up: every model is a published equation, every hardware value names its source or is labelled an assumption, and the code is here to check.
-
-- **One file, no account.** Each app is a single HTML file that works offline. Your plans stay on your machine unless you use a feature that goes online, such as address search or a model server you connect.
-- **Any vendor.** Design first, choose hardware later.
-- **Honest numbers.** Predictions say "uncalibrated" until you fit them to a survey of your building.
-
-## Get it running
-
-**No coding needed.** Download `openplanrf-planner.html` from the [latest release](https://github.com/bgorzelic/openplanrf/releases/latest) and open it in your browser (we test in Chrome). Sample buildings are already inside. To trace walls from PDF, DXF and IFC drawings, also try `openplanrf-importer.html`.
-
-Then follow the [user guide](docs/guide/README.md), starting with [your first design](docs/guide/first-design.md).
-
-**From source.** You need Git, Node.js 22 and Python 3.
-
-```sh
-git clone https://github.com/bgorzelic/openplanrf.git
-cd openplanrf/explorer
-npm ci
-python3 spec.py                                      # makes the demo campus
-node build.mjs model.json openplan-explorer.html     # builds the planner
-node serve.mjs                                       # http://localhost:4173
-```
-
-The importer builds the same way:
-
-```sh
-cd importer && npm ci && node build.mjs              # writes plan-import.html
-```
-
-## What it does
-
-| Step | What you get |
-|---|---|
-| **1. Floor plan** | Import a PNG or JPEG, describe the building in a sentence, or start from a sample. The importer reads PDF, DXF and IFC and traces the walls; the planner cannot open its files yet. |
-| **2. Access points** | Automatic placement, then drag any access point and watch the coverage change. |
-| **3. Coverage** | Heat maps on 2.4, 5 and 6 GHz, through walls and floors, indoors and out. It explains why a room is weak and measures a fix. |
-| **4. Checks** | Design rules for coverage, channels, power over Ethernet, cabling and more, with the problem shown on the plan. |
-| **5. Deliver** | A printable report, bill of materials and cabling sheet that follow the design. |
+## From floor plan to report
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/clinic-3d.webp" alt="The same clinic in the 3D view, with the roof off to show rooms, furniture and access points."></td>
-    <td width="50%"><img src="docs/images/report.webp" alt="The Deliver step: a bill of materials beside the printable design report."></td>
+    <td width="50%" valign="top"><img src="docs/images/step-floor-plan.webp" alt="An imported floor plan with eight detected rooms and a reference distance of 24 metres."><br><b>Bring in the building</b><br>Import a PNG or JPEG, describe the building in a sentence, or start from a sample. Walls and rooms are detected for you to check.</td>
+    <td width="50%" valign="top"><img src="docs/images/step-access-points.webp" alt="An office floor with access points placed and signal contours drawn. One proposed access point is marked new."><br><b>Place access points</b><br>Let the planner place them and assign channels, then drag any of them. Heat maps cover 2.4, 5 and 6 GHz, through walls and floors, indoors and out.</td>
   </tr>
   <tr>
-    <td align="center">Walk around the design in 3D</td>
-    <td align="center">Hand over a report anyone can price</td>
+    <td width="50%" valign="top"><img src="docs/images/step-fix.webp" alt="A proposed fix for a weak room, with before and after buttons and the predicted gain."><br><b>Fix what is weak</b><br>Ask why a room is weak and compare the fix before you apply it. Design rules check coverage, channels, power over Ethernet and cabling.</td>
+    <td width="50%" valign="top"><img src="docs/images/step-report.webp" alt="The bill of materials beside the first page of the wireless design report."><br><b>Hand it over</b><br>A printable report, bill of materials and cabling sheet that follow the design.</td>
   </tr>
 </table>
 
-**Ask** answers questions about the open design without a language model. You can connect one if you want: it works with any OpenAI-compatible server, and by default looks for one on your own computer.
+New here? [Your first design](docs/guide/first-design.md) walks through all four with a built-in sample.
+
+## Why this exists
+
+Wi-Fi planning tools tend to be either free and tied to one vendor's hardware, or neutral and sold by the seat. OpenplanRF is neutral and free, and you can open it up.
+
+- **Your plans stay with you.** The planner works offline. Nothing leaves your machine unless you use a feature that goes online, such as address search or a model server you connect.
+- **Any vendor.** Design first, choose hardware later.
+- **Numbers you can check.** Every model is a published equation, and every hardware value names its source or is labelled an assumption.
 
 ## Help build it
 
@@ -101,6 +83,31 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md). [ROADMAP.md](ROADMAP.md) lists wh
 - Channel tables follow US rules. Radar (DFS) rules cover the US and Europe.
 - Wall detection on pictures makes mistakes, and every detected wall starts as drywall. Check it.
 - A predicted design does not replace a validation survey.
+
+## Other ways to run it
+
+**PDF, DXF and IFC drawings.** [Download the importer](https://github.com/bgorzelic/openplanrf/releases/latest/download/openplanrf-importer.html) (17 MB). It traces the walls and saves its own project file. The planner cannot open that file yet.
+
+**From source.** You need Git, Node.js 22 and Python 3.
+
+```sh
+git clone https://github.com/bgorzelic/openplanrf.git
+cd openplanrf/explorer
+npm ci
+python3 spec.py                                      # makes the demo campus
+node build.mjs model.json openplan-explorer.html     # builds the planner
+node serve.mjs                                       # http://localhost:4173
+```
+
+The importer builds the same way:
+
+```sh
+cd importer && npm ci && node build.mjs              # writes plan-import.html
+```
+
+**With a language model.** Ask answers questions about the open design without one. You can connect any OpenAI-compatible server if you want; by default it looks for one on your own computer.
+
+**Checksums and licenses** for the downloads are on the [release page](https://github.com/bgorzelic/openplanrf/releases/latest). We test in Chrome.
 
 ## How the numbers are made
 
