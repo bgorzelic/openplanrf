@@ -7,7 +7,8 @@ const root = join(import.meta.dirname, '..'), read = (p) => readFileSync(join(ro
 const parts = [['OpenplanRF', `${read('NOTICE')}\n\n${read('LICENSE')}`]];
 // esbuild only builds the apps and is not part of them.
 const SKIP = /^(@esbuild\/|esbuild$|@napi-rs\/)/;
-// The English OCR model package ships no license file; its package.json says what applies.
+// Packages that ship no license file: the text from their source repository, kept in scripts/license-texts/ with its address.
+const kept = (name) => { const p = `scripts/license-texts/${name.replace('/', '__')}.txt`; return existsSync(join(root, p)) ? read(p) : null; };
 for (const app of ['explorer', 'importer']) {
   const lock = JSON.parse(read(`${app}/package-lock.json`)).packages;
   for (const [path, info] of Object.entries(lock)) {
@@ -17,8 +18,9 @@ for (const app of ['explorer', 'importer']) {
     if (!existsSync(dir)) { if (info.optional) continue; throw new Error(`${app}/${path} is not installed: run npm ci`); }
     const file = readdirSync(dir).find((f) => /^(licen[cs]e|copying)/i.test(f));
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')), kind = pkg.license ?? pkg.licenses?.map((l) => l.type).join(', ');
-    if (!file && !kind) throw new Error(`no license found for ${name}`);
-    parts.push([`${name} ${info.version} (${kind ?? 'see text'})`, file ? readFileSync(join(dir, file), 'utf8').trim() : `The package declares "${kind}" and includes no license file. Source: https://www.npmjs.com/package/${name}`]);
+    const text = file ? readFileSync(join(dir, file), 'utf8').trim() : kept(name);
+    if (!text) throw new Error(`${name} ships no license file: add its text as scripts/license-texts/${name.replace('/', '__')}.txt`);
+    parts.push([`${name} ${info.version} (${kind ?? 'see text'})`, text]);
   }
 }
 for (const f of readdirSync(join(root, 'fonts/licenses')).sort()) parts.push([`Typeface: ${f.replace('-OFL.txt', '')}`, read(`fonts/licenses/${f}`)]);

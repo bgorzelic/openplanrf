@@ -8,7 +8,7 @@ The built single-file apps bundle these third-party packages, unmodified, under 
 - @noble/hashes (MIT), https://github.com/paulmillr/noble-hashes
 - fflate (MIT), https://github.com/101arrowz/fflate
 - pdfjs-dist (Apache-2.0), https://github.com/mozilla/pdf.js
-- tesseract.js (Apache-2.0) and @tesseract.js-data/eng (MIT), https://github.com/naptha/tesseract.js
+- tesseract.js (Apache-2.0) and @tesseract.js-data/eng (package declares MIT, its source repository Apache-2.0), https://github.com/naptha/tesseract.js
 - web-ifc (MPL-2.0, file-level copyleft; source at https://github.com/ThatOpen/engine_web-ifc)
 - esbuild (MIT), build-time only
 
