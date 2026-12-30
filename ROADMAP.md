@@ -7,6 +7,7 @@ What we want to build next. Nothing here is finished or has a date. To help with
 - **Open imported drawings.** The importer traces walls and rooms from PDF, DXF and IFC files, but the planner can't open the result yet.
 - **Load real access points.** The [profile format](engine/profiles/SCHEMA.md) is ready. Still to do: read a profile into the planner, and collect sourced profiles.
 - **Share projects with a team.** Today a project is passed on as a backup file. See [what has to stay true](CONTRIBUTING.md#build-project-sharing-for-teams).
+- **Narrow down a capture.** Open a Wi-Fi capture in the browser, press one button to keep only the resent data frames, and see which device sent them. The planner would then show the access point involved on the floor plan. The file stays on your computer. The idea of hiding everything but the frames that matter comes from [Keith Parsons](https://www.linkedin.com/in/keithrparsons/) and the free WLAN Pros profile for Wireshark, which does this today.
 - **Channel tables for more countries.** They follow US rules today.
 
 ## Companion field app
