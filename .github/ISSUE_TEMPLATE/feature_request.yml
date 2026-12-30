@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest a capability for the designer, importer or engine.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The design task, and where the tool gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help
+      description: Describe the behaviour you want. If it rests on a standard or a published model, name it.
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Links to the standard, datasheet or paper behind any number in the request. Leave blank if none.
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Private data
+      options:
+        - label: I have not attached a customer floor plan, survey file or capture.
+          required: true

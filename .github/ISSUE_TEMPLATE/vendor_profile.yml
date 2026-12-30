@@ -1,0 +1,34 @@
+name: Vendor profile or hardware value
+description: Propose a new AP, switch or antenna profile, or correct an existing value
+labels: [vendor-profile]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every hardware value needs a source: a datasheet or FCC filing. Anything else is labelled an assumption. Please give the quote verbatim so it can be checked mechanically.
+  - type: input
+    id: device
+    attributes:
+      label: Vendor and model
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Source URL (datasheet or FCC filing)
+    validations:
+      required: true
+  - type: input
+    id: accessed
+    attributes:
+      label: Date you accessed it
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
+  - type: textarea
+    id: values
+    attributes:
+      label: Values and the verbatim quote for each
+      description: 'One line per value, for example: 5 GHz max conducted power 23 dBm, with the quote from the source.'
+    validations:
+      required: true

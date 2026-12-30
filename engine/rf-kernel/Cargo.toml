@@ -1,0 +1,21 @@
+[package]
+name = "openplan-rf-kernel"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Offline direct-path multi-wall RF kernel for Openplan RF. Predictions are uncalibrated."
+publish = false
+
+[lib]
+name = "openplan_rf_kernel"
+path = "src/lib.rs"
+
+[[bin]]
+name = "openplan-rf"
+path = "src/main.rs"
+
+# No third-party dependencies on purpose: see README.md ("Dependencies").
+[dependencies]
+
+[profile.release]
+opt-level = 3

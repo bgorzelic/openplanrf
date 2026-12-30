@@ -1,0 +1,153 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+      - run: npm ci
+        working-directory: engine
+      - run: node --test tests/*.test.mjs
+        working-directory: engine
+
+  explorer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: explorer/package-lock.json
+      - run: npm ci
+        working-directory: explorer
+      - name: Generate the synthetic demo campus
+        run: python3 spec.py
+        working-directory: explorer
+      - name: Build the single-file explorer
+        run: node build.mjs model.json openplan-explorer.html
+        working-directory: explorer
+      - run: node --test tests/*.test.mjs
+        working-directory: explorer
+      - uses: actions/upload-artifact@v7
+        with:
+          name: openplan-explorer
+          path: explorer/openplan-explorer.html
+          retention-days: 7
+
+  e2e:
+    needs: explorer
+    runs-on: ubuntu-latest
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests-e2e/package-lock.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: openplan-explorer
+          path: explorer
+      - run: npm ci
+        working-directory: tests-e2e
+      - run: npx playwright install --with-deps chromium
+        working-directory: tests-e2e
+      - run: npm test
+        working-directory: tests-e2e
+
+  importer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: importer/package-lock.json
+      - run: npm ci
+        working-directory: importer
+      - run: node --test tests/*.test.mjs
+        working-directory: importer
+      - name: Build the single-file importer (about 16 MB with OCR)
+        run: node build.mjs openplan-importer.html
+        working-directory: importer
+      - uses: actions/upload-artifact@v7
+        with:
+          name: openplan-importer
+          path: importer/openplan-importer.html
+          retention-days: 7
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  feedback-policy:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: feedback_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@v7
+      - run: psql -h localhost -U postgres -d feedback_test -f supabase/tests/feedback-policy.sql
+
+  rf-kernel:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engine/rf-kernel
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

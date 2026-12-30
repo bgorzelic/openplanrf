@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /engine
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /explorer
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /importer
+    schedule:
+      interval: monthly

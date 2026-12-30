@@ -1,0 +1,14 @@
+{
+  "name": "openplan-wlan",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "gate": "vercel dev --listen 3210",
+    "build": "node site/build.mjs",
+    "test": "node --test site/tests/*.test.mjs"
+  },
+  "dependencies": {
+    "jose": "^6.2.18"
+  }
+}

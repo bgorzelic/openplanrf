@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Enabled with: git config core.hooksPath .githooks   (bypass once with: git commit --no-verify)
+exec "$(git rev-parse --show-toplevel)/scripts/check.sh" --fast

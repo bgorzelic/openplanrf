@@ -1,0 +1,75 @@
+# Contributing to OpenplanRF
+
+Thanks for helping. Bug reports, hardware data and survey readings matter as much as code.
+
+- [Report what breaks](#report-what-breaks)
+- [Add a real access point](#add-a-real-access-point)
+- [Share survey readings](#share-survey-readings)
+- [Build project sharing for teams](#build-project-sharing-for-teams)
+- [Change the code](#change-the-code)
+
+## Five rules for everything
+
+1. **Vendor-neutral.** No vendor branding in the product. Product names appear only to describe compatibility.
+2. **Every hardware value has a source.** Give a datasheet or FCC filing, with its link and the date you read it. Anything else is labelled an assumption.
+3. **No private data.** Never post a customer's floor plan, capture or survey file, in code, an issue or a screenshot. Redraw the problem as a made-up example.
+4. **Honest numbers.** Predictions are called uncalibrated until they are fitted to readings from that building.
+5. **Your own work only.** Nothing taken from another product: no code, screenshots, help text, equipment libraries or material tables, and nothing learned by taking its app apart or against its terms. Published standards, datasheets and papers are fine, with a link.
+
+## Report what breaks
+
+[Open a bug report](https://github.com/bgorzelic/openplanrf/issues/new?template=bug_report.yml). Say what you did, what you expected and what happened. If it happens in one of the built-in samples, name the sample.
+
+For a security problem, follow [SECURITY.md](SECURITY.md) instead.
+
+## Add a real access point
+
+The planner ships with typical values because nobody has added sourced ones yet. The format is ready; loading a profile into the planner is not built, and is a good project for someone who writes code.
+
+1. Find the maker's datasheet and, for antenna gain and power, the FCC filing.
+2. Open a [Vendor profile issue](https://github.com/bgorzelic/openplanrf/issues/new?template=vendor_profile.yml) with each value, its link, the date you read it and the exact words it came from. That is enough.
+3. If you prefer a pull request, add `engine/profiles/<vendor>/<model>.json` in the format of [engine/profiles/SCHEMA.md](engine/profiles/SCHEMA.md). A value you cannot find is `null` with a note, never a guess. `engine/tools/verify-profile.mjs` checks that each quote is in its source.
+
+## Share survey readings
+
+Readings from real buildings show how far off the predictions are. Only share a building you have permission to publish.
+
+Use the [Survey readings issue](https://github.com/bgorzelic/openplanrf/issues/new?template=survey_readings.yml) and attach a CSV with these columns:
+
+| Column | Meaning |
+|---|---|
+| `x_m`, `y_m` | Position in meters, from a corner of the floor you choose |
+| `floor` | Floor number, 1 if left out |
+| `band` | `2.4`, `5` or `6` |
+| `rssi` | Signal in dBm, such as `-62` |
+| `ap` | An invented name for the access point, such as `AP-1` |
+
+Also give each access point's position, height, transmit power and model, and a simple redrawn plan of the walls with their materials.
+
+**Remove first:** the building's name and address, network names, MAC addresses (BSSIDs), GPS positions, room names that identify a place, and people's names. Photos and exported survey projects often carry these too, so don't attach them.
+
+## Build project sharing for teams
+
+Today a project lives in one browser, and people pass designs around with **Back up** and **Restore**, which write and read one JSON file (`explorer/src/backup.js`). Sharing live projects is not designed yet. Before writing code, open a feature request with how you would do it. Two things have to stay true: the planner still works offline from one file, and nothing leaves a user's machine unless they choose it.
+
+## Change the code
+
+You need Node.js 22 and Python 3. Rust is only needed for `engine/rf-kernel`.
+
+```sh
+(cd engine && npm ci && node --test tests/*.test.mjs)
+(cd explorer && npm ci && python3 spec.py && node build.mjs model.json openplan-explorer.html && node --test tests/*.test.mjs)
+(cd importer && npm ci && node --test tests/*.test.mjs && node build.mjs)
+npm ci && npm test        # sign-in gate for the hosted build
+```
+
+If the heat map speed test fails on a slow or busy computer, put `CI=1` in front of the test command. The same tests run on every pull request, along with the browser tests ([tests-e2e/README.md](tests-e2e/README.md)), the Rust checks and a secret scan. `scripts/check.sh` runs most of them in one go; it needs [gitleaks](https://github.com/gitleaks/gitleaks).
+
+1. For anything bigger than a small fix, open an issue first so we agree on the direction.
+2. Branch from `main` and add or update tests with the change.
+3. Prefer checks against published references over snapshots.
+4. Open a pull request and fill in the checklist.
+
+[AGENTS.md](AGENTS.md) has the short rules for coding agents. Its "one owner per path" rule is about the maintainer's own agents: you can propose a change to any folder. [DECISIONS.md](DECISIONS.md) says why the larger choices were made, and [DESIGN.md](DESIGN.md) covers how the apps look.
+
+Contributions are accepted under the project's Apache-2.0 license (section 5). There is no separate agreement to sign.

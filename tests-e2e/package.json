@@ -1,0 +1,13 @@
+{
+  "name": "openplan-wlan-tests-e2e",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build:explorer": "cd ../explorer && node build.mjs model.json openplan-explorer.html",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1"
+  }
+}

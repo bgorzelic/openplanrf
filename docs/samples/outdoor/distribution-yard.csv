@@ -1,0 +1,95 @@
+x_m,y_m,floor,band,rssi,ap,zone,height_m,latitude,longitude,timestamp,client,survey,los_observed,adapter,bssid,channel,width_mhz,method,weather,temperature_c,wind_mps,notes
+# SYNTHETIC walk-test readings for the example project. Model prediction plus seeded noise. Not measurements. For trying the import and report only. Regenerate with scripts/gen-outdoor-samples.mjs
+76,6,1,5,-59,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:00Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+76,12,1,5,-59,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:02Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+76,18,1,5,-61,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:04Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+76,24,1,5,-50,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:06Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+76,30,1,5,-50,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:08Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+76,36,1,5,-55,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:10Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+76,42,1,5,-60,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:12Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+76,48,1,5,-59,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:14Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+82,48,1,5,-64,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:16Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+82,42,1,5,-57,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:18Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+82,36,1,5,-51,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:20Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+82,30,1,5,-57,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:22Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+82,24,1,5,-50,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:24Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+82,18,1,5,-56,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:26Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+82,12,1,5,-62,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:28Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+82,6,1,5,-63,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:30Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+88,6,1,5,-63,N-A1-AP-31,Loading apron,1,,,2026-10-01T12:00:32Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+88,12,1,5,-61,N-A1-AP-31,Loading apron,1,,,2026-10-01T12:00:34Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+88,18,1,5,-61,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:36Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+88,24,1,5,-62,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:38Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+88,30,1,5,-60,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:40Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+88,36,1,5,-57,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:42Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+88,42,1,5,-60,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:44Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+88,48,1,5,-63,N-A1-AP-30,Loading apron,1,,,2026-10-01T12:00:46Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+94,6,1,5,-67,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:00:48Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+94,12,1,5,-58,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:00:50Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+94,18,1,5,-54,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:00:52Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+94,24,1,5,-58,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:00:54Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+94,30,1,5,-58,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:00:56Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+94,36,1,5,-58,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:00:58Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+94,42,1,5,-60,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:00Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+100,42,1,5,-61,N-A1-AP-32,Truck staging yard,1,,,2026-10-01T12:01:02Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+100,36,1,5,-57,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:04Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+100,30,1,5,-61,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:06Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+100,24,1,5,-54,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:08Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+100,18,1,5,-59,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:10Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+100,12,1,5,-50,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:12Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+100,6,1,5,-60,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:14Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+106,6,1,5,-57,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:16Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+106,12,1,5,-62,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:18Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+106,18,1,5,-55,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:20Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+106,24,1,5,-54,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:22Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+106,30,1,5,-53,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:24Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+106,36,1,5,-55,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:26Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+106,42,1,5,-57,N-A1-AP-32,Truck staging yard,1,,,2026-10-01T12:01:28Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+112,42,1,5,-57,N-A1-AP-32,Truck staging yard,1,,,2026-10-01T12:01:30Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+112,36,1,5,-59,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:32Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+112,30,1,5,-54,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:34Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+112,24,1,5,-52,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:36Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+112,18,1,5,-59,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:38Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+112,12,1,5,-53,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:40Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+112,6,1,5,-62,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:42Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+118,6,1,5,-60,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:44Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+118,12,1,5,-59,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:46Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+118,18,1,5,-57,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:48Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+118,24,1,5,-58,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:50Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+118,30,1,5,-57,N-A1-AP-31,Truck staging yard,1,,,2026-10-01T12:01:52Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+118,36,1,5,-58,N-A1-AP-32,Truck staging yard,1,,,2026-10-01T12:01:54Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+118,42,1,5,-53,N-A1-AP-32,Truck staging yard,1,,,2026-10-01T12:01:56Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+94,48,1,5,-59,N-A1-AP-32,Vehicle gate,1,,,2026-10-01T12:01:58Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+100,48,1,5,-58,N-A1-AP-32,Vehicle gate,1,,,2026-10-01T12:02:00Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+106,48,1,5,-53,N-A1-AP-32,Vehicle gate,1,,,2026-10-01T12:02:02Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+112,48,1,5,-49,N-A1-AP-32,Vehicle gate,1,,,2026-10-01T12:02:04Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+6,56,1,5,-63,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:06Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+6,62,1,5,-65,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:08Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+6,68,1,5,-67,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:10Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+12,68,1,5,-62,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:12Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+12,62,1,5,-65,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:14Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+12,56,1,5,-63,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:16Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+18,56,1,5,-55,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:18Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+18,62,1,5,-57,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:20Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+18,68,1,5,-65,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:22Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+24,68,1,5,-64,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:24Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+24,62,1,5,-51,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:26Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+24,56,1,5,-55,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:28Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+30,56,1,5,-56,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:30Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+30,62,1,5,-56,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:32Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+30,68,1,5,-58,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:34Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+36,68,1,5,-56,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:36Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+36,62,1,5,-48,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:38Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+36,56,1,5,-48,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:40Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+42,56,1,5,-54,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:42Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+42,62,1,5,-57,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:44Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+42,68,1,5,-59,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:46Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+48,68,1,5,-59,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:48Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+48,62,1,5,-57,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:50Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+48,56,1,5,-55,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:52Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+54,56,1,5,-62,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:54Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+54,62,1,5,-66,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:56Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+54,68,1,5,-64,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:02:58Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+60,68,1,5,-63,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:03:00Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+60,62,1,5,-64,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:03:02Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC
+60,56,1,5,-57,N-A1-AP-33,Staff parking,1,,,2026-10-01T12:03:04Z,handset,Synthetic walk 1,yes,synthetic,,,,walking,clear,18,1,SYNTHETIC

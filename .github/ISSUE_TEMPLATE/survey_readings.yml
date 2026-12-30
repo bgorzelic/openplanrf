@@ -1,0 +1,45 @@
+name: Survey readings
+description: Share signal readings from a real building to check the predictions
+labels: [survey-data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Please remove the building's name and address, network names, MAC addresses, GPS positions and people's names before you attach anything. The columns are described in CONTRIBUTING.md.
+  - type: textarea
+    id: building
+    attributes:
+      label: The building, in general terms
+      description: Type, number of floors, wall materials. No name or address.
+      placeholder: Two-storey school, painted block walls between classrooms
+    validations:
+      required: true
+  - type: textarea
+    id: aps
+    attributes:
+      label: Access points
+      description: For each one, its invented name, position in meters, height, model and transmit power per band.
+    validations:
+      required: true
+  - type: textarea
+    id: readings
+    attributes:
+      label: Readings and redrawn plan
+      description: Attach or paste the CSV (x_m, y_m, floor, band, rssi, ap) and a simple redrawn plan.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device or adapter that took the readings
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Before you post
+      options:
+        - label: I have permission to publish these readings, and they may be used and shared under Apache-2.0.
+          required: true
+        - label: I removed names, addresses, network names, MAC addresses and GPS positions.
+          required: true

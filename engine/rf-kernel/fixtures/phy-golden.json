@@ -1,0 +1,43 @@
+{
+  "format": "openplan.phy-golden/1",
+  "about": "Published PHY values that both engine/src/phy.mjs and the Rust wlan/nr modules must reproduce. Each row names its source. Rates are compared within 0.06 Mbps because published tables round to 0.1.",
+  "rates": [
+    {"gen": "ht",  "width": 20,  "nss": 1,  "mcs": 7,  "gi": 0.8, "mbps": 65.0,    "source": "Cisco MCS index 802.11n/ac table"},
+    {"gen": "ht",  "width": 20,  "nss": 1,  "mcs": 7,  "gi": 0.4, "mbps": 72.2,    "source": "Cisco MCS index 802.11n/ac table"},
+    {"gen": "ht",  "width": 40,  "nss": 2,  "mcs": 7,  "gi": 0.8, "mbps": 270.0,   "source": "Cisco MCS index 802.11n/ac table"},
+    {"gen": "vht", "width": 80,  "nss": 2,  "mcs": 0,  "gi": 0.8, "mbps": 58.5,    "source": "Cisco MCS index 802.11n/ac table"},
+    {"gen": "vht", "width": 80,  "nss": 1,  "mcs": 9,  "gi": 0.4, "mbps": 433.3,   "source": "Cisco table; NI 802.11ax introduction"},
+    {"gen": "vht", "width": 80,  "nss": 2,  "mcs": 9,  "gi": 0.4, "mbps": 866.7,   "source": "Cisco MCS index 802.11n/ac table"},
+    {"gen": "vht", "width": 20,  "nss": 3,  "mcs": 9,  "gi": 0.8, "mbps": 260.0,   "source": "Cisco MCS index 802.11n/ac table"},
+    {"gen": "vht", "width": 20,  "nss": 3,  "mcs": 9,  "gi": 0.4, "mbps": 288.9,   "source": "Cisco MCS index 802.11n/ac table"},
+    {"gen": "vht", "width": 160, "nss": 3,  "mcs": 8,  "gi": 0.4, "mbps": 2340.0,  "source": "Cisco MCS index 802.11n/ac table"},
+    {"gen": "vht", "width": 160, "nss": 4,  "mcs": 8,  "gi": 0.4, "mbps": 3120.0,  "source": "Cisco 802.11ac MCS rates (community document 3155920)"},
+    {"gen": "vht", "width": 160, "nss": 8,  "mcs": 9,  "gi": 0.4, "mbps": 6933.3,  "source": "NI 802.11ax introduction"},
+    {"gen": "he",  "width": 20,  "nss": 1,  "mcs": 0,  "gi": 0.8, "mbps": 8.6,     "source": "derived: 234 x 1 x 1/2 / 13.6 us"},
+    {"gen": "he",  "width": 80,  "nss": 1,  "mcs": 11, "gi": 0.8, "mbps": 600.5,   "source": "NI 802.11ax introduction (prints 600.4, truncated)"},
+    {"gen": "he",  "width": 160, "nss": 8,  "mcs": 11, "gi": 0.8, "mbps": 9607.8,  "source": "NI 802.11ax introduction"},
+    {"gen": "eht", "width": 320, "nss": 16, "mcs": 13, "gi": 0.8, "mbps": 46117.6, "source": "TU Berlin telecom book: maximum PHY rate exceeding 46 Gbps"}
+  ],
+  "invalid": [
+    {"gen": "vht", "width": 20,  "nss": 1, "mcs": 9, "source": "Wireshark bug 12591 (802.11ac-2013 Tables 22-30..22-35); Cisco table n/a"},
+    {"gen": "vht", "width": 20,  "nss": 2, "mcs": 9, "source": "Cisco table n/a"},
+    {"gen": "vht", "width": 80,  "nss": 3, "mcs": 6, "source": "Cisco table n/a; IEEE 802.11-11/0577"},
+    {"gen": "vht", "width": 80,  "nss": 7, "mcs": 6, "source": "IEEE 802.11-11/0577r1 (row left blank)"},
+    {"gen": "vht", "width": 80,  "nss": 6, "mcs": 9, "source": "RF Wireless World 802.11ac data rates"},
+    {"gen": "vht", "width": 160, "nss": 3, "mcs": 9, "source": "Cisco table n/a; RF Wireless World"}
+  ],
+  "sensitivity": [
+    {"gen": "vht", "width": 20,  "mcs": 0,  "dbm": -82, "source": "IEEE 802.11-2020 Table 21-25 via MathWorks"},
+    {"gen": "vht", "width": 80,  "mcs": 8,  "dbm": -53, "source": "IEEE 802.11-24/2043r0 Table 38-xx1 (256-QAM 3/4 row)"},
+    {"gen": "he",  "width": 20,  "mcs": 11, "dbm": -52, "source": "IEEE 802.11-18/0868r0"},
+    {"gen": "eht", "width": 20,  "mcs": 13, "dbm": -46, "source": "IEEE 802.11-24/2043r0; RF Wireless World Wi-Fi 7 table"},
+    {"gen": "eht", "width": 320, "mcs": 13, "dbm": -34, "source": "RF Wireless World Wi-Fi 7 table"},
+    {"gen": "eht", "width": 320, "mcs": 12, "dbm": -37, "source": "RF Wireless World Wi-Fi 7 table"}
+  ],
+  "nr": {
+    "peak": [{"layers": 4, "qm": 8, "scaling": 1.0, "channel_mhz": 100, "mu": 1, "oh": 0.14, "mbps": 2337.0, "source": "derived from TS 38.306 4.1.2 with N_RB 273"}],
+    "inh": [
+      {"d_m": 10, "fc_ghz": 3.6, "los_db": 60.83, "nlos_db": 69.45, "source": "derived from TR 38.901 Table 7.4.1-1"}
+    ]
+  }
+}

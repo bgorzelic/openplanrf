@@ -1,0 +1,9 @@
+{
+  "name": "openplan-engine",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "fflate": "^0.8.3"
+  }
+}

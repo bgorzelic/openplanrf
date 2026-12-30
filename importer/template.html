@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cpath%20fill=%22%231C1E26%22%20d=%22M0%200h64v64H0z%22/%3E%3Cpath%20fill=%22%23C8372D%22%20d=%22M8%208h48v48H8z%22/%3E%3Cpath%20fill=%22%23EE9B2E%22%20d=%22M8%208h48v30.39A42.8%2042.8%200%200%201%2038.39%2056H8z%22/%3E%3Cpath%20fill=%22%23A9C23F%22%20d=%22M8%208h39.29A30.8%2030.8%200%200%201%208%2047.29z%22/%3E%3Cpath%20fill=%22%232FA45A%22%20d=%22M8%208h26.01A18.8%2018.8%200%200%201%208%2034.01z%22/%3E%3Cpath%20fill=%22none%22%20stroke=%22%23F5F4EF%22%20stroke-width=%224.48%22%20stroke-linecap=%22square%22%20d=%22M35.84%2056H8V8h48v48h-5.76%22/%3E%3Crect%20x=%2213.44%22%20y=%2213.44%22%20width=%229.6%22%20height=%229.6%22%20rx=%221.12%22%20fill=%22%23F5F4EF%22/%3E%3C/svg%3E">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'self' blob: data:">
+<title>OpenplanRF Import</title>
+<script>
+(function () { var t = null; try { t = localStorage.getItem('openplan.theme'); } catch (e) {} if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; })();
+</script>
+<style>
+/*__FONTS__*/
+/*__LOOK__*/
+:root{--r:0;--mono:"IBM Plex Mono","SF Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--sans:"IBM Plex Sans",-apple-system,system-ui,"Helvetica Neue",Arial,sans-serif;--display:Archivo,"IBM Plex Sans",-apple-system,system-ui,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}html,body{height:100%;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:76px minmax(0,1fr) 324px;grid-template-areas:"top top top" "rail stage insp" "foot foot foot";overflow:hidden}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px;border-radius:var(--r)}
+button,select,input{font:inherit;color:inherit}
+.mono,output,.num{font-family:var(--mono);font-size:12px}
+kbd{font:11px/1.2 var(--mono);border:1px solid currentColor;border-radius:var(--r);padding:0 4px;opacity:.75}
+/* top bar */
+header{grid-area:top;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);min-width:0}
+header h1{font-size:15px;font-weight:650;margin:0;white-space:nowrap}header .mark{flex:none}header h1{font-family:var(--display);font-variation-settings:'wdth' 90;letter-spacing:-.02em;font-weight:700}.h1sub{font-family:var(--sans);font-variation-settings:normal;letter-spacing:0;font-weight:500;color:var(--mute);margin-left:4px}
+.tag{font:500 11px var(--mono);color:var(--mute);border:1px solid var(--line);border-radius:var(--r);padding:1px 6px;white-space:nowrap}
+.grp{display:flex;align-items:center;gap:6px;flex-shrink:0}.grp.shrink{flex-shrink:1;min-width:0}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+.btn{background:var(--sub);border:1px solid var(--line);border-radius:var(--r);padding:5px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--acc)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:650}
+.themeb{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);cursor:pointer;flex:none}.themeb:hover{background:var(--hover)}.themeb .i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn[aria-pressed=true]{background:var(--sigt);border-color:var(--sig);color:var(--sig)}
+.fname{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.fname.none{color:var(--mute)}
+header select{background:var(--sub);border:1px solid var(--line);border-radius:var(--r);padding:4px 6px;font-size:13px}
+header label{font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.spacer{flex:1}
+#scaleBadge{font:500 12px var(--mono);border:2px solid var(--ok);color:var(--ok);border-radius:var(--r);padding:2px 8px;white-space:nowrap}
+#scaleBadge[data-s=unscaled]{border-style:dashed;border-color:var(--warn);color:var(--warn)}
+#scaleBadge[data-s=none]{border-style:dotted;border-color:var(--mute);color:var(--mute)}
+/* tool rail */
+#rail{grid-area:rail;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:8px 6px;overflow:auto}
+.tool{display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:1px solid transparent;border-radius:var(--r);padding:7px 2px 5px;cursor:pointer;font-size:12px}
+.tool svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tool:hover:not(:disabled){background:var(--sub);border-color:var(--line)}
+.tool[aria-pressed=true]{background:var(--sigt);color:var(--sig)}
+.tool:disabled{opacity:.4;cursor:not-allowed}
+.tool kbd{font-size:10px}.tool[aria-pressed=true] kbd{opacity:1}
+/* stage */
+#stage{grid-area:stage;position:relative;overflow:hidden;min-width:0;min-height:0;background:var(--bg);touch-action:none}
+#cv{position:absolute;inset:0;display:block}
+#stage.drag-over{outline:3px dashed var(--acc);outline-offset:-10px}
+#empty{position:absolute;inset:0;display:grid;place-items:center;padding:24px}
+#empty .card{max-width:520px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px}
+#empty h2{font-size:17px;margin:0 0 6px;font-weight:650}#empty p{margin:6px 0;color:var(--mute);font-size:13.5px}
+#empty .drop{border:2px dashed var(--line);border-radius:var(--r);padding:18px;margin:14px 0;text-align:center;color:var(--ink)}
+#empty .row{display:flex;gap:8px;flex-wrap:wrap}
+#hint{position:absolute;left:12px;top:12px;max-width:min(560px,calc(100% - 260px));background:var(--float);border:1px solid var(--line);border-radius:var(--r);padding:6px 10px;font-size:12.5px;pointer-events:none}
+#hint b{font-weight:650}
+#zoom{position:absolute;right:12px;top:12px;display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--float)}
+#zoom button{background:transparent;border:0;border-right:1px solid var(--line);padding:5px 9px;font-size:12px;cursor:pointer}#zoom button:last-child{border-right:0}#zoom button:hover{background:var(--hover)}
+#zoomPct{padding:5px 8px;font:12px var(--mono);border-right:1px solid var(--line);min-width:52px;text-align:right}
+#scalebar{position:absolute;left:12px;bottom:12px;background:var(--float);border:1px solid var(--line);border-radius:var(--r);padding:6px 10px;font:12px var(--mono)}
+#scalebar .bar{height:6px;border:1.5px solid var(--ink);border-top:0;margin-top:3px}
+#scalebar[data-s=unscaled]{border:2px dashed var(--warn);color:var(--warn)}
+#cropbar{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:6px}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:min(640px,calc(100% - 300px));background:var(--ink);color:var(--bg);border-radius:var(--r);padding:7px 12px;font-size:13px;pointer-events:none;opacity:0;transition:opacity .15s}
+#toast.on{opacity:1}#toast[data-s=fail]{background:var(--bad);color:var(--on)}#toast[data-s=fail]::before{content:"Error: ";font-weight:700}
+/* inspector */
+#insp{grid-area:insp;background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:12px 14px 24px}
+#insp section{border-bottom:1px solid var(--line);padding:10px 0 12px}#insp section:last-child{border-bottom:0}
+#insp h2{font-size:12.5px;font-weight:650;color:var(--mute);margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#insp h2 span{font:500 11.5px var(--mono);color:var(--mute)}
+.note{color:var(--mute);font-size:12.5px;margin:6px 0}
+.warnline{border:2px dashed var(--warn);color:var(--warn);border-radius:var(--r);padding:6px 9px;font-size:12.5px;margin:6px 0;font-weight:600}
+.okline{border:2px solid var(--ok);color:var(--ok);border-radius:var(--r);padding:6px 9px;font-size:12.5px;margin:6px 0;font-weight:600}
+.sl{display:grid;grid-template-columns:1fr 64px;gap:2px 8px;align-items:center;margin:6px 0}
+.sl label{font-size:12.5px}.sl output{text-align:right}.sl input{grid-column:1/-1;width:100%;accent-color:var(--acc);margin:0}.sl select{grid-column:1/-1;width:100%;background:var(--sub);border:1px solid var(--line);border-radius:var(--r);padding:4px 6px;font-size:13px}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;font-size:13px;margin:6px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;min-width:0}
+.field{display:grid;gap:3px;margin:7px 0;font-size:12.5px}.field>span{color:var(--mute)}
+.field input,.field select,.inrow input,.inrow select{width:100%;background:var(--sub);border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;font-size:13px}
+.inrow{display:grid;grid-template-columns:1fr 70px auto;gap:6px;margin:6px 0}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.legend{list-style:none;margin:0;padding:0;font-size:12.5px}.legend li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid var(--hover)}.legend li:first-child{border-top:0}.legend button{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--ink);font-size:12.5px}.legend button:hover{text-decoration:underline}
+.layers label{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}.layers input{accent-color:var(--acc)}
+.swatch{display:inline-block;width:18px;height:0;border-top:4px solid;background:var(--paper);outline:3px solid var(--paper);margin:0 3px}
+.mlist{list-style:none;margin:6px 0 0;padding:0;font:12px var(--mono)}.mlist li{display:flex;justify-content:space-between;padding:2px 0}
+/* footer */
+footer{grid-area:foot;display:flex;gap:16px;align-items:center;padding:5px 14px;background:var(--panel);border-top:1px solid var(--line);font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden}
+footer .keys{overflow:hidden;text-overflow:ellipsis}footer kbd{opacity:.9}
+#cursor{margin-left:auto;font-family:var(--mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.guess{font:500 10.5px var(--mono);color:var(--warn);border:1.5px dashed var(--warn);border-radius:var(--r);padding:0 4px;white-space:nowrap}.confirmed{font:500 10.5px var(--mono);color:var(--ok);border:1.5px solid var(--ok);border-radius:var(--r);padding:0 4px}
+.lrow{border-top:1px solid var(--hover);padding:6px 0;display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:12.5px}.lrow:first-child{border-top:0}.lrow .ln{font:500 12px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lrow select{background:var(--sub);border:1px solid var(--line);border-radius:var(--r);padding:3px 4px;font-size:12px;max-width:100%}.lrow .l2{grid-column:1/-1;display:grid;grid-template-columns:58px minmax(0,1fr) auto auto;gap:6px;align-items:center}.lrow .l2 select{width:100%;min-width:0}.lrow>select{max-width:96px}.lrow .btn{padding:2px 7px;font-size:12px}
+.prop{display:grid;grid-template-columns:1fr auto;gap:2px 8px;border-top:1px solid var(--hover);padding:6px 0;font-size:12.5px}.prop:first-child{border-top:0}.prop .pn{font-weight:600;cursor:pointer}.prop .pn:hover{text-decoration:underline}.prop .pc{grid-column:1/-1;color:var(--mute);font:11.5px var(--mono)}.prop .btnrow{margin:0;flex-wrap:nowrap}.prop .btn{padding:2px 7px;font-size:12px}
+.att{border:1px solid var(--line);border-radius:var(--r);padding:6px 9px;margin:8px 0;background:var(--sub)}.att h3{margin:0 0 4px;font-size:12px;color:var(--mute);font-weight:650}.att .kv{grid-template-columns:110px 1fr;font-size:12.5px;margin:2px 0}.att ul{margin:2px 0 4px 16px;padding:0;font-size:12px}
+@media (max-width:1440px){header{gap:7px;padding:8px 10px}header .tag,header label span.long{display:none}.fname{max-width:150px}.btn{padding:5px 8px}}
+@media (max-width:1100px){body{grid-template-columns:64px minmax(0,1fr) 290px}.fname{max-width:100px}}
+
+h1,h2.display{font-family:var(--display);font-stretch:90%;font-weight:700;letter-spacing:-.02em}
+::selection{background:var(--sigt)}
+.acct{display:flex;align-items:center;gap:10px;margin-left:12px;font-size:12.5px;color:var(--mute);white-space:nowrap}.acct[hidden]{display:none}.acctname{font-family:var(--mono);font-size:12px;max-width:220px;overflow:hidden;text-overflow:ellipsis}.acctout{color:var(--ink);text-decoration:none;border:1px solid var(--line);padding:5px 9px;font-weight:500}.acctout:hover{background:var(--hover)}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></symbol>
+</svg>
+<header>
+  <svg class="mark" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path fill="#1C1E26" d="M0 0h64v64H0z"/><path fill="#C8372D" d="M8 8h48v48H8z"/><path fill="#EE9B2E" d="M8 8h48v30.39A42.8 42.8 0 0 1 38.39 56H8z"/><path fill="#A9C23F" d="M8 8h39.29A30.8 30.8 0 0 1 8 47.29z"/><path fill="#2FA45A" d="M8 8h26.01A18.8 18.8 0 0 1 8 34.01z"/><path fill="none" stroke="#F5F4EF" stroke-width="4.48" stroke-linecap="square" d="M35.84 56H8V8h48v48h-5.76"/><rect x="13.44" y="13.44" width="9.6" height="9.6" rx="1.12" fill="#F5F4EF"/></svg><h1>OpenplanRF <span class="h1sub">Import</span></h1><span class="tag" title="Plans are read in this browser tab and never uploaded">local only</span><div class="acct" id="acct" hidden><span class="acctname" id="acct-name"></span><a class="acctout" href="/auth/logout">Sign out</a></div>
+  <span class="sep"></span>
+  <div class="grp shrink">
+    <button class="btn" id="openPlan" title="Open a PDF, PNG, JPG, DXF or IFC plan (Ctrl/Cmd+O)">Open plan</button>
+    <span class="fname none" id="fname">No plan</span>
+  </div>
+  <div class="grp" id="srcCtl">
+    <label><span class="long">Page</span> <select id="page" aria-label="PDF page" disabled><option>1</option></select></label>
+    <label><span class="long">Resolution</span> <select id="dpi" aria-label="Render resolution" disabled><option value="72">72 dpi</option><option value="100">100 dpi</option><option value="150" selected>150 dpi</option><option value="200">200 dpi</option><option value="300">300 dpi</option></select></label>
+    <button class="btn" id="rotate" disabled title="Rotate the plan 90 degrees clockwise">Rotate 90°</button>
+    <button class="btn" id="cropBtn" disabled aria-pressed="false" title="Crop the plan (C)">Crop</button>
+  </div>
+  <span class="spacer"></span>
+  <span id="scaleBadge" data-s="none" role="status">No plan</span>
+  <span class="sep"></span>
+  <div class="grp">
+    <button class="btn" id="undo" disabled title="Undo (Ctrl/Cmd+Z)">Undo</button>
+    <button class="btn" id="redo" disabled title="Redo (Shift+Ctrl/Cmd+Z)">Redo</button>
+  </div>
+  <span class="sep"></span>
+  <div class="grp">
+    <button class="btn" id="openProj" title="Open a saved project .json">Open project</button>
+    <button class="btn" id="saveProj" disabled title="Save the project as JSON (Ctrl/Cmd+S)">Save project</button>
+  </div>
+  <span class="sep"></span>
+  <button type="button" class="themeb" data-theme-switch aria-label="Switch theme"><svg class="i"><use href="#i-moon"/></svg></button>
+  <input type="file" id="fileIn" accept=".pdf,.png,.jpg,.jpeg,.dxf,.dwg,.ifc,application/pdf,image/png,image/jpeg" hidden>
+  <input type="file" id="projIn" accept=".json,application/json" hidden>
+  <input type="file" id="ocrIn" accept=".json,application/json" hidden>
+</header>
+
+<nav id="rail" aria-label="Tools">
+  <button class="tool" data-tool="select" aria-keyshortcuts="V" title="Select (V)"><svg viewBox="0 0 24 24"><path d="M5 3l6 17 2.5-7.5L21 10z"/></svg>Select<kbd>V</kbd></button>
+  <button class="tool" data-tool="scale" aria-keyshortcuts="S" title="Set scale from two points (S)"><svg viewBox="0 0 24 24"><path d="M3 17l14-14 4 4-14 14z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg>Scale<kbd>S</kbd></button>
+  <button class="tool" data-tool="measure" aria-keyshortcuts="M" title="Measure a distance (M)"><svg viewBox="0 0 24 24"><path d="M4 20L20 4"/><path d="M4 15v5h5M15 4h5v5"/></svg>Measure<kbd>M</kbd></button>
+  <button class="tool" data-tool="wall" aria-keyshortcuts="W" title="Draw a wall (W); hold Shift for any angle"><svg viewBox="0 0 24 24"><path d="M4 12h16" stroke-width="4"/></svg>Wall<kbd>W</kbd></button>
+  <button class="tool" data-tool="erase" aria-keyshortcuts="E" title="Erase walls and raster wall pixels (E)"><svg viewBox="0 0 24 24"><path d="M8 20h12M5 15l9-9 5 5-9 9H8z"/></svg>Erase<kbd>E</kbd></button>
+  <button class="tool" data-tool="room" aria-keyshortcuts="R" title="Add a room: click inside an enclosed area or drag a rectangle (R)"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1"/><path d="M4 12h7v7"/></svg>Room<kbd>R</kbd></button>
+</nav>
+
+<main id="stage" aria-label="Plan canvas">
+  <canvas id="cv" role="img" aria-label="No plan loaded"></canvas>
+  <div id="empty">
+    <div class="card">
+      <h2>No plan loaded</h2>
+      <p id="emptyMsg">Nothing is detected or predicted until a plan is loaded. The file is read in this tab and is never uploaded.</p>
+      <div class="drop">Drop a PDF, PNG, JPG, DXF or IFC plan here, or a saved project .json</div>
+      <p style="font-size:12.5px">CAD: ASCII DXF and IFC are read with their layers and materials. DWG is not read: export DXF from your CAD tool first.</p>
+      <div class="row"><button class="btn primary" id="emptyOpen">Choose a plan file</button><button class="btn" id="emptyProj">Open a project</button></div>
+      <p>Next: set the scale from two points a known distance apart, check the detected walls, then detect rooms.</p>
+    </div>
+  </div>
+  <div id="hint" hidden></div>
+  <div id="zoom" hidden><span id="zoomPct">100%</span><button id="zOut" title="Zoom out (-)">−</button><button id="zIn" title="Zoom in (+)">+</button><button id="zFit" title="Fit plan (F)">Fit <kbd>F</kbd></button><button id="z1" title="Actual pixels (1)">1:1 <kbd>1</kbd></button></div>
+  <div id="cropbar" hidden><button class="btn primary" id="cropApply" disabled>Apply crop</button><button class="btn" id="cropReset">Remove crop</button><button class="btn" id="cropCancel">Cancel</button></div>
+  <div id="scalebar" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<aside id="insp" aria-label="Inspector">
+  <section id="secSel"><h2>Selection</h2><div id="selBody"></div></section>
+  <section id="secScale"><h2>Scale <span id="scaleSum"></span></h2><div id="scaleBody"></div>
+    <ul class="mlist" id="measures"></ul><div class="btnrow" id="measureBtns" hidden><button class="btn" id="clearMeasures">Clear measurements</button></div></section>
+  <section id="secCad" hidden><h2>CAD layers <span id="cadSum"></span></h2>
+    <p class="note" id="cadUnits"></p>
+    <div id="cadCtl"></div>
+    <div id="cadLayers"></div>
+    <p class="note">Materials marked <span class="guess">guess</span> come from the layer name (US National CAD Standard / AIA layer naming) and are not confirmed. Changing inclusion or role rebuilds the walls from the drawing (undo restores).</p>
+  </section>
+  <section id="secDetect"><h2>Wall detection <span id="detSum"></span></h2>
+    <div class="sl"><label for="pInk">Find ink by</label><output id="oInk"></output><select id="pInk"><option value="auto">Auto</option><option value="fixed">Fixed cut</option><option value="adaptive">Adaptive (faint or dark plans)</option></select></div>
+    <div class="sl"><label for="pThr">Ink threshold (gray below)</label><output id="oThr"></output><input type="range" id="pThr" min="60" max="245" step="1"></div>
+    <div class="sl"><label for="pCon">Adaptive: contrast with surroundings</label><output id="oCon"></output><input type="range" id="pCon" min="4" max="60" step="1"></div>
+    <div class="sl"><label for="pComp">Drop marks shorter than</label><output id="oComp"></output><input type="range" id="pComp" min="5" max="300" step="1"></div>
+    <div class="sl"><label for="pLen">Shortest straight wall</label><output id="oLen"></output><input type="range" id="pLen" min="8" max="300" step="1"></div>
+    <div class="sl"><label for="pClose">Close cracks (radius)</label><output id="oClose"></output><input type="range" id="pClose" min="0" max="8" step="1"></div>
+    <label class="layers" style="display:flex;gap:8px;font-size:12.5px;margin:8px 0 2px"><input type="checkbox" id="pDiag" checked> Vectorise diagonal walls (skeleton)</label>
+    <div class="sl"><label for="pSimp">Diagonal simplify tolerance</label><output id="oSimp"></output><input type="range" id="pSimp" min="0.5" max="6" step="0.1"></div>
+    <div class="sl"><label for="pSnap">Snap to 0/90 within</label><output id="oSnap"></output><input type="range" id="pSnap" min="0" max="10" step="0.5"></div>
+    <p class="note" id="detNote">Preview updates as you move the sliders (wall mask layer). Apply replaces the vector and raster walls; undo restores them.</p>
+    <div class="btnrow"><button class="btn primary" id="applyWalls" disabled>Apply detected walls</button></div>
+  </section>
+  <section id="secRooms"><h2>Rooms <span id="roomSum"></span></h2>
+    <div class="sl"><label for="pGap" id="lGap">Close door gaps under</label><output id="oGap"></output><input type="range" id="pGap"></div>
+    <div class="sl"><label for="pArea" id="lArea">Smallest room</label><output id="oArea"></output><input type="range" id="pArea"></div>
+    <p class="note" id="roomNote"></p>
+    <div class="btnrow"><button class="btn primary" id="detectRooms" disabled>Detect rooms</button><button class="btn" id="nameText" disabled>Name rooms from text</button></div>
+    <p class="note" id="textNote"></p>
+    <div class="btnrow"><button class="btn" id="ocrRun" disabled title="Reads labels inside room outlines with the embedded OCR engine (loads on first use)">Read room names (OCR)</button><button class="btn" id="ocrImport" disabled title="Results from tools/ocr-mac.swift (Apple Vision)">Import OCR results (JSON)</button><button class="btn" id="ocrPng" disabled title="The plan as the importer sees it (after rotate and crop), for tools/ocr-mac.swift">Plan PNG for OCR</button></div>
+    <div id="ocrStatus" class="note" role="status" aria-live="polite"></div>
+    <div id="ocrList"></div>
+  </section>
+  <section id="secMat"><h2>Wall materials <span id="matSum"></span></h2><ul class="legend" id="legend"></ul>
+    <p class="note">New and detected walls start as drywall partition. Click a material to select its walls.</p></section>
+  <section id="secLayers"><h2>Layers</h2>
+    <div class="layers">
+      <label><input type="checkbox" data-layer="plan" checked> Plan image</label>
+      <label><input type="checkbox" data-layer="mask" checked> Wall mask (detector pixels) <span class="swatch" style="border-color:var(--sheet-mask)"></span></label>
+      <label><input type="checkbox" data-layer="vector" checked> Vector walls <span class="swatch" style="border-color:var(--sheet-wall)"></span></label>
+      <label><input type="checkbox" data-layer="raster" checked> Raster walls (non-orthogonal) <span class="swatch" style="border-color:var(--sheet-raster);border-top-style:dotted"></span></label>
+      <label><input type="checkbox" data-layer="rooms" checked> Rooms</label>
+      <label><input type="checkbox" data-layer="text"> PDF text layer (positions)</label>
+      <label><input type="checkbox" data-layer="ocr" checked> OCR text with confidence</label>
+    </div></section>
+  <section id="secExport"><h2>Export</h2>
+    <div class="kv" style="grid-template-columns:1fr 1fr 1fr;gap:6px">
+      <label class="field"><span>Building</span><input id="exBuilding" value="A"></label>
+      <label class="field"><span>Floor</span><input id="exFloor" type="number" min="1" step="1" value="1"></label>
+      <label class="field"><span>Floor height m</span><input id="exHeight" type="number" min="2" max="12" step="0.1" value="4"></label>
+    </div>
+    <p class="note" id="exNote"></p>
+    <div class="btnrow"><button class="btn" id="exDesigner" disabled>Export to designer</button><button class="btn" id="exPng" disabled>Export overlay PNG</button></div>
+    <label class="layers" style="display:block;margin-top:8px"><span style="display:flex;gap:8px;font-size:12.5px"><input type="checkbox" id="embed" checked> Embed the plan image in the saved project (stays on this machine)</span></label>
+  </section>
+</aside>
+
+<footer>
+  <span class="keys"><kbd>V</kbd> select <kbd>S</kbd> scale <kbd>M</kbd> measure <kbd>W</kbd> wall (<kbd>Shift</kbd> any angle) <kbd>E</kbd> erase <kbd>R</kbd> room <kbd>C</kbd> crop · <kbd>F</kbd> fit <kbd>1</kbd> 1:1 · <kbd>Space</kbd>+drag or wheel to pan/zoom · <kbd>⌘/Ctrl Z</kbd> undo <kbd>⇧⌘/Ctrl Z</kbd> redo · <kbd>Del</kbd> delete <kbd>Esc</kbd> cancel</span>
+  <span id="cursor"></span>
+</footer>
+<!--__OCR_ASSETS__-->
+<script>
+(function () {
+  if (!/^https?:$/.test(location.protocol)) return;
+  fetch('/auth/me', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !j.user) return; var box = document.getElementById('acct'), name = document.getElementById('acct-name'); if (box && name) { name.textContent = j.user; box.hidden = false; }
+  }).catch(function () {});
+})();
+</script>
+<script>/*__BUNDLE__*/</script>
+</body></html>

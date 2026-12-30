@@ -1,0 +1,20 @@
+{
+  "name": "openplan-explorer",
+  "version": "1.0.0",
+  "description": "Vendor-agnostic wireless LAN design workspace: project list, floor-plan import, heatmaps, channel plan, design checks, BOM and report.",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [],
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "@noble/hashes": "^2.5.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  },
+  "private": true
+}

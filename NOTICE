@@ -1,0 +1,48 @@
+OpenplanRF
+Copyright 2026 Brian Gorzelic
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The built single-file apps bundle these third-party packages, unmodified, under their own licences:
+- three (MIT), https://github.com/mrdoob/three.js
+- @noble/hashes (MIT), https://github.com/paulmillr/noble-hashes
+- fflate (MIT), https://github.com/101arrowz/fflate
+- pdfjs-dist (Apache-2.0), https://github.com/mozilla/pdf.js
+- tesseract.js (Apache-2.0) and @tesseract.js-data/eng (MIT), https://github.com/naptha/tesseract.js
+- web-ifc (MPL-2.0, file-level copyleft; source at https://github.com/ThatOpen/engine_web-ifc)
+- esbuild (MIT), build-time only
+
+The built apps also embed these typefaces, unmodified, latin subsets, under the SIL Open Font License 1.1 (texts in fonts/licenses/):
+- Archivo (Omnibus-Type), IBM Plex Sans and IBM Plex Mono (IBM)
+
+The 3D view embeds four surface photographs from Poly Haven, cut down in size, dedicated to the public domain (CC0 1.0):
+- Sparse Grass and Concrete Pavers (Amal Kumar), Asphalt 02 (Rob Tuytel), Concrete Wall 008 (Dario Barresi, Charlotte Baglioni), https://polyhaven.com
+
+Propagation and material models implement published equations from ITU-R P.2040, P.1411, P.2109 and P.833, and the antenna element
+pattern from 3GPP TR 38.901; the Recommendations themselves are not included. Product, company and file-format names belong to their owners
+and are used only to name the thing they refer to. OpenplanRF is an independent project. It is not affiliated with, endorsed by or
+sponsored by any maker of Wi-Fi equipment or Wi-Fi design software.
+
+importer/src/detect.mjs contains a method adapted from deconflict (https://github.com/sean-reid/deconflict), under this licence:
+
+MIT License
+
+Copyright (c) 2026 Sean Reid
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

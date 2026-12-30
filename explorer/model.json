@@ -1,0 +1,11913 @@
+{
+ "campuses": {
+  "N": {
+   "id": 1,
+   "name": "North Campus",
+   "buildings": {
+    "A": {
+     "name": "Academic",
+     "pos": [
+      0,
+      0
+     ],
+     "floor_h": 4,
+     "floors": 3
+    },
+    "B": {
+     "name": "Commons",
+     "pos": [
+      46,
+      0
+     ],
+     "floor_h": 4,
+     "floors": 2
+    },
+    "C": {
+     "name": "Gym and auditorium",
+     "pos": [
+      0,
+      34
+     ],
+     "floor_h": 8,
+     "floors": 1
+    }
+   }
+  },
+  "S": {
+   "id": 2,
+   "name": "South Annex",
+   "buildings": {
+    "D": {
+     "name": "Annex",
+     "pos": [
+      150,
+      20
+     ],
+     "floor_h": 4,
+     "floors": 2
+    }
+   }
+  }
+ },
+ "rooms": [
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "name": "A1 corridor",
+   "archetype": "corridor",
+   "box": [
+    0,
+    0,
+    8,
+    38,
+    4,
+    3
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "name": "A101",
+   "archetype": "classroom",
+   "box": [
+    0,
+    0,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "name": "A102",
+   "archetype": "classroom",
+   "box": [
+    8,
+    0,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "name": "A103",
+   "archetype": "classroom",
+   "box": [
+    16,
+    0,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "name": "A104",
+   "archetype": "classroom",
+   "box": [
+    24,
+    0,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "name": "A111",
+   "archetype": "classroom",
+   "box": [
+    0,
+    0,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "name": "A112",
+   "archetype": "classroom",
+   "box": [
+    8,
+    0,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "name": "A113",
+   "archetype": "classroom",
+   "box": [
+    16,
+    0,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "name": "A114",
+   "archetype": "classroom",
+   "box": [
+    24,
+    0,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "name": "A1 stairs",
+   "archetype": "stair",
+   "box": [
+    32,
+    0,
+    0,
+    6,
+    4,
+    8
+   ],
+   "fixture": "stairs"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "name": "A1 IT room",
+   "archetype": "mechanical",
+   "box": [
+    32,
+    0,
+    11,
+    3,
+    4,
+    8
+   ],
+   "fixture": "servers"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "name": "A1 restrooms",
+   "archetype": "restroom",
+   "box": [
+    35,
+    0,
+    11,
+    3,
+    4,
+    8
+   ],
+   "fixture": "stalls"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "name": "A2 corridor",
+   "archetype": "corridor",
+   "box": [
+    0,
+    4,
+    8,
+    38,
+    4,
+    3
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "name": "A201",
+   "archetype": "classroom",
+   "box": [
+    0,
+    4,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "name": "A202",
+   "archetype": "classroom",
+   "box": [
+    8,
+    4,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "name": "A203",
+   "archetype": "classroom",
+   "box": [
+    16,
+    4,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "name": "A204",
+   "archetype": "classroom",
+   "box": [
+    24,
+    4,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "name": "A211",
+   "archetype": "classroom",
+   "box": [
+    0,
+    4,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "name": "A212",
+   "archetype": "classroom",
+   "box": [
+    8,
+    4,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "name": "A213",
+   "archetype": "classroom",
+   "box": [
+    16,
+    4,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "name": "A214",
+   "archetype": "classroom",
+   "box": [
+    24,
+    4,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "name": "A2 stairs",
+   "archetype": "stair",
+   "box": [
+    32,
+    4,
+    0,
+    6,
+    4,
+    8
+   ],
+   "fixture": "stairs"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "name": "A2 IT room",
+   "archetype": "mechanical",
+   "box": [
+    32,
+    4,
+    11,
+    3,
+    4,
+    8
+   ],
+   "fixture": "servers"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "name": "A2 restrooms",
+   "archetype": "restroom",
+   "box": [
+    35,
+    4,
+    11,
+    3,
+    4,
+    8
+   ],
+   "fixture": "stalls"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "name": "A3 corridor",
+   "archetype": "corridor",
+   "box": [
+    0,
+    8,
+    8,
+    38,
+    4,
+    3
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "name": "A301",
+   "archetype": "classroom",
+   "box": [
+    0,
+    8,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "name": "A302",
+   "archetype": "classroom",
+   "box": [
+    8,
+    8,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "name": "A303",
+   "archetype": "classroom",
+   "box": [
+    16,
+    8,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "name": "A304",
+   "archetype": "classroom",
+   "box": [
+    24,
+    8,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "name": "A311",
+   "archetype": "classroom",
+   "box": [
+    0,
+    8,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "name": "A312",
+   "archetype": "classroom",
+   "box": [
+    8,
+    8,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "name": "A313",
+   "archetype": "classroom",
+   "box": [
+    16,
+    8,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "name": "A314",
+   "archetype": "classroom",
+   "box": [
+    24,
+    8,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "name": "A3 stairs",
+   "archetype": "stair",
+   "box": [
+    32,
+    8,
+    0,
+    6,
+    4,
+    8
+   ],
+   "fixture": "stairs"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "name": "A3 IT room",
+   "archetype": "mechanical",
+   "box": [
+    32,
+    8,
+    11,
+    3,
+    4,
+    8
+   ],
+   "fixture": "servers"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "name": "A3 restrooms",
+   "archetype": "restroom",
+   "box": [
+    35,
+    8,
+    11,
+    3,
+    4,
+    8
+   ],
+   "fixture": "stalls"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "name": "B1 corridor",
+   "archetype": "corridor",
+   "box": [
+    46,
+    0,
+    8,
+    38,
+    4,
+    3
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "name": "Cafeteria",
+   "archetype": "cafeteria",
+   "box": [
+    46,
+    0,
+    0,
+    16,
+    4,
+    8
+   ],
+   "fixture": "tables"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "name": "Library",
+   "archetype": "library",
+   "box": [
+    62,
+    0,
+    0,
+    16,
+    4,
+    8
+   ],
+   "fixture": "shelves"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "name": "Admin",
+   "archetype": "office",
+   "box": [
+    46,
+    0,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "office"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "name": "Front office",
+   "archetype": "office",
+   "box": [
+    54,
+    0,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "office"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "name": "Nurse",
+   "archetype": "office",
+   "box": [
+    62,
+    0,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "exam"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "name": "Storage",
+   "archetype": "storage",
+   "box": [
+    70,
+    0,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "shelving"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "name": "B1 stairs",
+   "archetype": "stair",
+   "box": [
+    78,
+    0,
+    0,
+    6,
+    4,
+    8
+   ],
+   "fixture": "stairs"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "name": "B1 IT room",
+   "archetype": "mechanical",
+   "box": [
+    78,
+    0,
+    11,
+    3,
+    4,
+    8
+   ],
+   "fixture": "servers"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "name": "B1 restrooms",
+   "archetype": "restroom",
+   "box": [
+    81,
+    0,
+    11,
+    3,
+    4,
+    8
+   ],
+   "fixture": "stalls"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "name": "B2 corridor",
+   "archetype": "corridor",
+   "box": [
+    46,
+    4,
+    8,
+    38,
+    4,
+    3
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "name": "B201",
+   "archetype": "classroom",
+   "box": [
+    46,
+    4,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "name": "B202",
+   "archetype": "classroom",
+   "box": [
+    54,
+    4,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "name": "B203",
+   "archetype": "classroom",
+   "box": [
+    62,
+    4,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "name": "B204",
+   "archetype": "classroom",
+   "box": [
+    70,
+    4,
+    0,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "name": "B211",
+   "archetype": "classroom",
+   "box": [
+    46,
+    4,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "name": "B212",
+   "archetype": "classroom",
+   "box": [
+    54,
+    4,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "name": "B213",
+   "archetype": "classroom",
+   "box": [
+    62,
+    4,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "name": "B214",
+   "archetype": "classroom",
+   "box": [
+    70,
+    4,
+    11,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "name": "B2 stairs",
+   "archetype": "stair",
+   "box": [
+    78,
+    4,
+    0,
+    6,
+    4,
+    8
+   ],
+   "fixture": "stairs"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "name": "B2 IT room",
+   "archetype": "mechanical",
+   "box": [
+    78,
+    4,
+    11,
+    3,
+    4,
+    8
+   ],
+   "fixture": "servers"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "name": "B2 restrooms",
+   "archetype": "restroom",
+   "box": [
+    81,
+    4,
+    11,
+    3,
+    4,
+    8
+   ],
+   "fixture": "stalls"
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "name": "Gym",
+   "archetype": "gym",
+   "box": [
+    0,
+    0,
+    34,
+    24,
+    8,
+    19
+   ],
+   "fixture": "court"
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "name": "Auditorium",
+   "archetype": "auditorium",
+   "box": [
+    24,
+    0,
+    34,
+    16,
+    8,
+    19
+   ],
+   "fixture": "seats"
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "name": "Event lobby",
+   "archetype": "corridor",
+   "box": [
+    0,
+    0,
+    53,
+    26,
+    4,
+    4
+   ],
+   "fixture": "seating"
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "name": "Event restrooms",
+   "archetype": "restroom",
+   "box": [
+    26,
+    0,
+    53,
+    10,
+    4,
+    4
+   ],
+   "fixture": "stalls"
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "name": "Event IT room",
+   "archetype": "mechanical",
+   "box": [
+    36,
+    0,
+    53,
+    4,
+    4,
+    4
+   ],
+   "fixture": "servers"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "name": "D1 corridor",
+   "archetype": "corridor",
+   "box": [
+    150,
+    0,
+    28,
+    30,
+    4,
+    3
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "name": "D101",
+   "archetype": "classroom",
+   "box": [
+    150,
+    0,
+    20,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "name": "D102",
+   "archetype": "classroom",
+   "box": [
+    158,
+    0,
+    20,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "name": "D103",
+   "archetype": "classroom",
+   "box": [
+    166,
+    0,
+    20,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "name": "D111",
+   "archetype": "classroom",
+   "box": [
+    150,
+    0,
+    31,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "name": "D112",
+   "archetype": "classroom",
+   "box": [
+    158,
+    0,
+    31,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "name": "D113",
+   "archetype": "classroom",
+   "box": [
+    166,
+    0,
+    31,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "name": "D1 stairs",
+   "archetype": "stair",
+   "box": [
+    174,
+    0,
+    20,
+    6,
+    4,
+    8
+   ],
+   "fixture": "stairs"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "name": "D1 IT room",
+   "archetype": "mechanical",
+   "box": [
+    174,
+    0,
+    31,
+    3,
+    4,
+    8
+   ],
+   "fixture": "servers"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "name": "D1 restrooms",
+   "archetype": "restroom",
+   "box": [
+    177,
+    0,
+    31,
+    3,
+    4,
+    8
+   ],
+   "fixture": "stalls"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "name": "D2 corridor",
+   "archetype": "corridor",
+   "box": [
+    150,
+    4,
+    28,
+    30,
+    4,
+    3
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "name": "D201",
+   "archetype": "classroom",
+   "box": [
+    150,
+    4,
+    20,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "name": "D202",
+   "archetype": "classroom",
+   "box": [
+    158,
+    4,
+    20,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "name": "D203",
+   "archetype": "classroom",
+   "box": [
+    166,
+    4,
+    20,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "name": "D211",
+   "archetype": "classroom",
+   "box": [
+    150,
+    4,
+    31,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "name": "D212",
+   "archetype": "classroom",
+   "box": [
+    158,
+    4,
+    31,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "name": "D213",
+   "archetype": "classroom",
+   "box": [
+    166,
+    4,
+    31,
+    8,
+    4,
+    8
+   ],
+   "fixture": "desks"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "name": "D2 stairs",
+   "archetype": "stair",
+   "box": [
+    174,
+    4,
+    20,
+    6,
+    4,
+    8
+   ],
+   "fixture": "stairs"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "name": "D2 IT room",
+   "archetype": "mechanical",
+   "box": [
+    174,
+    4,
+    31,
+    3,
+    4,
+    8
+   ],
+   "fixture": "servers"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "name": "D2 restrooms",
+   "archetype": "restroom",
+   "box": [
+    177,
+    4,
+    31,
+    3,
+    4,
+    8
+   ],
+   "fixture": "stalls"
+  }
+ ],
+ "devices": [
+  {
+   "id": "N-A1-SW-01",
+   "type": "access-switch",
+   "model": "REF-ACCESS-24",
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "pos": [
+    33.5,
+    3.4,
+    14
+   ],
+   "watts_budget": 720,
+   "ports": 24,
+   "extra_poe_ports": 0,
+   "uplinks": 2,
+   "mgmt_ip": "10.1.5.10",
+   "serial": "SN-MOCK-0001",
+   "state": "draft",
+   "ztp": {
+    "kind": "switch",
+    "label": "N-A1-SW-01",
+    "model": "REF-ACCESS-24",
+    "serial": "SN-MOCK-0001",
+    "mgmt_ip": "10.1.5.10",
+    "ports": [
+     {
+      "port": 1,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A1-AP-01"
+     },
+     {
+      "port": 2,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A1-AP-02"
+     },
+     {
+      "port": 3,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A1-AP-03"
+     },
+     {
+      "port": 4,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A1-AP-04"
+     },
+     {
+      "port": 5,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A1-AP-05"
+     },
+     {
+      "port": 6,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A1-AP-06"
+     },
+     {
+      "port": 7,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A1-AP-07"
+     },
+     {
+      "port": 8,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A1-AP-08"
+     },
+     {
+      "port": 9,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A1-AP-09"
+     }
+    ],
+    "uplinks": [
+     {
+      "port": "SFP28-1",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     },
+     {
+      "port": "SFP28-2",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     }
+    ]
+   }
+  },
+  {
+   "id": "N-A1-AP-01",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "room": "A101",
+   "archetype": "classroom",
+   "pos": [
+    4,
+    3.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "E",
+   "mgmt_ip": "10.1.5.11",
+   "serial": "SN-MOCK-0002",
+   "state": "draft",
+   "closet": "N-A1-SW-01",
+   "port": 1,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A1-AP-01",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0002",
+    "location": {
+     "building": "Academic",
+     "floor": 1,
+     "room": "A101",
+     "xyz_m": [
+      4,
+      3.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A1-SW-01",
+     "port": 1,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "E",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.11"
+   }
+  },
+  {
+   "id": "N-A1-AP-02",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "room": "A102",
+   "archetype": "classroom",
+   "pos": [
+    12,
+    3.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "D",
+   "mgmt_ip": "10.1.5.12",
+   "serial": "SN-MOCK-0003",
+   "state": "draft",
+   "closet": "N-A1-SW-01",
+   "port": 2,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A1-AP-02",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0003",
+    "location": {
+     "building": "Academic",
+     "floor": 1,
+     "room": "A102",
+     "xyz_m": [
+      12,
+      3.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A1-SW-01",
+     "port": 2,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "D",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.12"
+   }
+  },
+  {
+   "id": "N-A1-AP-03",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "room": "A103",
+   "archetype": "classroom",
+   "pos": [
+    20,
+    3.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "B",
+   "mgmt_ip": "10.1.5.13",
+   "serial": "SN-MOCK-0004",
+   "state": "draft",
+   "closet": "N-A1-SW-01",
+   "port": 3,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A1-AP-03",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0004",
+    "location": {
+     "building": "Academic",
+     "floor": 1,
+     "room": "A103",
+     "xyz_m": [
+      20,
+      3.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A1-SW-01",
+     "port": 3,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "B",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.13"
+   }
+  },
+  {
+   "id": "N-A1-AP-04",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "room": "A104",
+   "archetype": "classroom",
+   "pos": [
+    28,
+    3.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "C",
+   "mgmt_ip": "10.1.5.14",
+   "serial": "SN-MOCK-0005",
+   "state": "draft",
+   "closet": "N-A1-SW-01",
+   "port": 4,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A1-AP-04",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0005",
+    "location": {
+     "building": "Academic",
+     "floor": 1,
+     "room": "A104",
+     "xyz_m": [
+      28,
+      3.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A1-SW-01",
+     "port": 4,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "C",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.14"
+   }
+  },
+  {
+   "id": "N-A1-AP-05",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "room": "A111",
+   "archetype": "classroom",
+   "pos": [
+    4,
+    3.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "B",
+   "mgmt_ip": "10.1.5.15",
+   "serial": "SN-MOCK-0006",
+   "state": "draft",
+   "closet": "N-A1-SW-01",
+   "port": 5,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A1-AP-05",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0006",
+    "location": {
+     "building": "Academic",
+     "floor": 1,
+     "room": "A111",
+     "xyz_m": [
+      4,
+      3.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A1-SW-01",
+     "port": 5,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "B",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.15"
+   }
+  },
+  {
+   "id": "N-A1-AP-06",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "room": "A112",
+   "archetype": "classroom",
+   "pos": [
+    12,
+    3.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "A",
+   "mgmt_ip": "10.1.5.16",
+   "serial": "SN-MOCK-0007",
+   "state": "draft",
+   "closet": "N-A1-SW-01",
+   "port": 6,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A1-AP-06",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0007",
+    "location": {
+     "building": "Academic",
+     "floor": 1,
+     "room": "A112",
+     "xyz_m": [
+      12,
+      3.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A1-SW-01",
+     "port": 6,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "A",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.16"
+   }
+  },
+  {
+   "id": "N-A1-AP-07",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "room": "A113",
+   "archetype": "classroom",
+   "pos": [
+    20,
+    3.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "E",
+   "mgmt_ip": "10.1.5.17",
+   "serial": "SN-MOCK-0008",
+   "state": "draft",
+   "closet": "N-A1-SW-01",
+   "port": 7,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A1-AP-07",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0008",
+    "location": {
+     "building": "Academic",
+     "floor": 1,
+     "room": "A113",
+     "xyz_m": [
+      20,
+      3.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A1-SW-01",
+     "port": 7,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "E",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.17"
+   }
+  },
+  {
+   "id": "N-A1-AP-08",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "room": "A114",
+   "archetype": "classroom",
+   "pos": [
+    28,
+    3.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "D",
+   "mgmt_ip": "10.1.5.18",
+   "serial": "SN-MOCK-0009",
+   "state": "draft",
+   "closet": "N-A1-SW-01",
+   "port": 8,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A1-AP-08",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0009",
+    "location": {
+     "building": "Academic",
+     "floor": 1,
+     "room": "A114",
+     "xyz_m": [
+      28,
+      3.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A1-SW-01",
+     "port": 8,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "D",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.18"
+   }
+  },
+  {
+   "id": "N-A1-AP-09",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "room": "A1 corridor",
+   "archetype": "corridor",
+   "pos": [
+    35.5,
+    3.7,
+    10.4
+   ],
+   "watts": 30,
+   "group": "A",
+   "mgmt_ip": "10.1.5.19",
+   "serial": "SN-MOCK-0010",
+   "state": "draft",
+   "closet": "N-A1-SW-01",
+   "port": 9,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A1-AP-09",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0010",
+    "location": {
+     "building": "Academic",
+     "floor": 1,
+     "room": "A1 corridor",
+     "xyz_m": [
+      35.5,
+      3.7,
+      10.4
+     ]
+    },
+    "uplink": {
+     "switch": "N-A1-SW-01",
+     "port": 9,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "A",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.19"
+   }
+  },
+  {
+   "id": "N-A2-SW-01",
+   "type": "access-switch",
+   "model": "REF-ACCESS-24",
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "pos": [
+    33.5,
+    6.2,
+    14
+   ],
+   "watts_budget": 720,
+   "ports": 24,
+   "extra_poe_ports": 0,
+   "uplinks": 2,
+   "mgmt_ip": "10.1.5.20",
+   "serial": "SN-MOCK-0011",
+   "state": "draft",
+   "ztp": {
+    "kind": "switch",
+    "label": "N-A2-SW-01",
+    "model": "REF-ACCESS-24",
+    "serial": "SN-MOCK-0011",
+    "mgmt_ip": "10.1.5.20",
+    "ports": [
+     {
+      "port": 1,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A2-AP-10"
+     },
+     {
+      "port": 2,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A2-AP-11"
+     },
+     {
+      "port": 3,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A2-AP-12"
+     },
+     {
+      "port": 4,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A2-AP-13"
+     },
+     {
+      "port": 5,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A2-AP-14"
+     },
+     {
+      "port": 6,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A2-AP-15"
+     },
+     {
+      "port": 7,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A2-AP-16"
+     },
+     {
+      "port": 8,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A2-AP-17"
+     },
+     {
+      "port": 9,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A2-AP-18"
+     }
+    ],
+    "uplinks": [
+     {
+      "port": "SFP28-1",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     },
+     {
+      "port": "SFP28-2",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     }
+    ]
+   }
+  },
+  {
+   "id": "N-A2-AP-10",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "room": "A201",
+   "archetype": "classroom",
+   "pos": [
+    4,
+    7.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "B",
+   "mgmt_ip": "10.1.5.21",
+   "serial": "SN-MOCK-0012",
+   "state": "draft",
+   "closet": "N-A2-SW-01",
+   "port": 1,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A2-AP-10",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0012",
+    "location": {
+     "building": "Academic",
+     "floor": 2,
+     "room": "A201",
+     "xyz_m": [
+      4,
+      7.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A2-SW-01",
+     "port": 1,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "B",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.21"
+   }
+  },
+  {
+   "id": "N-A2-AP-11",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "room": "A202",
+   "archetype": "classroom",
+   "pos": [
+    12,
+    7.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "C",
+   "mgmt_ip": "10.1.5.22",
+   "serial": "SN-MOCK-0013",
+   "state": "draft",
+   "closet": "N-A2-SW-01",
+   "port": 2,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A2-AP-11",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0013",
+    "location": {
+     "building": "Academic",
+     "floor": 2,
+     "room": "A202",
+     "xyz_m": [
+      12,
+      7.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A2-SW-01",
+     "port": 2,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "C",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.22"
+   }
+  },
+  {
+   "id": "N-A2-AP-12",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "room": "A203",
+   "archetype": "classroom",
+   "pos": [
+    20,
+    7.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "A",
+   "mgmt_ip": "10.1.5.23",
+   "serial": "SN-MOCK-0014",
+   "state": "draft",
+   "closet": "N-A2-SW-01",
+   "port": 3,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A2-AP-12",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0014",
+    "location": {
+     "building": "Academic",
+     "floor": 2,
+     "room": "A203",
+     "xyz_m": [
+      20,
+      7.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A2-SW-01",
+     "port": 3,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "A",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.23"
+   }
+  },
+  {
+   "id": "N-A2-AP-13",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "room": "A204",
+   "archetype": "classroom",
+   "pos": [
+    28,
+    7.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "D",
+   "mgmt_ip": "10.1.5.24",
+   "serial": "SN-MOCK-0015",
+   "state": "draft",
+   "closet": "N-A2-SW-01",
+   "port": 4,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A2-AP-13",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0015",
+    "location": {
+     "building": "Academic",
+     "floor": 2,
+     "room": "A204",
+     "xyz_m": [
+      28,
+      7.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A2-SW-01",
+     "port": 4,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "D",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.24"
+   }
+  },
+  {
+   "id": "N-A2-AP-14",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "room": "A211",
+   "archetype": "classroom",
+   "pos": [
+    4,
+    7.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "E",
+   "mgmt_ip": "10.1.5.25",
+   "serial": "SN-MOCK-0016",
+   "state": "draft",
+   "closet": "N-A2-SW-01",
+   "port": 5,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A2-AP-14",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0016",
+    "location": {
+     "building": "Academic",
+     "floor": 2,
+     "room": "A211",
+     "xyz_m": [
+      4,
+      7.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A2-SW-01",
+     "port": 5,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "E",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.25"
+   }
+  },
+  {
+   "id": "N-A2-AP-15",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "room": "A212",
+   "archetype": "classroom",
+   "pos": [
+    12,
+    7.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "D",
+   "mgmt_ip": "10.1.5.26",
+   "serial": "SN-MOCK-0017",
+   "state": "draft",
+   "closet": "N-A2-SW-01",
+   "port": 6,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A2-AP-15",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0017",
+    "location": {
+     "building": "Academic",
+     "floor": 2,
+     "room": "A212",
+     "xyz_m": [
+      12,
+      7.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A2-SW-01",
+     "port": 6,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "D",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.26"
+   }
+  },
+  {
+   "id": "N-A2-AP-16",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "room": "A213",
+   "archetype": "classroom",
+   "pos": [
+    20,
+    7.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "B",
+   "mgmt_ip": "10.1.5.27",
+   "serial": "SN-MOCK-0018",
+   "state": "draft",
+   "closet": "N-A2-SW-01",
+   "port": 7,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A2-AP-16",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0018",
+    "location": {
+     "building": "Academic",
+     "floor": 2,
+     "room": "A213",
+     "xyz_m": [
+      20,
+      7.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A2-SW-01",
+     "port": 7,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "B",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.27"
+   }
+  },
+  {
+   "id": "N-A2-AP-17",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "room": "A214",
+   "archetype": "classroom",
+   "pos": [
+    28,
+    7.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "C",
+   "mgmt_ip": "10.1.5.28",
+   "serial": "SN-MOCK-0019",
+   "state": "draft",
+   "closet": "N-A2-SW-01",
+   "port": 8,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A2-AP-17",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0019",
+    "location": {
+     "building": "Academic",
+     "floor": 2,
+     "room": "A214",
+     "xyz_m": [
+      28,
+      7.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A2-SW-01",
+     "port": 8,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "C",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.28"
+   }
+  },
+  {
+   "id": "N-A2-AP-18",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "room": "A2 corridor",
+   "archetype": "corridor",
+   "pos": [
+    35.5,
+    7.7,
+    10.4
+   ],
+   "watts": 30,
+   "group": "E",
+   "mgmt_ip": "10.1.5.29",
+   "serial": "SN-MOCK-0020",
+   "state": "draft",
+   "closet": "N-A2-SW-01",
+   "port": 9,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A2-AP-18",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0020",
+    "location": {
+     "building": "Academic",
+     "floor": 2,
+     "room": "A2 corridor",
+     "xyz_m": [
+      35.5,
+      7.7,
+      10.4
+     ]
+    },
+    "uplink": {
+     "switch": "N-A2-SW-01",
+     "port": 9,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "E",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.29"
+   }
+  },
+  {
+   "id": "N-A3-SW-01",
+   "type": "access-switch",
+   "model": "REF-ACCESS-24",
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "pos": [
+    33.5,
+    10.2,
+    14
+   ],
+   "watts_budget": 720,
+   "ports": 24,
+   "extra_poe_ports": 0,
+   "uplinks": 2,
+   "mgmt_ip": "10.1.5.30",
+   "serial": "SN-MOCK-0021",
+   "state": "draft",
+   "ztp": {
+    "kind": "switch",
+    "label": "N-A3-SW-01",
+    "model": "REF-ACCESS-24",
+    "serial": "SN-MOCK-0021",
+    "mgmt_ip": "10.1.5.30",
+    "ports": [
+     {
+      "port": 1,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A3-AP-19"
+     },
+     {
+      "port": 2,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A3-AP-20"
+     },
+     {
+      "port": 3,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A3-AP-21"
+     },
+     {
+      "port": 4,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A3-AP-22"
+     },
+     {
+      "port": 5,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A3-AP-23"
+     },
+     {
+      "port": 6,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A3-AP-24"
+     },
+     {
+      "port": 7,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A3-AP-25"
+     },
+     {
+      "port": 8,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A3-AP-26"
+     },
+     {
+      "port": 9,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-A3-AP-27"
+     }
+    ],
+    "uplinks": [
+     {
+      "port": "SFP28-1",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     },
+     {
+      "port": "SFP28-2",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     }
+    ]
+   }
+  },
+  {
+   "id": "N-A3-AP-19",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "room": "A301",
+   "archetype": "classroom",
+   "pos": [
+    4,
+    11.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "E",
+   "mgmt_ip": "10.1.5.31",
+   "serial": "SN-MOCK-0022",
+   "state": "draft",
+   "closet": "N-A3-SW-01",
+   "port": 1,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A3-AP-19",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0022",
+    "location": {
+     "building": "Academic",
+     "floor": 3,
+     "room": "A301",
+     "xyz_m": [
+      4,
+      11.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A3-SW-01",
+     "port": 1,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "E",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.31"
+   }
+  },
+  {
+   "id": "N-A3-AP-20",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "room": "A302",
+   "archetype": "classroom",
+   "pos": [
+    12,
+    11.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "D",
+   "mgmt_ip": "10.1.5.32",
+   "serial": "SN-MOCK-0023",
+   "state": "draft",
+   "closet": "N-A3-SW-01",
+   "port": 2,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A3-AP-20",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0023",
+    "location": {
+     "building": "Academic",
+     "floor": 3,
+     "room": "A302",
+     "xyz_m": [
+      12,
+      11.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A3-SW-01",
+     "port": 2,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "D",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.32"
+   }
+  },
+  {
+   "id": "N-A3-AP-21",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "room": "A303",
+   "archetype": "classroom",
+   "pos": [
+    20,
+    11.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "B",
+   "mgmt_ip": "10.1.5.33",
+   "serial": "SN-MOCK-0024",
+   "state": "draft",
+   "closet": "N-A3-SW-01",
+   "port": 3,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A3-AP-21",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0024",
+    "location": {
+     "building": "Academic",
+     "floor": 3,
+     "room": "A303",
+     "xyz_m": [
+      20,
+      11.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A3-SW-01",
+     "port": 3,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "B",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.33"
+   }
+  },
+  {
+   "id": "N-A3-AP-22",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "room": "A304",
+   "archetype": "classroom",
+   "pos": [
+    28,
+    11.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "C",
+   "mgmt_ip": "10.1.5.34",
+   "serial": "SN-MOCK-0025",
+   "state": "draft",
+   "closet": "N-A3-SW-01",
+   "port": 4,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A3-AP-22",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0025",
+    "location": {
+     "building": "Academic",
+     "floor": 3,
+     "room": "A304",
+     "xyz_m": [
+      28,
+      11.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A3-SW-01",
+     "port": 4,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "C",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.34"
+   }
+  },
+  {
+   "id": "N-A3-AP-23",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "room": "A311",
+   "archetype": "classroom",
+   "pos": [
+    4,
+    11.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "B",
+   "mgmt_ip": "10.1.5.35",
+   "serial": "SN-MOCK-0026",
+   "state": "draft",
+   "closet": "N-A3-SW-01",
+   "port": 5,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A3-AP-23",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0026",
+    "location": {
+     "building": "Academic",
+     "floor": 3,
+     "room": "A311",
+     "xyz_m": [
+      4,
+      11.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A3-SW-01",
+     "port": 5,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "B",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.35"
+   }
+  },
+  {
+   "id": "N-A3-AP-24",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "room": "A312",
+   "archetype": "classroom",
+   "pos": [
+    12,
+    11.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "A",
+   "mgmt_ip": "10.1.5.36",
+   "serial": "SN-MOCK-0027",
+   "state": "draft",
+   "closet": "N-A3-SW-01",
+   "port": 6,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A3-AP-24",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0027",
+    "location": {
+     "building": "Academic",
+     "floor": 3,
+     "room": "A312",
+     "xyz_m": [
+      12,
+      11.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A3-SW-01",
+     "port": 6,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "A",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.36"
+   }
+  },
+  {
+   "id": "N-A3-AP-25",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "room": "A313",
+   "archetype": "classroom",
+   "pos": [
+    20,
+    11.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "E",
+   "mgmt_ip": "10.1.5.37",
+   "serial": "SN-MOCK-0028",
+   "state": "draft",
+   "closet": "N-A3-SW-01",
+   "port": 7,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A3-AP-25",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0028",
+    "location": {
+     "building": "Academic",
+     "floor": 3,
+     "room": "A313",
+     "xyz_m": [
+      20,
+      11.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A3-SW-01",
+     "port": 7,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "E",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.37"
+   }
+  },
+  {
+   "id": "N-A3-AP-26",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "room": "A314",
+   "archetype": "classroom",
+   "pos": [
+    28,
+    11.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "D",
+   "mgmt_ip": "10.1.5.38",
+   "serial": "SN-MOCK-0029",
+   "state": "draft",
+   "closet": "N-A3-SW-01",
+   "port": 8,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A3-AP-26",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0029",
+    "location": {
+     "building": "Academic",
+     "floor": 3,
+     "room": "A314",
+     "xyz_m": [
+      28,
+      11.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-A3-SW-01",
+     "port": 8,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "D",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.38"
+   }
+  },
+  {
+   "id": "N-A3-AP-27",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "room": "A3 corridor",
+   "archetype": "corridor",
+   "pos": [
+    35.5,
+    11.7,
+    10.4
+   ],
+   "watts": 30,
+   "group": "A",
+   "mgmt_ip": "10.1.5.39",
+   "serial": "SN-MOCK-0030",
+   "state": "draft",
+   "closet": "N-A3-SW-01",
+   "port": 9,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-A3-AP-27",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0030",
+    "location": {
+     "building": "Academic",
+     "floor": 3,
+     "room": "A3 corridor",
+     "xyz_m": [
+      35.5,
+      11.7,
+      10.4
+     ]
+    },
+    "uplink": {
+     "switch": "N-A3-SW-01",
+     "port": 9,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "A",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.5.39"
+   }
+  },
+  {
+   "id": "N-B1-SW-01",
+   "type": "access-switch",
+   "model": "REF-ACCESS-24",
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "pos": [
+    79.5,
+    2.2,
+    14
+   ],
+   "watts_budget": 720,
+   "ports": 24,
+   "extra_poe_ports": 0,
+   "uplinks": 2,
+   "mgmt_ip": "10.1.15.10",
+   "serial": "SN-MOCK-0031",
+   "state": "draft",
+   "ztp": {
+    "kind": "switch",
+    "label": "N-B1-SW-01",
+    "model": "REF-ACCESS-24",
+    "serial": "SN-MOCK-0031",
+    "mgmt_ip": "10.1.15.10",
+    "ports": [
+     {
+      "port": 1,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B1-AP-28"
+     },
+     {
+      "port": 2,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B1-AP-29"
+     },
+     {
+      "port": 3,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B1-AP-30"
+     },
+     {
+      "port": 4,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B1-AP-31"
+     },
+     {
+      "port": 5,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B1-AP-32"
+     },
+     {
+      "port": 6,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B1-AP-33"
+     },
+     {
+      "port": 7,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B1-AP-34"
+     },
+     {
+      "port": 8,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B1-AP-35"
+     },
+     {
+      "port": 9,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B1-AP-36"
+     },
+     {
+      "port": 10,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B1-AP-37"
+     }
+    ],
+    "uplinks": [
+     {
+      "port": "SFP28-1",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     },
+     {
+      "port": "SFP28-2",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     }
+    ]
+   }
+  },
+  {
+   "id": "N-B1-AP-28",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "room": "Cafeteria",
+   "archetype": "cafeteria",
+   "pos": [
+    48.666666666666664,
+    3.7,
+    4
+   ],
+   "watts": 30,
+   "group": "C",
+   "mgmt_ip": "10.1.15.11",
+   "serial": "SN-MOCK-0032",
+   "state": "draft",
+   "closet": "N-B1-SW-01",
+   "port": 1,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B1-AP-28",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0032",
+    "location": {
+     "building": "Commons",
+     "floor": 1,
+     "room": "Cafeteria",
+     "xyz_m": [
+      48.7,
+      3.7,
+      4
+     ]
+    },
+    "uplink": {
+     "switch": "N-B1-SW-01",
+     "port": 1,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "C",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.11"
+   }
+  },
+  {
+   "id": "N-B1-AP-29",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "room": "Cafeteria",
+   "archetype": "cafeteria",
+   "pos": [
+    54,
+    3.7,
+    4
+   ],
+   "watts": 30,
+   "group": "D",
+   "mgmt_ip": "10.1.15.12",
+   "serial": "SN-MOCK-0033",
+   "state": "draft",
+   "closet": "N-B1-SW-01",
+   "port": 2,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B1-AP-29",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0033",
+    "location": {
+     "building": "Commons",
+     "floor": 1,
+     "room": "Cafeteria",
+     "xyz_m": [
+      54,
+      3.7,
+      4
+     ]
+    },
+    "uplink": {
+     "switch": "N-B1-SW-01",
+     "port": 2,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "D",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.12"
+   }
+  },
+  {
+   "id": "N-B1-AP-30",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "room": "Cafeteria",
+   "archetype": "cafeteria",
+   "pos": [
+    59.333333333333336,
+    3.7,
+    4
+   ],
+   "watts": 30,
+   "group": "A",
+   "mgmt_ip": "10.1.15.13",
+   "serial": "SN-MOCK-0034",
+   "state": "draft",
+   "closet": "N-B1-SW-01",
+   "port": 3,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B1-AP-30",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0034",
+    "location": {
+     "building": "Commons",
+     "floor": 1,
+     "room": "Cafeteria",
+     "xyz_m": [
+      59.3,
+      3.7,
+      4
+     ]
+    },
+    "uplink": {
+     "switch": "N-B1-SW-01",
+     "port": 3,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "A",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.13"
+   }
+  },
+  {
+   "id": "N-B1-AP-31",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "room": "Library",
+   "archetype": "library",
+   "pos": [
+    64.66666666666667,
+    3.7,
+    4
+   ],
+   "watts": 30,
+   "group": "B",
+   "mgmt_ip": "10.1.15.14",
+   "serial": "SN-MOCK-0035",
+   "state": "draft",
+   "closet": "N-B1-SW-01",
+   "port": 4,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B1-AP-31",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0035",
+    "location": {
+     "building": "Commons",
+     "floor": 1,
+     "room": "Library",
+     "xyz_m": [
+      64.7,
+      3.7,
+      4
+     ]
+    },
+    "uplink": {
+     "switch": "N-B1-SW-01",
+     "port": 4,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "B",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.14"
+   }
+  },
+  {
+   "id": "N-B1-AP-32",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "room": "Library",
+   "archetype": "library",
+   "pos": [
+    70,
+    3.7,
+    4
+   ],
+   "watts": 30,
+   "group": "E",
+   "mgmt_ip": "10.1.15.15",
+   "serial": "SN-MOCK-0036",
+   "state": "draft",
+   "closet": "N-B1-SW-01",
+   "port": 5,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B1-AP-32",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0036",
+    "location": {
+     "building": "Commons",
+     "floor": 1,
+     "room": "Library",
+     "xyz_m": [
+      70,
+      3.7,
+      4
+     ]
+    },
+    "uplink": {
+     "switch": "N-B1-SW-01",
+     "port": 5,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "E",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.15"
+   }
+  },
+  {
+   "id": "N-B1-AP-33",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "room": "Library",
+   "archetype": "library",
+   "pos": [
+    75.33333333333333,
+    3.7,
+    4
+   ],
+   "watts": 30,
+   "group": "F",
+   "mgmt_ip": "10.1.15.16",
+   "serial": "SN-MOCK-0037",
+   "state": "draft",
+   "closet": "N-B1-SW-01",
+   "port": 6,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B1-AP-33",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0037",
+    "location": {
+     "building": "Commons",
+     "floor": 1,
+     "room": "Library",
+     "xyz_m": [
+      75.3,
+      3.7,
+      4
+     ]
+    },
+    "uplink": {
+     "switch": "N-B1-SW-01",
+     "port": 6,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "F",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.16"
+   }
+  },
+  {
+   "id": "N-B1-AP-34",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "room": "Admin",
+   "archetype": "office",
+   "pos": [
+    50,
+    3.7,
+    15
+   ],
+   "watts": 30,
+   "group": "B",
+   "mgmt_ip": "10.1.15.17",
+   "serial": "SN-MOCK-0038",
+   "state": "draft",
+   "closet": "N-B1-SW-01",
+   "port": 7,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B1-AP-34",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0038",
+    "location": {
+     "building": "Commons",
+     "floor": 1,
+     "room": "Admin",
+     "xyz_m": [
+      50,
+      3.7,
+      15
+     ]
+    },
+    "uplink": {
+     "switch": "N-B1-SW-01",
+     "port": 7,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "B",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.17"
+   }
+  },
+  {
+   "id": "N-B1-AP-35",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "room": "Front office",
+   "archetype": "office",
+   "pos": [
+    58,
+    3.7,
+    15
+   ],
+   "watts": 30,
+   "group": "F",
+   "mgmt_ip": "10.1.15.18",
+   "serial": "SN-MOCK-0039",
+   "state": "draft",
+   "closet": "N-B1-SW-01",
+   "port": 8,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B1-AP-35",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0039",
+    "location": {
+     "building": "Commons",
+     "floor": 1,
+     "room": "Front office",
+     "xyz_m": [
+      58,
+      3.7,
+      15
+     ]
+    },
+    "uplink": {
+     "switch": "N-B1-SW-01",
+     "port": 8,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "F",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.18"
+   }
+  },
+  {
+   "id": "N-B1-AP-36",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "room": "Nurse",
+   "archetype": "office",
+   "pos": [
+    66,
+    3.7,
+    15
+   ],
+   "watts": 30,
+   "group": "C",
+   "mgmt_ip": "10.1.15.19",
+   "serial": "SN-MOCK-0040",
+   "state": "draft",
+   "closet": "N-B1-SW-01",
+   "port": 9,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B1-AP-36",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0040",
+    "location": {
+     "building": "Commons",
+     "floor": 1,
+     "room": "Nurse",
+     "xyz_m": [
+      66,
+      3.7,
+      15
+     ]
+    },
+    "uplink": {
+     "switch": "N-B1-SW-01",
+     "port": 9,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "C",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.19"
+   }
+  },
+  {
+   "id": "N-B1-AP-37",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "room": "B1 corridor",
+   "archetype": "corridor",
+   "pos": [
+    81.5,
+    3.7,
+    10.4
+   ],
+   "watts": 30,
+   "group": "D",
+   "mgmt_ip": "10.1.15.20",
+   "serial": "SN-MOCK-0041",
+   "state": "draft",
+   "closet": "N-B1-SW-01",
+   "port": 10,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B1-AP-37",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0041",
+    "location": {
+     "building": "Commons",
+     "floor": 1,
+     "room": "B1 corridor",
+     "xyz_m": [
+      81.5,
+      3.7,
+      10.4
+     ]
+    },
+    "uplink": {
+     "switch": "N-B1-SW-01",
+     "port": 10,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "D",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.20"
+   }
+  },
+  {
+   "id": "N-B2-SW-01",
+   "type": "access-switch",
+   "model": "REF-ACCESS-24",
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "pos": [
+    79.5,
+    6.2,
+    14
+   ],
+   "watts_budget": 720,
+   "ports": 24,
+   "extra_poe_ports": 0,
+   "uplinks": 2,
+   "mgmt_ip": "10.1.15.21",
+   "serial": "SN-MOCK-0042",
+   "state": "draft",
+   "ztp": {
+    "kind": "switch",
+    "label": "N-B2-SW-01",
+    "model": "REF-ACCESS-24",
+    "serial": "SN-MOCK-0042",
+    "mgmt_ip": "10.1.15.21",
+    "ports": [
+     {
+      "port": 1,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B2-AP-38"
+     },
+     {
+      "port": 2,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B2-AP-39"
+     },
+     {
+      "port": 3,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B2-AP-40"
+     },
+     {
+      "port": 4,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B2-AP-41"
+     },
+     {
+      "port": 5,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B2-AP-42"
+     },
+     {
+      "port": 6,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B2-AP-43"
+     },
+     {
+      "port": 7,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B2-AP-44"
+     },
+     {
+      "port": 8,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B2-AP-45"
+     },
+     {
+      "port": 9,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-B2-AP-46"
+     }
+    ],
+    "uplinks": [
+     {
+      "port": "SFP28-1",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     },
+     {
+      "port": "SFP28-2",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     }
+    ]
+   }
+  },
+  {
+   "id": "N-B2-AP-38",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "room": "B201",
+   "archetype": "classroom",
+   "pos": [
+    50,
+    7.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "B",
+   "mgmt_ip": "10.1.15.22",
+   "serial": "SN-MOCK-0043",
+   "state": "draft",
+   "closet": "N-B2-SW-01",
+   "port": 1,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B2-AP-38",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0043",
+    "location": {
+     "building": "Commons",
+     "floor": 2,
+     "room": "B201",
+     "xyz_m": [
+      50,
+      7.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-B2-SW-01",
+     "port": 1,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "B",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.22"
+   }
+  },
+  {
+   "id": "N-B2-AP-39",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "room": "B202",
+   "archetype": "classroom",
+   "pos": [
+    58,
+    7.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "E",
+   "mgmt_ip": "10.1.15.23",
+   "serial": "SN-MOCK-0044",
+   "state": "draft",
+   "closet": "N-B2-SW-01",
+   "port": 2,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B2-AP-39",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0044",
+    "location": {
+     "building": "Commons",
+     "floor": 2,
+     "room": "B202",
+     "xyz_m": [
+      58,
+      7.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-B2-SW-01",
+     "port": 2,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "E",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.23"
+   }
+  },
+  {
+   "id": "N-B2-AP-40",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "room": "B203",
+   "archetype": "classroom",
+   "pos": [
+    66,
+    7.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "C",
+   "mgmt_ip": "10.1.15.24",
+   "serial": "SN-MOCK-0045",
+   "state": "draft",
+   "closet": "N-B2-SW-01",
+   "port": 3,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B2-AP-40",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0045",
+    "location": {
+     "building": "Commons",
+     "floor": 2,
+     "room": "B203",
+     "xyz_m": [
+      66,
+      7.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-B2-SW-01",
+     "port": 3,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "C",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.24"
+   }
+  },
+  {
+   "id": "N-B2-AP-41",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "room": "B204",
+   "archetype": "classroom",
+   "pos": [
+    74,
+    7.7,
+    5.5
+   ],
+   "watts": 30,
+   "group": "A",
+   "mgmt_ip": "10.1.15.25",
+   "serial": "SN-MOCK-0046",
+   "state": "draft",
+   "closet": "N-B2-SW-01",
+   "port": 4,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B2-AP-41",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0046",
+    "location": {
+     "building": "Commons",
+     "floor": 2,
+     "room": "B204",
+     "xyz_m": [
+      74,
+      7.7,
+      5.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-B2-SW-01",
+     "port": 4,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "A",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.25"
+   }
+  },
+  {
+   "id": "N-B2-AP-42",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "room": "B211",
+   "archetype": "classroom",
+   "pos": [
+    50,
+    7.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "C",
+   "mgmt_ip": "10.1.15.26",
+   "serial": "SN-MOCK-0047",
+   "state": "draft",
+   "closet": "N-B2-SW-01",
+   "port": 5,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B2-AP-42",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0047",
+    "location": {
+     "building": "Commons",
+     "floor": 2,
+     "room": "B211",
+     "xyz_m": [
+      50,
+      7.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-B2-SW-01",
+     "port": 5,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "C",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.26"
+   }
+  },
+  {
+   "id": "N-B2-AP-43",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "room": "B212",
+   "archetype": "classroom",
+   "pos": [
+    58,
+    7.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "A",
+   "mgmt_ip": "10.1.15.27",
+   "serial": "SN-MOCK-0048",
+   "state": "draft",
+   "closet": "N-B2-SW-01",
+   "port": 6,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B2-AP-43",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0048",
+    "location": {
+     "building": "Commons",
+     "floor": 2,
+     "room": "B212",
+     "xyz_m": [
+      58,
+      7.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-B2-SW-01",
+     "port": 6,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "A",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.27"
+   }
+  },
+  {
+   "id": "N-B2-AP-44",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "room": "B213",
+   "archetype": "classroom",
+   "pos": [
+    66,
+    7.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "B",
+   "mgmt_ip": "10.1.15.28",
+   "serial": "SN-MOCK-0049",
+   "state": "draft",
+   "closet": "N-B2-SW-01",
+   "port": 7,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B2-AP-44",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0049",
+    "location": {
+     "building": "Commons",
+     "floor": 2,
+     "room": "B213",
+     "xyz_m": [
+      66,
+      7.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-B2-SW-01",
+     "port": 7,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "B",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.28"
+   }
+  },
+  {
+   "id": "N-B2-AP-45",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "room": "B214",
+   "archetype": "classroom",
+   "pos": [
+    74,
+    7.7,
+    13.5
+   ],
+   "watts": 30,
+   "group": "D",
+   "mgmt_ip": "10.1.15.29",
+   "serial": "SN-MOCK-0050",
+   "state": "draft",
+   "closet": "N-B2-SW-01",
+   "port": 8,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B2-AP-45",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0050",
+    "location": {
+     "building": "Commons",
+     "floor": 2,
+     "room": "B214",
+     "xyz_m": [
+      74,
+      7.7,
+      13.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-B2-SW-01",
+     "port": 8,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "D",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.29"
+   }
+  },
+  {
+   "id": "N-B2-AP-46",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "room": "B2 corridor",
+   "archetype": "corridor",
+   "pos": [
+    81.5,
+    7.7,
+    10.4
+   ],
+   "watts": 30,
+   "group": "E",
+   "mgmt_ip": "10.1.15.30",
+   "serial": "SN-MOCK-0051",
+   "state": "draft",
+   "closet": "N-B2-SW-01",
+   "port": 9,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-B2-AP-46",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0051",
+    "location": {
+     "building": "Commons",
+     "floor": 2,
+     "room": "B2 corridor",
+     "xyz_m": [
+      81.5,
+      7.7,
+      10.4
+     ]
+    },
+    "uplink": {
+     "switch": "N-B2-SW-01",
+     "port": 9,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "E",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.15.30"
+   }
+  },
+  {
+   "id": "N-C1-SW-01",
+   "type": "access-switch",
+   "model": "REF-ACCESS-24",
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "pos": [
+    38,
+    2.2,
+    55
+   ],
+   "watts_budget": 720,
+   "ports": 24,
+   "extra_poe_ports": 0,
+   "uplinks": 2,
+   "mgmt_ip": "10.1.25.10",
+   "serial": "SN-MOCK-0052",
+   "state": "draft",
+   "ztp": {
+    "kind": "switch",
+    "label": "N-C1-SW-01",
+    "model": "REF-ACCESS-24",
+    "serial": "SN-MOCK-0052",
+    "mgmt_ip": "10.1.25.10",
+    "ports": [
+     {
+      "port": 1,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-C1-AP-47"
+     },
+     {
+      "port": 2,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-C1-AP-48"
+     },
+     {
+      "port": 3,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-C1-AP-49"
+     },
+     {
+      "port": 4,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-C1-AP-50"
+     },
+     {
+      "port": 5,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-C1-AP-51"
+     },
+     {
+      "port": 6,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-C1-AP-52"
+     },
+     {
+      "port": 7,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-C1-AP-53"
+     },
+     {
+      "port": 8,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-C1-AP-54"
+     },
+     {
+      "port": 9,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-C1-AP-55"
+     },
+     {
+      "port": 10,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-C1-AP-56"
+     },
+     {
+      "port": 11,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-C1-AP-57"
+     },
+     {
+      "port": 12,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "N-C1-AP-58"
+     }
+    ],
+    "uplinks": [
+     {
+      "port": "SFP28-1",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     },
+     {
+      "port": "SFP28-2",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     }
+    ]
+   }
+  },
+  {
+   "id": "N-C1-AP-47",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "room": "Gym",
+   "archetype": "gym",
+   "pos": [
+    6,
+    7.7,
+    38.75
+   ],
+   "watts": 30,
+   "group": "G",
+   "mgmt_ip": "10.1.25.11",
+   "serial": "SN-MOCK-0053",
+   "state": "draft",
+   "closet": "N-C1-SW-01",
+   "port": 1,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-C1-AP-47",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0053",
+    "location": {
+     "building": "Gym and auditorium",
+     "floor": 1,
+     "room": "Gym",
+     "xyz_m": [
+      6,
+      7.7,
+      38.8
+     ]
+    },
+    "uplink": {
+     "switch": "N-C1-SW-01",
+     "port": 1,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "G",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.25.11"
+   }
+  },
+  {
+   "id": "N-C1-AP-48",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "room": "Gym",
+   "archetype": "gym",
+   "pos": [
+    18,
+    7.7,
+    38.75
+   ],
+   "watts": 30,
+   "group": "A",
+   "mgmt_ip": "10.1.25.12",
+   "serial": "SN-MOCK-0054",
+   "state": "draft",
+   "closet": "N-C1-SW-01",
+   "port": 2,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-C1-AP-48",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0054",
+    "location": {
+     "building": "Gym and auditorium",
+     "floor": 1,
+     "room": "Gym",
+     "xyz_m": [
+      18,
+      7.7,
+      38.8
+     ]
+    },
+    "uplink": {
+     "switch": "N-C1-SW-01",
+     "port": 2,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "A",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.25.12"
+   }
+  },
+  {
+   "id": "N-C1-AP-49",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "room": "Gym",
+   "archetype": "gym",
+   "pos": [
+    6,
+    7.7,
+    48.25
+   ],
+   "watts": 30,
+   "group": "H",
+   "mgmt_ip": "10.1.25.13",
+   "serial": "SN-MOCK-0055",
+   "state": "draft",
+   "closet": "N-C1-SW-01",
+   "port": 3,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-C1-AP-49",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0055",
+    "location": {
+     "building": "Gym and auditorium",
+     "floor": 1,
+     "room": "Gym",
+     "xyz_m": [
+      6,
+      7.7,
+      48.2
+     ]
+    },
+    "uplink": {
+     "switch": "N-C1-SW-01",
+     "port": 3,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "H",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.25.13"
+   }
+  },
+  {
+   "id": "N-C1-AP-50",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "room": "Gym",
+   "archetype": "gym",
+   "pos": [
+    18,
+    7.7,
+    48.25
+   ],
+   "watts": 30,
+   "group": "B",
+   "mgmt_ip": "10.1.25.14",
+   "serial": "SN-MOCK-0056",
+   "state": "draft",
+   "closet": "N-C1-SW-01",
+   "port": 4,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-C1-AP-50",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0056",
+    "location": {
+     "building": "Gym and auditorium",
+     "floor": 1,
+     "room": "Gym",
+     "xyz_m": [
+      18,
+      7.7,
+      48.2
+     ]
+    },
+    "uplink": {
+     "switch": "N-C1-SW-01",
+     "port": 4,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "B",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.25.14"
+   }
+  },
+  {
+   "id": "N-C1-AP-51",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "room": "Auditorium",
+   "archetype": "auditorium",
+   "pos": [
+    24.6,
+    7.7,
+    37.166666666666664
+   ],
+   "watts": 30,
+   "group": "C",
+   "mgmt_ip": "10.1.25.15",
+   "serial": "SN-MOCK-0057",
+   "state": "draft",
+   "closet": "N-C1-SW-01",
+   "port": 5,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-C1-AP-51",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0057",
+    "location": {
+     "building": "Gym and auditorium",
+     "floor": 1,
+     "room": "Auditorium",
+     "xyz_m": [
+      24.6,
+      7.7,
+      37.2
+     ]
+    },
+    "uplink": {
+     "switch": "N-C1-SW-01",
+     "port": 5,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "C",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.25.15"
+   }
+  },
+  {
+   "id": "N-C1-AP-52",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "room": "Auditorium",
+   "archetype": "auditorium",
+   "pos": [
+    24.6,
+    7.7,
+    43.5
+   ],
+   "watts": 30,
+   "group": "D",
+   "mgmt_ip": "10.1.25.16",
+   "serial": "SN-MOCK-0058",
+   "state": "draft",
+   "closet": "N-C1-SW-01",
+   "port": 6,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-C1-AP-52",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0058",
+    "location": {
+     "building": "Gym and auditorium",
+     "floor": 1,
+     "room": "Auditorium",
+     "xyz_m": [
+      24.6,
+      7.7,
+      43.5
+     ]
+    },
+    "uplink": {
+     "switch": "N-C1-SW-01",
+     "port": 6,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "D",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.25.16"
+   }
+  },
+  {
+   "id": "N-C1-AP-53",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "room": "Auditorium",
+   "archetype": "auditorium",
+   "pos": [
+    24.6,
+    7.7,
+    49.833333333333336
+   ],
+   "watts": 30,
+   "group": "E",
+   "mgmt_ip": "10.1.25.17",
+   "serial": "SN-MOCK-0059",
+   "state": "draft",
+   "closet": "N-C1-SW-01",
+   "port": 7,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-C1-AP-53",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0059",
+    "location": {
+     "building": "Gym and auditorium",
+     "floor": 1,
+     "room": "Auditorium",
+     "xyz_m": [
+      24.6,
+      7.7,
+      49.8
+     ]
+    },
+    "uplink": {
+     "switch": "N-C1-SW-01",
+     "port": 7,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "E",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.25.17"
+   }
+  },
+  {
+   "id": "N-C1-AP-54",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "room": "Auditorium",
+   "archetype": "auditorium",
+   "pos": [
+    39.4,
+    7.7,
+    38.75
+   ],
+   "watts": 30,
+   "group": "H",
+   "mgmt_ip": "10.1.25.18",
+   "serial": "SN-MOCK-0060",
+   "state": "draft",
+   "closet": "N-C1-SW-01",
+   "port": 8,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-C1-AP-54",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0060",
+    "location": {
+     "building": "Gym and auditorium",
+     "floor": 1,
+     "room": "Auditorium",
+     "xyz_m": [
+      39.4,
+      7.7,
+      38.8
+     ]
+    },
+    "uplink": {
+     "switch": "N-C1-SW-01",
+     "port": 8,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "H",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.25.18"
+   }
+  },
+  {
+   "id": "N-C1-AP-55",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "room": "Auditorium",
+   "archetype": "auditorium",
+   "pos": [
+    39.4,
+    7.7,
+    48.25
+   ],
+   "watts": 30,
+   "group": "I",
+   "mgmt_ip": "10.1.25.19",
+   "serial": "SN-MOCK-0061",
+   "state": "draft",
+   "closet": "N-C1-SW-01",
+   "port": 9,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-C1-AP-55",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0061",
+    "location": {
+     "building": "Gym and auditorium",
+     "floor": 1,
+     "room": "Auditorium",
+     "xyz_m": [
+      39.4,
+      7.7,
+      48.2
+     ]
+    },
+    "uplink": {
+     "switch": "N-C1-SW-01",
+     "port": 9,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "I",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.25.19"
+   }
+  },
+  {
+   "id": "N-C1-AP-56",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "room": "Auditorium",
+   "archetype": "auditorium",
+   "pos": [
+    32,
+    7.7,
+    38.75
+   ],
+   "watts": 30,
+   "group": "F",
+   "mgmt_ip": "10.1.25.20",
+   "serial": "SN-MOCK-0062",
+   "state": "draft",
+   "closet": "N-C1-SW-01",
+   "port": 10,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-C1-AP-56",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0062",
+    "location": {
+     "building": "Gym and auditorium",
+     "floor": 1,
+     "room": "Auditorium",
+     "xyz_m": [
+      32,
+      7.7,
+      38.8
+     ]
+    },
+    "uplink": {
+     "switch": "N-C1-SW-01",
+     "port": 10,
+     "poe": "802.3at"
+    },
+    "radio_profile": "large_room",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 6
+     },
+     "6": {
+      "width": 40,
+      "tx": 6
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 0
+     }
+    },
+    "reuse_group": "F",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.25.20"
+   }
+  },
+  {
+   "id": "N-C1-AP-57",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "room": "Event lobby",
+   "archetype": "corridor",
+   "pos": [
+    13,
+    3.7,
+    55
+   ],
+   "watts": 30,
+   "group": "F",
+   "mgmt_ip": "10.1.25.21",
+   "serial": "SN-MOCK-0063",
+   "state": "draft",
+   "closet": "N-C1-SW-01",
+   "port": 11,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-C1-AP-57",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0063",
+    "location": {
+     "building": "Gym and auditorium",
+     "floor": 1,
+     "room": "Event lobby",
+     "xyz_m": [
+      13,
+      3.7,
+      55
+     ]
+    },
+    "uplink": {
+     "switch": "N-C1-SW-01",
+     "port": 11,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "F",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.25.21"
+   }
+  },
+  {
+   "id": "N-C1-AP-58",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "room": "Event restrooms",
+   "archetype": "restroom",
+   "pos": [
+    31,
+    3.7,
+    55
+   ],
+   "watts": 30,
+   "group": "G",
+   "mgmt_ip": "10.1.25.22",
+   "serial": "SN-MOCK-0064",
+   "state": "draft",
+   "closet": "N-C1-SW-01",
+   "port": 12,
+   "ztp": {
+    "kind": "access-point",
+    "label": "N-C1-AP-58",
+    "model": "REF-AP",
+    "network": "North Campus",
+    "serial": "SN-MOCK-0064",
+    "location": {
+     "building": "Gym and auditorium",
+     "floor": 1,
+     "room": "Event restrooms",
+     "xyz_m": [
+      31,
+      3.7,
+      55
+     ]
+    },
+    "uplink": {
+     "switch": "N-C1-SW-01",
+     "port": 12,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "G",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.1.25.22"
+   }
+  },
+  {
+   "id": "S-D1-SW-01",
+   "type": "access-switch",
+   "model": "REF-ACCESS-24",
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "pos": [
+    175.5,
+    3.4,
+    34
+   ],
+   "watts_budget": 720,
+   "ports": 24,
+   "extra_poe_ports": 0,
+   "uplinks": 2,
+   "mgmt_ip": "10.2.5.10",
+   "serial": "SN-MOCK-0065",
+   "state": "draft",
+   "ztp": {
+    "kind": "switch",
+    "label": "S-D1-SW-01",
+    "model": "REF-ACCESS-24",
+    "serial": "SN-MOCK-0065",
+    "mgmt_ip": "10.2.5.10",
+    "ports": [
+     {
+      "port": 1,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "S-D1-AP-59"
+     },
+     {
+      "port": 2,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "S-D1-AP-60"
+     },
+     {
+      "port": 3,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "S-D1-AP-61"
+     },
+     {
+      "port": 4,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "S-D1-AP-62"
+     },
+     {
+      "port": 5,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "S-D1-AP-63"
+     },
+     {
+      "port": 6,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "S-D1-AP-64"
+     },
+     {
+      "port": 7,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "S-D1-AP-65"
+     }
+    ],
+    "uplinks": [
+     {
+      "port": "SFP28-1",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     },
+     {
+      "port": "SFP28-2",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S-D1-AP-59",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "room": "D101",
+   "archetype": "classroom",
+   "pos": [
+    154,
+    3.7,
+    25.5
+   ],
+   "watts": 30,
+   "group": "E",
+   "mgmt_ip": "10.2.5.11",
+   "serial": "SN-MOCK-0066",
+   "state": "draft",
+   "closet": "S-D1-SW-01",
+   "port": 1,
+   "ztp": {
+    "kind": "access-point",
+    "label": "S-D1-AP-59",
+    "model": "REF-AP",
+    "network": "South Annex",
+    "serial": "SN-MOCK-0066",
+    "location": {
+     "building": "Annex",
+     "floor": 1,
+     "room": "D101",
+     "xyz_m": [
+      154,
+      3.7,
+      25.5
+     ]
+    },
+    "uplink": {
+     "switch": "S-D1-SW-01",
+     "port": 1,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "E",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.2.5.11"
+   }
+  },
+  {
+   "id": "S-D1-AP-60",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "room": "D102",
+   "archetype": "classroom",
+   "pos": [
+    162,
+    3.7,
+    25.5
+   ],
+   "watts": 30,
+   "group": "A",
+   "mgmt_ip": "10.2.5.12",
+   "serial": "SN-MOCK-0067",
+   "state": "draft",
+   "closet": "S-D1-SW-01",
+   "port": 2,
+   "ztp": {
+    "kind": "access-point",
+    "label": "S-D1-AP-60",
+    "model": "REF-AP",
+    "network": "South Annex",
+    "serial": "SN-MOCK-0067",
+    "location": {
+     "building": "Annex",
+     "floor": 1,
+     "room": "D102",
+     "xyz_m": [
+      162,
+      3.7,
+      25.5
+     ]
+    },
+    "uplink": {
+     "switch": "S-D1-SW-01",
+     "port": 2,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "A",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.2.5.12"
+   }
+  },
+  {
+   "id": "S-D1-AP-61",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "room": "D103",
+   "archetype": "classroom",
+   "pos": [
+    170,
+    3.7,
+    25.5
+   ],
+   "watts": 30,
+   "group": "C",
+   "mgmt_ip": "10.2.5.13",
+   "serial": "SN-MOCK-0068",
+   "state": "draft",
+   "closet": "S-D1-SW-01",
+   "port": 3,
+   "ztp": {
+    "kind": "access-point",
+    "label": "S-D1-AP-61",
+    "model": "REF-AP",
+    "network": "South Annex",
+    "serial": "SN-MOCK-0068",
+    "location": {
+     "building": "Annex",
+     "floor": 1,
+     "room": "D103",
+     "xyz_m": [
+      170,
+      3.7,
+      25.5
+     ]
+    },
+    "uplink": {
+     "switch": "S-D1-SW-01",
+     "port": 3,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "C",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.2.5.13"
+   }
+  },
+  {
+   "id": "S-D1-AP-62",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "room": "D111",
+   "archetype": "classroom",
+   "pos": [
+    154,
+    3.7,
+    33.5
+   ],
+   "watts": 30,
+   "group": "C",
+   "mgmt_ip": "10.2.5.14",
+   "serial": "SN-MOCK-0069",
+   "state": "draft",
+   "closet": "S-D1-SW-01",
+   "port": 4,
+   "ztp": {
+    "kind": "access-point",
+    "label": "S-D1-AP-62",
+    "model": "REF-AP",
+    "network": "South Annex",
+    "serial": "SN-MOCK-0069",
+    "location": {
+     "building": "Annex",
+     "floor": 1,
+     "room": "D111",
+     "xyz_m": [
+      154,
+      3.7,
+      33.5
+     ]
+    },
+    "uplink": {
+     "switch": "S-D1-SW-01",
+     "port": 4,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "C",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.2.5.14"
+   }
+  },
+  {
+   "id": "S-D1-AP-63",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "room": "D112",
+   "archetype": "classroom",
+   "pos": [
+    162,
+    3.7,
+    33.5
+   ],
+   "watts": 30,
+   "group": "B",
+   "mgmt_ip": "10.2.5.15",
+   "serial": "SN-MOCK-0070",
+   "state": "draft",
+   "closet": "S-D1-SW-01",
+   "port": 5,
+   "ztp": {
+    "kind": "access-point",
+    "label": "S-D1-AP-63",
+    "model": "REF-AP",
+    "network": "South Annex",
+    "serial": "SN-MOCK-0070",
+    "location": {
+     "building": "Annex",
+     "floor": 1,
+     "room": "D112",
+     "xyz_m": [
+      162,
+      3.7,
+      33.5
+     ]
+    },
+    "uplink": {
+     "switch": "S-D1-SW-01",
+     "port": 5,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "B",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.2.5.15"
+   }
+  },
+  {
+   "id": "S-D1-AP-64",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "room": "D113",
+   "archetype": "classroom",
+   "pos": [
+    170,
+    3.7,
+    33.5
+   ],
+   "watts": 30,
+   "group": "D",
+   "mgmt_ip": "10.2.5.16",
+   "serial": "SN-MOCK-0071",
+   "state": "draft",
+   "closet": "S-D1-SW-01",
+   "port": 6,
+   "ztp": {
+    "kind": "access-point",
+    "label": "S-D1-AP-64",
+    "model": "REF-AP",
+    "network": "South Annex",
+    "serial": "SN-MOCK-0071",
+    "location": {
+     "building": "Annex",
+     "floor": 1,
+     "room": "D113",
+     "xyz_m": [
+      170,
+      3.7,
+      33.5
+     ]
+    },
+    "uplink": {
+     "switch": "S-D1-SW-01",
+     "port": 6,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "D",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.2.5.16"
+   }
+  },
+  {
+   "id": "S-D1-AP-65",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "room": "D1 corridor",
+   "archetype": "corridor",
+   "pos": [
+    177.5,
+    3.7,
+    30.4
+   ],
+   "watts": 30,
+   "group": "E",
+   "mgmt_ip": "10.2.5.17",
+   "serial": "SN-MOCK-0072",
+   "state": "draft",
+   "closet": "S-D1-SW-01",
+   "port": 7,
+   "ztp": {
+    "kind": "access-point",
+    "label": "S-D1-AP-65",
+    "model": "REF-AP",
+    "network": "South Annex",
+    "serial": "SN-MOCK-0072",
+    "location": {
+     "building": "Annex",
+     "floor": 1,
+     "room": "D1 corridor",
+     "xyz_m": [
+      177.5,
+      3.7,
+      30.4
+     ]
+    },
+    "uplink": {
+     "switch": "S-D1-SW-01",
+     "port": 7,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "E",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.2.5.17"
+   }
+  },
+  {
+   "id": "S-D2-SW-01",
+   "type": "access-switch",
+   "model": "REF-ACCESS-24",
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "pos": [
+    175.5,
+    6.2,
+    34
+   ],
+   "watts_budget": 720,
+   "ports": 24,
+   "extra_poe_ports": 0,
+   "uplinks": 2,
+   "mgmt_ip": "10.2.5.18",
+   "serial": "SN-MOCK-0073",
+   "state": "draft",
+   "ztp": {
+    "kind": "switch",
+    "label": "S-D2-SW-01",
+    "model": "REF-ACCESS-24",
+    "serial": "SN-MOCK-0073",
+    "mgmt_ip": "10.2.5.18",
+    "ports": [
+     {
+      "port": 1,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "S-D2-AP-66"
+     },
+     {
+      "port": 2,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "S-D2-AP-67"
+     },
+     {
+      "port": 3,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "S-D2-AP-68"
+     },
+     {
+      "port": 4,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "S-D2-AP-69"
+     },
+     {
+      "port": 5,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "S-D2-AP-70"
+     },
+     {
+      "port": 6,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "S-D2-AP-71"
+     },
+     {
+      "port": 7,
+      "profile": "ap_port",
+      "poe": true,
+      "native_vlan": 99,
+      "allowed_vlans": [
+       10,
+       20,
+       30,
+       33,
+       40,
+       99
+      ],
+      "device": "S-D2-AP-72"
+     }
+    ],
+    "uplinks": [
+     {
+      "port": "SFP28-1",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     },
+     {
+      "port": "SFP28-2",
+      "mode": "trunk",
+      "allowed_vlans": "all"
+     }
+    ]
+   }
+  },
+  {
+   "id": "S-D2-AP-66",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "room": "D201",
+   "archetype": "classroom",
+   "pos": [
+    154,
+    7.7,
+    25.5
+   ],
+   "watts": 30,
+   "group": "C",
+   "mgmt_ip": "10.2.5.19",
+   "serial": "SN-MOCK-0074",
+   "state": "draft",
+   "closet": "S-D2-SW-01",
+   "port": 1,
+   "ztp": {
+    "kind": "access-point",
+    "label": "S-D2-AP-66",
+    "model": "REF-AP",
+    "network": "South Annex",
+    "serial": "SN-MOCK-0074",
+    "location": {
+     "building": "Annex",
+     "floor": 2,
+     "room": "D201",
+     "xyz_m": [
+      154,
+      7.7,
+      25.5
+     ]
+    },
+    "uplink": {
+     "switch": "S-D2-SW-01",
+     "port": 1,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "C",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.2.5.19"
+   }
+  },
+  {
+   "id": "S-D2-AP-67",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "room": "D202",
+   "archetype": "classroom",
+   "pos": [
+    162,
+    7.7,
+    25.5
+   ],
+   "watts": 30,
+   "group": "D",
+   "mgmt_ip": "10.2.5.20",
+   "serial": "SN-MOCK-0075",
+   "state": "draft",
+   "closet": "S-D2-SW-01",
+   "port": 2,
+   "ztp": {
+    "kind": "access-point",
+    "label": "S-D2-AP-67",
+    "model": "REF-AP",
+    "network": "South Annex",
+    "serial": "SN-MOCK-0075",
+    "location": {
+     "building": "Annex",
+     "floor": 2,
+     "room": "D202",
+     "xyz_m": [
+      162,
+      7.7,
+      25.5
+     ]
+    },
+    "uplink": {
+     "switch": "S-D2-SW-01",
+     "port": 2,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "D",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.2.5.20"
+   }
+  },
+  {
+   "id": "S-D2-AP-68",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "room": "D203",
+   "archetype": "classroom",
+   "pos": [
+    170,
+    7.7,
+    25.5
+   ],
+   "watts": 30,
+   "group": "B",
+   "mgmt_ip": "10.2.5.21",
+   "serial": "SN-MOCK-0076",
+   "state": "draft",
+   "closet": "S-D2-SW-01",
+   "port": 3,
+   "ztp": {
+    "kind": "access-point",
+    "label": "S-D2-AP-68",
+    "model": "REF-AP",
+    "network": "South Annex",
+    "serial": "SN-MOCK-0076",
+    "location": {
+     "building": "Annex",
+     "floor": 2,
+     "room": "D203",
+     "xyz_m": [
+      170,
+      7.7,
+      25.5
+     ]
+    },
+    "uplink": {
+     "switch": "S-D2-SW-01",
+     "port": 3,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "B",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.2.5.21"
+   }
+  },
+  {
+   "id": "S-D2-AP-69",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "room": "D211",
+   "archetype": "classroom",
+   "pos": [
+    154,
+    7.7,
+    33.5
+   ],
+   "watts": 30,
+   "group": "A",
+   "mgmt_ip": "10.2.5.22",
+   "serial": "SN-MOCK-0077",
+   "state": "draft",
+   "closet": "S-D2-SW-01",
+   "port": 4,
+   "ztp": {
+    "kind": "access-point",
+    "label": "S-D2-AP-69",
+    "model": "REF-AP",
+    "network": "South Annex",
+    "serial": "SN-MOCK-0077",
+    "location": {
+     "building": "Annex",
+     "floor": 2,
+     "room": "D211",
+     "xyz_m": [
+      154,
+      7.7,
+      33.5
+     ]
+    },
+    "uplink": {
+     "switch": "S-D2-SW-01",
+     "port": 4,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "A",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.2.5.22"
+   }
+  },
+  {
+   "id": "S-D2-AP-70",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "room": "D212",
+   "archetype": "classroom",
+   "pos": [
+    162,
+    7.7,
+    33.5
+   ],
+   "watts": 30,
+   "group": "E",
+   "mgmt_ip": "10.2.5.23",
+   "serial": "SN-MOCK-0078",
+   "state": "draft",
+   "closet": "S-D2-SW-01",
+   "port": 5,
+   "ztp": {
+    "kind": "access-point",
+    "label": "S-D2-AP-70",
+    "model": "REF-AP",
+    "network": "South Annex",
+    "serial": "SN-MOCK-0078",
+    "location": {
+     "building": "Annex",
+     "floor": 2,
+     "room": "D212",
+     "xyz_m": [
+      162,
+      7.7,
+      33.5
+     ]
+    },
+    "uplink": {
+     "switch": "S-D2-SW-01",
+     "port": 5,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "E",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.2.5.23"
+   }
+  },
+  {
+   "id": "S-D2-AP-71",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "room": "D213",
+   "archetype": "classroom",
+   "pos": [
+    170,
+    7.7,
+    33.5
+   ],
+   "watts": 30,
+   "group": "C",
+   "mgmt_ip": "10.2.5.24",
+   "serial": "SN-MOCK-0079",
+   "state": "draft",
+   "closet": "S-D2-SW-01",
+   "port": 6,
+   "ztp": {
+    "kind": "access-point",
+    "label": "S-D2-AP-71",
+    "model": "REF-AP",
+    "network": "South Annex",
+    "serial": "SN-MOCK-0079",
+    "location": {
+     "building": "Annex",
+     "floor": 2,
+     "room": "D213",
+     "xyz_m": [
+      170,
+      7.7,
+      33.5
+     ]
+    },
+    "uplink": {
+     "switch": "S-D2-SW-01",
+     "port": 6,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "C",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.2.5.24"
+   }
+  },
+  {
+   "id": "S-D2-AP-72",
+   "type": "ap",
+   "model": "REF-AP",
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "room": "D2 corridor",
+   "archetype": "corridor",
+   "pos": [
+    177.5,
+    7.7,
+    30.4
+   ],
+   "watts": 30,
+   "group": "A",
+   "mgmt_ip": "10.2.5.25",
+   "serial": "SN-MOCK-0080",
+   "state": "draft",
+   "closet": "S-D2-SW-01",
+   "port": 7,
+   "ztp": {
+    "kind": "access-point",
+    "label": "S-D2-AP-72",
+    "model": "REF-AP",
+    "network": "South Annex",
+    "serial": "SN-MOCK-0080",
+    "location": {
+     "building": "Annex",
+     "floor": 2,
+     "room": "D2 corridor",
+     "xyz_m": [
+      177.5,
+      7.7,
+      30.4
+     ]
+    },
+    "uplink": {
+     "switch": "S-D2-SW-01",
+     "port": 7,
+     "poe": "802.3at"
+    },
+    "radio_profile": "classroom",
+    "radio": {
+     "5": {
+      "width": 20,
+      "tx": 8
+     },
+     "6": {
+      "width": 40,
+      "tx": 8
+     },
+     "2.4": {
+      "width": 20,
+      "tx": 2
+     }
+    },
+    "reuse_group": "A",
+    "ssids": [
+     "School",
+     "IoT",
+     "Guest"
+    ],
+    "mgmt_ip": "10.2.5.25"
+   }
+  },
+  {
+   "id": "N-ISP-A",
+   "type": "isp",
+   "model": "circuit",
+   "campus": "N",
+   "pos": [
+    -20,
+    0,
+    -30
+   ],
+   "mgmt_ip": null,
+   "serial": null,
+   "state": "draft"
+  },
+  {
+   "id": "N-ISP-B",
+   "type": "isp",
+   "model": "circuit",
+   "campus": "N",
+   "pos": [
+    -20,
+    0,
+    -20
+   ],
+   "mgmt_ip": null,
+   "serial": null,
+   "state": "draft"
+  },
+  {
+   "id": "N-FW-01",
+   "type": "firewall",
+   "model": "REF-FW",
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "pos": [
+    33.5,
+    1.1,
+    14
+   ],
+   "vpn_role": "hub",
+   "mgmt_ip": "10.1.5.42",
+   "serial": "SN-MOCK-0081",
+   "state": "draft",
+   "ztp": {
+    "kind": "firewall",
+    "label": "N-FW-01",
+    "model": "REF-FW",
+    "serial": "SN-MOCK-0081",
+    "mgmt_ip": "10.1.5.42",
+    "vlan_gateways": [
+     {
+      "vlan": 10,
+      "cidr": "10.1.0.0/24"
+     },
+     {
+      "vlan": 20,
+      "cidr": "10.1.1.0/24"
+     },
+     {
+      "vlan": 30,
+      "cidr": "10.1.2.0/24"
+     },
+     {
+      "vlan": 33,
+      "cidr": "10.1.3.0/24"
+     },
+     {
+      "vlan": 40,
+      "cidr": "10.1.4.0/24"
+     },
+     {
+      "vlan": 99,
+      "cidr": "10.1.5.0/24"
+     }
+    ],
+    "ha": "pair",
+    "autovpn": "hub"
+   }
+  },
+  {
+   "id": "N-FW-02",
+   "type": "firewall",
+   "model": "REF-FW",
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "pos": [
+    33.5,
+    1.9,
+    14
+   ],
+   "mgmt_ip": "10.1.5.43",
+   "serial": "SN-MOCK-0082",
+   "state": "draft",
+   "ztp": {
+    "kind": "firewall",
+    "label": "N-FW-02",
+    "model": "REF-FW",
+    "serial": "SN-MOCK-0082",
+    "mgmt_ip": "10.1.5.43",
+    "vlan_gateways": [
+     {
+      "vlan": 10,
+      "cidr": "10.1.0.0/24"
+     },
+     {
+      "vlan": 20,
+      "cidr": "10.1.1.0/24"
+     },
+     {
+      "vlan": 30,
+      "cidr": "10.1.2.0/24"
+     },
+     {
+      "vlan": 33,
+      "cidr": "10.1.3.0/24"
+     },
+     {
+      "vlan": 40,
+      "cidr": "10.1.4.0/24"
+     },
+     {
+      "vlan": 99,
+      "cidr": "10.1.5.0/24"
+     }
+    ],
+    "ha": "pair",
+    "autovpn": null
+   }
+  },
+  {
+   "id": "N-CORE-01",
+   "type": "core-switch",
+   "model": "REF-CORE-48",
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "pos": [
+    33.5,
+    2.65,
+    14
+   ],
+   "ports": 48,
+   "mgmt_ip": "10.1.5.44",
+   "serial": "SN-MOCK-0083",
+   "state": "draft",
+   "ztp": {
+    "kind": "core-switch",
+    "label": "N-CORE-01",
+    "model": "REF-CORE-48",
+    "serial": "SN-MOCK-0083",
+    "mgmt_ip": "10.1.5.44"
+   }
+  },
+  {
+   "id": "N-PDU-01",
+   "type": "pdu",
+   "model": "PDU",
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "pos": [
+    33.5,
+    0.45,
+    14
+   ],
+   "mgmt_ip": "10.1.5.45",
+   "serial": "SN-MOCK-0084",
+   "state": "draft",
+   "ztp": {
+    "kind": "pdu",
+    "label": "N-PDU-01",
+    "model": "PDU",
+    "serial": "SN-MOCK-0084",
+    "mgmt_ip": "10.1.5.45"
+   }
+  },
+  {
+   "id": "S-ISP-C",
+   "type": "isp",
+   "model": "circuit",
+   "campus": "S",
+   "pos": [
+    130,
+    0,
+    0
+   ],
+   "mgmt_ip": null,
+   "serial": null,
+   "state": "draft"
+  },
+  {
+   "id": "S-FW-01",
+   "type": "firewall",
+   "model": "REF-FW",
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "pos": [
+    175.5,
+    1.1,
+    34
+   ],
+   "vpn_role": "spoke",
+   "mgmt_ip": "10.2.5.26",
+   "serial": "SN-MOCK-0085",
+   "state": "draft",
+   "ztp": {
+    "kind": "firewall",
+    "label": "S-FW-01",
+    "model": "REF-FW",
+    "serial": "SN-MOCK-0085",
+    "mgmt_ip": "10.2.5.26",
+    "vlan_gateways": [
+     {
+      "vlan": 10,
+      "cidr": "10.2.0.0/24"
+     },
+     {
+      "vlan": 20,
+      "cidr": "10.2.1.0/24"
+     },
+     {
+      "vlan": 30,
+      "cidr": "10.2.2.0/24"
+     },
+     {
+      "vlan": 33,
+      "cidr": "10.2.3.0/24"
+     },
+     {
+      "vlan": 40,
+      "cidr": "10.2.4.0/24"
+     },
+     {
+      "vlan": 99,
+      "cidr": "10.2.5.0/24"
+     }
+    ],
+    "ha": "single",
+    "autovpn": "spoke"
+   }
+  },
+  {
+   "id": "S-GW-01",
+   "type": "gateway",
+   "model": "REF-5G",
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "pos": [
+    175.5,
+    1.1,
+    36.5
+   ],
+   "mgmt_ip": "10.2.5.27",
+   "serial": "SN-MOCK-0086",
+   "state": "draft",
+   "ztp": {
+    "kind": "gateway",
+    "label": "S-GW-01",
+    "model": "REF-5G",
+    "serial": "SN-MOCK-0086",
+    "mgmt_ip": "10.2.5.27"
+   }
+  },
+  {
+   "id": "S-CORE-01",
+   "type": "core-switch",
+   "model": "REF-CORE-48",
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "pos": [
+    175.5,
+    2.2,
+    34
+   ],
+   "ports": 48,
+   "mgmt_ip": "10.2.5.28",
+   "serial": "SN-MOCK-0087",
+   "state": "draft",
+   "ztp": {
+    "kind": "core-switch",
+    "label": "S-CORE-01",
+    "model": "REF-CORE-48",
+    "serial": "SN-MOCK-0087",
+    "mgmt_ip": "10.2.5.28"
+   }
+  },
+  {
+   "id": "DASHBOARD",
+   "type": "cloud",
+   "model": "Dashboard (cloud)",
+   "campus": "N",
+   "pos": [
+    96,
+    46,
+    -34
+   ],
+   "mgmt_ip": null,
+   "serial": null,
+   "state": "draft"
+  }
+ ],
+ "links": [
+  {
+   "a": "N-A1-AP-01",
+   "b": "N-A1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A1-AP-02",
+   "b": "N-A1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A1-AP-03",
+   "b": "N-A1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A1-AP-04",
+   "b": "N-A1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A1-AP-05",
+   "b": "N-A1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A1-AP-06",
+   "b": "N-A1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A1-AP-07",
+   "b": "N-A1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A1-AP-08",
+   "b": "N-A1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A1-AP-09",
+   "b": "N-A1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A2-AP-10",
+   "b": "N-A2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A2-AP-11",
+   "b": "N-A2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A2-AP-12",
+   "b": "N-A2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A2-AP-13",
+   "b": "N-A2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A2-AP-14",
+   "b": "N-A2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A2-AP-15",
+   "b": "N-A2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A2-AP-16",
+   "b": "N-A2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A2-AP-17",
+   "b": "N-A2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A2-AP-18",
+   "b": "N-A2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A3-AP-19",
+   "b": "N-A3-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A3-AP-20",
+   "b": "N-A3-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A3-AP-21",
+   "b": "N-A3-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A3-AP-22",
+   "b": "N-A3-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A3-AP-23",
+   "b": "N-A3-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A3-AP-24",
+   "b": "N-A3-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A3-AP-25",
+   "b": "N-A3-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A3-AP-26",
+   "b": "N-A3-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-A3-AP-27",
+   "b": "N-A3-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B1-AP-28",
+   "b": "N-B1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B1-AP-29",
+   "b": "N-B1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B1-AP-30",
+   "b": "N-B1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B1-AP-31",
+   "b": "N-B1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B1-AP-32",
+   "b": "N-B1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B1-AP-33",
+   "b": "N-B1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B1-AP-34",
+   "b": "N-B1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B1-AP-35",
+   "b": "N-B1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B1-AP-36",
+   "b": "N-B1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B1-AP-37",
+   "b": "N-B1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B2-AP-38",
+   "b": "N-B2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B2-AP-39",
+   "b": "N-B2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B2-AP-40",
+   "b": "N-B2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B2-AP-41",
+   "b": "N-B2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B2-AP-42",
+   "b": "N-B2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B2-AP-43",
+   "b": "N-B2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B2-AP-44",
+   "b": "N-B2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B2-AP-45",
+   "b": "N-B2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-B2-AP-46",
+   "b": "N-B2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-C1-AP-47",
+   "b": "N-C1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-C1-AP-48",
+   "b": "N-C1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-C1-AP-49",
+   "b": "N-C1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-C1-AP-50",
+   "b": "N-C1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-C1-AP-51",
+   "b": "N-C1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-C1-AP-52",
+   "b": "N-C1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-C1-AP-53",
+   "b": "N-C1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-C1-AP-54",
+   "b": "N-C1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-C1-AP-55",
+   "b": "N-C1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-C1-AP-56",
+   "b": "N-C1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-C1-AP-57",
+   "b": "N-C1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-C1-AP-58",
+   "b": "N-C1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "S-D1-AP-59",
+   "b": "S-D1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "S-D1-AP-60",
+   "b": "S-D1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "S-D1-AP-61",
+   "b": "S-D1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "S-D1-AP-62",
+   "b": "S-D1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "S-D1-AP-63",
+   "b": "S-D1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "S-D1-AP-64",
+   "b": "S-D1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "S-D1-AP-65",
+   "b": "S-D1-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "S-D2-AP-66",
+   "b": "S-D2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "S-D2-AP-67",
+   "b": "S-D2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "S-D2-AP-68",
+   "b": "S-D2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "S-D2-AP-69",
+   "b": "S-D2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "S-D2-AP-70",
+   "b": "S-D2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "S-D2-AP-71",
+   "b": "S-D2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "S-D2-AP-72",
+   "b": "S-D2-SW-01",
+   "kind": "cable"
+  },
+  {
+   "a": "N-ISP-A",
+   "b": "N-FW-01",
+   "kind": "wan"
+  },
+  {
+   "a": "N-ISP-B",
+   "b": "N-FW-02",
+   "kind": "wan"
+  },
+  {
+   "a": "N-FW-01",
+   "b": "N-FW-02",
+   "kind": "ha"
+  },
+  {
+   "a": "N-FW-01",
+   "b": "N-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "N-FW-02",
+   "b": "N-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "N-PDU-01",
+   "b": "N-CORE-01",
+   "kind": "mgmt"
+  },
+  {
+   "a": "DASHBOARD",
+   "b": "N-FW-01",
+   "kind": "mgmt"
+  },
+  {
+   "a": "S-ISP-C",
+   "b": "S-FW-01",
+   "kind": "wan"
+  },
+  {
+   "a": "S-GW-01",
+   "b": "S-FW-01",
+   "kind": "wan"
+  },
+  {
+   "a": "S-FW-01",
+   "b": "S-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "N-FW-01",
+   "b": "S-FW-01",
+   "kind": "vpn"
+  },
+  {
+   "a": "DASHBOARD",
+   "b": "S-FW-01",
+   "kind": "mgmt"
+  },
+  {
+   "a": "N-A1-SW-01",
+   "b": "N-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "N-A1-SW-01",
+   "b": "N-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "N-A2-SW-01",
+   "b": "N-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "N-A2-SW-01",
+   "b": "N-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "N-A3-SW-01",
+   "b": "N-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "N-A3-SW-01",
+   "b": "N-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "N-B1-SW-01",
+   "b": "N-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "N-B1-SW-01",
+   "b": "N-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "N-B2-SW-01",
+   "b": "N-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "N-B2-SW-01",
+   "b": "N-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "N-C1-SW-01",
+   "b": "N-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "N-C1-SW-01",
+   "b": "N-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "S-D1-SW-01",
+   "b": "S-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "S-D1-SW-01",
+   "b": "S-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "S-D2-SW-01",
+   "b": "S-CORE-01",
+   "kind": "fiber"
+  },
+  {
+   "a": "S-D2-SW-01",
+   "b": "S-CORE-01",
+   "kind": "fiber"
+  }
+ ],
+ "vlans": [
+  {
+   "id": 10,
+   "name": "Staff"
+  },
+  {
+   "id": 20,
+   "name": "Student"
+  },
+  {
+   "id": 30,
+   "name": "IoT-displays"
+  },
+  {
+   "id": 33,
+   "name": "IoT-printers"
+  },
+  {
+   "id": 40,
+   "name": "Guest"
+  },
+  {
+   "id": 99,
+   "name": "Mgmt"
+  }
+ ],
+ "ssids": [
+  {
+   "name": "School",
+   "vlan_by_group": {
+    "staff": 10,
+    "student": 20
+   },
+   "auth": "802.1X",
+   "security": "WPA3-Enterprise",
+   "bands": [
+    "5",
+    "6"
+   ],
+   "isolation": "per-role"
+  },
+  {
+   "name": "IoT",
+   "vlan": 30,
+   "auth": "iPSK",
+   "bands": [
+    "2.4",
+    "5"
+   ],
+   "isolation": "none"
+  },
+  {
+   "name": "Guest",
+   "vlan": 40,
+   "auth": "portal",
+   "bands": [
+    "5"
+   ],
+   "isolation": "ssid-wide"
+  }
+ ],
+ "subnets": [
+  {
+   "campus": "N",
+   "building": "A",
+   "vlan": 10,
+   "cidr": "10.1.0.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "vlan": 20,
+   "cidr": "10.1.1.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "vlan": 30,
+   "cidr": "10.1.2.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "vlan": 33,
+   "cidr": "10.1.3.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "vlan": 40,
+   "cidr": "10.1.4.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "vlan": 99,
+   "cidr": "10.1.5.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "vlan": 10,
+   "cidr": "10.1.10.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "vlan": 20,
+   "cidr": "10.1.11.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "vlan": 30,
+   "cidr": "10.1.12.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "vlan": 33,
+   "cidr": "10.1.13.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "vlan": 40,
+   "cidr": "10.1.14.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "vlan": 99,
+   "cidr": "10.1.15.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "vlan": 10,
+   "cidr": "10.1.20.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "vlan": 20,
+   "cidr": "10.1.21.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "vlan": 30,
+   "cidr": "10.1.22.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "vlan": 33,
+   "cidr": "10.1.23.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "vlan": 40,
+   "cidr": "10.1.24.0/24"
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "vlan": 99,
+   "cidr": "10.1.25.0/24"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "vlan": 10,
+   "cidr": "10.2.0.0/24"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "vlan": 20,
+   "cidr": "10.2.1.0/24"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "vlan": 30,
+   "cidr": "10.2.2.0/24"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "vlan": 33,
+   "cidr": "10.2.3.0/24"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "vlan": 40,
+   "cidr": "10.2.4.0/24"
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "vlan": 99,
+   "cidr": "10.2.5.0/24"
+  }
+ ],
+ "radio": {
+  "classroom": {
+   "5": {
+    "width": 20,
+    "tx": 8
+   },
+   "6": {
+    "width": 40,
+    "tx": 8
+   },
+   "2.4": {
+    "width": 20,
+    "tx": 2
+   }
+  },
+  "large_room": {
+   "5": {
+    "width": 20,
+    "tx": 6
+   },
+   "6": {
+    "width": 40,
+    "tx": 6
+   },
+   "2.4": {
+    "width": 20,
+    "tx": 0
+   }
+  }
+ },
+ "policy": {
+  "roles": [
+   "staff",
+   "student",
+   "iot-displays",
+   "iot-printers",
+   "guest"
+  ],
+  "allow": [
+   [
+    "staff",
+    "iot-displays",
+    "casting via per-room discovery gateway"
+   ],
+   [
+    "staff",
+    "iot-printers",
+    "print server"
+   ],
+   [
+    "student",
+    "iot-printers",
+    "print server"
+   ],
+   [
+    "staff",
+    "internet",
+    ""
+   ],
+   [
+    "student",
+    "internet",
+    ""
+   ],
+   [
+    "guest",
+    "internet",
+    ""
+   ]
+  ],
+  "radius": {
+   "servers": [
+    "N-CORE-01",
+    "S-CORE-01"
+   ]
+  },
+  "casting": {
+   "gateway": "per-room",
+   "serves": [
+    "staff"
+   ]
+  }
+ },
+ "walls": [
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    0,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    38,
+    0
+   ],
+   "b": [
+    38,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    0,
+    8
+   ],
+   "b": [
+    38,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    0,
+    11
+   ],
+   "b": [
+    38,
+    11
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    8,
+    0
+   ],
+   "b": [
+    8,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    8,
+    11
+   ],
+   "b": [
+    8,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    38,
+    0
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    16,
+    0
+   ],
+   "b": [
+    16,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    16,
+    11
+   ],
+   "b": [
+    16,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    24,
+    0
+   ],
+   "b": [
+    24,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    24,
+    11
+   ],
+   "b": [
+    24,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    32,
+    0
+   ],
+   "b": [
+    32,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    32,
+    11
+   ],
+   "b": [
+    32,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    0,
+    19
+   ],
+   "b": [
+    38,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    35,
+    11
+   ],
+   "b": [
+    35,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    0,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    38,
+    0
+   ],
+   "b": [
+    38,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    0,
+    8
+   ],
+   "b": [
+    38,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    0,
+    11
+   ],
+   "b": [
+    38,
+    11
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    8,
+    0
+   ],
+   "b": [
+    8,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    8,
+    11
+   ],
+   "b": [
+    8,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    38,
+    0
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    16,
+    0
+   ],
+   "b": [
+    16,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    16,
+    11
+   ],
+   "b": [
+    16,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    24,
+    0
+   ],
+   "b": [
+    24,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    24,
+    11
+   ],
+   "b": [
+    24,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    32,
+    0
+   ],
+   "b": [
+    32,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    32,
+    11
+   ],
+   "b": [
+    32,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    0,
+    19
+   ],
+   "b": [
+    38,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    35,
+    11
+   ],
+   "b": [
+    35,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    0,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    38,
+    0
+   ],
+   "b": [
+    38,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    0,
+    8
+   ],
+   "b": [
+    38,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    0,
+    11
+   ],
+   "b": [
+    38,
+    11
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    8,
+    0
+   ],
+   "b": [
+    8,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    8,
+    11
+   ],
+   "b": [
+    8,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    0,
+    0
+   ],
+   "b": [
+    38,
+    0
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    16,
+    0
+   ],
+   "b": [
+    16,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    16,
+    11
+   ],
+   "b": [
+    16,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    24,
+    0
+   ],
+   "b": [
+    24,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    24,
+    11
+   ],
+   "b": [
+    24,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    32,
+    0
+   ],
+   "b": [
+    32,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    32,
+    11
+   ],
+   "b": [
+    32,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    0,
+    19
+   ],
+   "b": [
+    38,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    35,
+    11
+   ],
+   "b": [
+    35,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    46,
+    0
+   ],
+   "b": [
+    46,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    84,
+    0
+   ],
+   "b": [
+    84,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    46,
+    8
+   ],
+   "b": [
+    84,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    46,
+    11
+   ],
+   "b": [
+    84,
+    11
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    62,
+    0
+   ],
+   "b": [
+    62,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    62,
+    11
+   ],
+   "b": [
+    62,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    46,
+    0
+   ],
+   "b": [
+    84,
+    0
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    78,
+    0
+   ],
+   "b": [
+    78,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    78,
+    11
+   ],
+   "b": [
+    78,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    54,
+    11
+   ],
+   "b": [
+    54,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    46,
+    19
+   ],
+   "b": [
+    84,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    70,
+    11
+   ],
+   "b": [
+    70,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    81,
+    11
+   ],
+   "b": [
+    81,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    46,
+    0
+   ],
+   "b": [
+    46,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    84,
+    0
+   ],
+   "b": [
+    84,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    46,
+    8
+   ],
+   "b": [
+    84,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    46,
+    11
+   ],
+   "b": [
+    84,
+    11
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    54,
+    0
+   ],
+   "b": [
+    54,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    54,
+    11
+   ],
+   "b": [
+    54,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    46,
+    0
+   ],
+   "b": [
+    84,
+    0
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    62,
+    0
+   ],
+   "b": [
+    62,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    62,
+    11
+   ],
+   "b": [
+    62,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    70,
+    0
+   ],
+   "b": [
+    70,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    70,
+    11
+   ],
+   "b": [
+    70,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    78,
+    0
+   ],
+   "b": [
+    78,
+    8
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    78,
+    11
+   ],
+   "b": [
+    78,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    46,
+    19
+   ],
+   "b": [
+    84,
+    19
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    81,
+    11
+   ],
+   "b": [
+    81,
+    19
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    0,
+    34
+   ],
+   "b": [
+    0,
+    53
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    0,
+    53
+   ],
+   "b": [
+    0,
+    57
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "h": 4,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    24,
+    34
+   ],
+   "b": [
+    24,
+    53
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    0,
+    34
+   ],
+   "b": [
+    40,
+    34
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    0,
+    53
+   ],
+   "b": [
+    40,
+    53
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    40,
+    34
+   ],
+   "b": [
+    40,
+    53
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    40,
+    53
+   ],
+   "b": [
+    40,
+    57
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "h": 4,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    26,
+    53
+   ],
+   "b": [
+    26,
+    57
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "h": 4,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    0,
+    57
+   ],
+   "b": [
+    40,
+    57
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "h": 4,
+   "boundary": true
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    36,
+    53
+   ],
+   "b": [
+    36,
+    57
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "h": 4,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    150,
+    20
+   ],
+   "b": [
+    150,
+    39
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    180,
+    20
+   ],
+   "b": [
+    180,
+    39
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    150,
+    28
+   ],
+   "b": [
+    180,
+    28
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    150,
+    31
+   ],
+   "b": [
+    180,
+    31
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    158,
+    20
+   ],
+   "b": [
+    158,
+    28
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    158,
+    31
+   ],
+   "b": [
+    158,
+    39
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    150,
+    20
+   ],
+   "b": [
+    180,
+    20
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    166,
+    20
+   ],
+   "b": [
+    166,
+    28
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    166,
+    31
+   ],
+   "b": [
+    166,
+    39
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    174,
+    20
+   ],
+   "b": [
+    174,
+    28
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    174,
+    31
+   ],
+   "b": [
+    174,
+    39
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    150,
+    39
+   ],
+   "b": [
+    180,
+    39
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    177,
+    31
+   ],
+   "b": [
+    177,
+    39
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    150,
+    20
+   ],
+   "b": [
+    150,
+    39
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    180,
+    20
+   ],
+   "b": [
+    180,
+    39
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    150,
+    28
+   ],
+   "b": [
+    180,
+    28
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    150,
+    31
+   ],
+   "b": [
+    180,
+    31
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    158,
+    20
+   ],
+   "b": [
+    158,
+    28
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    158,
+    31
+   ],
+   "b": [
+    158,
+    39
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    150,
+    20
+   ],
+   "b": [
+    180,
+    20
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    166,
+    20
+   ],
+   "b": [
+    166,
+    28
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    166,
+    31
+   ],
+   "b": [
+    166,
+    39
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    174,
+    20
+   ],
+   "b": [
+    174,
+    28
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    174,
+    31
+   ],
+   "b": [
+    174,
+    39
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    150,
+    39
+   ],
+   "b": [
+    180,
+    39
+   ],
+   "material": "brick",
+   "db5": 7.8,
+   "t": 0.3,
+   "ext": true,
+   "boundary": true
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    177,
+    31
+   ],
+   "b": [
+    177,
+    39
+   ],
+   "material": "plasterboard",
+   "t": 0.12,
+   "boundary": true
+  }
+ ],
+ "doors": [
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    0,
+    8.6
+   ],
+   "b": [
+    0,
+    10.4
+   ],
+   "kind": "double",
+   "into": [
+    1,
+    0
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    0.45,
+    8
+   ],
+   "b": [
+    1.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    8.45,
+    8
+   ],
+   "b": [
+    9.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    16.45,
+    8
+   ],
+   "b": [
+    17.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    24.45,
+    8
+   ],
+   "b": [
+    25.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    0.45,
+    11
+   ],
+   "b": [
+    1.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    8.45,
+    11
+   ],
+   "b": [
+    9.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    16.45,
+    11
+   ],
+   "b": [
+    17.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    24.45,
+    11
+   ],
+   "b": [
+    25.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    32.45,
+    8
+   ],
+   "b": [
+    33.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    32.45,
+    11
+   ],
+   "b": [
+    33.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "a": [
+    35.45,
+    11
+   ],
+   "b": [
+    36.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    0.45,
+    8
+   ],
+   "b": [
+    1.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    8.45,
+    8
+   ],
+   "b": [
+    9.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    16.45,
+    8
+   ],
+   "b": [
+    17.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    24.45,
+    8
+   ],
+   "b": [
+    25.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    0.45,
+    11
+   ],
+   "b": [
+    1.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    8.45,
+    11
+   ],
+   "b": [
+    9.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    16.45,
+    11
+   ],
+   "b": [
+    17.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    24.45,
+    11
+   ],
+   "b": [
+    25.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    32.45,
+    8
+   ],
+   "b": [
+    33.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    32.45,
+    11
+   ],
+   "b": [
+    33.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "a": [
+    35.45,
+    11
+   ],
+   "b": [
+    36.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    0.45,
+    8
+   ],
+   "b": [
+    1.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    8.45,
+    8
+   ],
+   "b": [
+    9.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    16.45,
+    8
+   ],
+   "b": [
+    17.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    24.45,
+    8
+   ],
+   "b": [
+    25.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    0.45,
+    11
+   ],
+   "b": [
+    1.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    8.45,
+    11
+   ],
+   "b": [
+    9.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    16.45,
+    11
+   ],
+   "b": [
+    17.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    24.45,
+    11
+   ],
+   "b": [
+    25.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    32.45,
+    8
+   ],
+   "b": [
+    33.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    32.45,
+    11
+   ],
+   "b": [
+    33.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "a": [
+    35.45,
+    11
+   ],
+   "b": [
+    36.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    46,
+    8.6
+   ],
+   "b": [
+    46,
+    10.4
+   ],
+   "kind": "double",
+   "into": [
+    1,
+    0
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    84,
+    8.6
+   ],
+   "b": [
+    84,
+    10.4
+   ],
+   "kind": "double",
+   "into": [
+    -1,
+    0
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    53.1,
+    8
+   ],
+   "b": [
+    54.9,
+    8
+   ],
+   "kind": "double",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    69.1,
+    8
+   ],
+   "b": [
+    70.9,
+    8
+   ],
+   "kind": "double",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    46.45,
+    11
+   ],
+   "b": [
+    47.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    54.45,
+    11
+   ],
+   "b": [
+    55.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    62.45,
+    11
+   ],
+   "b": [
+    63.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    70.45,
+    11
+   ],
+   "b": [
+    71.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    78.45,
+    8
+   ],
+   "b": [
+    79.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    78.45,
+    11
+   ],
+   "b": [
+    79.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "a": [
+    81.45,
+    11
+   ],
+   "b": [
+    82.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    46.45,
+    8
+   ],
+   "b": [
+    47.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    54.45,
+    8
+   ],
+   "b": [
+    55.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    62.45,
+    8
+   ],
+   "b": [
+    63.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    70.45,
+    8
+   ],
+   "b": [
+    71.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    46.45,
+    11
+   ],
+   "b": [
+    47.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    54.45,
+    11
+   ],
+   "b": [
+    55.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    62.45,
+    11
+   ],
+   "b": [
+    63.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    70.45,
+    11
+   ],
+   "b": [
+    71.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    78.45,
+    8
+   ],
+   "b": [
+    79.4,
+    8
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    78.45,
+    11
+   ],
+   "b": [
+    79.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "a": [
+    81.45,
+    11
+   ],
+   "b": [
+    82.4,
+    11
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    11.8,
+    57
+   ],
+   "b": [
+    14.2,
+    57
+   ],
+   "kind": "double",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    0,
+    42.6
+   ],
+   "b": [
+    0,
+    44.4
+   ],
+   "kind": "double",
+   "into": [
+    1,
+    0
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    11.1,
+    53
+   ],
+   "b": [
+    12.9,
+    53
+   ],
+   "kind": "double",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    24.1,
+    53
+   ],
+   "b": [
+    25.9,
+    53
+   ],
+   "kind": "double",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    26,
+    53.45
+   ],
+   "b": [
+    26,
+    54.4
+   ],
+   "kind": "door",
+   "into": [
+    1,
+    0
+   ]
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "a": [
+    36.45,
+    53
+   ],
+   "b": [
+    37.4,
+    53
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    150,
+    28.6
+   ],
+   "b": [
+    150,
+    30.4
+   ],
+   "kind": "double",
+   "into": [
+    1,
+    0
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    150.45,
+    28
+   ],
+   "b": [
+    151.4,
+    28
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    158.45,
+    28
+   ],
+   "b": [
+    159.4,
+    28
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    166.45,
+    28
+   ],
+   "b": [
+    167.4,
+    28
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    150.45,
+    31
+   ],
+   "b": [
+    151.4,
+    31
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    158.45,
+    31
+   ],
+   "b": [
+    159.4,
+    31
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    166.45,
+    31
+   ],
+   "b": [
+    167.4,
+    31
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    174.45,
+    28
+   ],
+   "b": [
+    175.4,
+    28
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    174.45,
+    31
+   ],
+   "b": [
+    175.4,
+    31
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "a": [
+    177.45,
+    31
+   ],
+   "b": [
+    178.4,
+    31
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    150.45,
+    28
+   ],
+   "b": [
+    151.4,
+    28
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    158.45,
+    28
+   ],
+   "b": [
+    159.4,
+    28
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    166.45,
+    28
+   ],
+   "b": [
+    167.4,
+    28
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    150.45,
+    31
+   ],
+   "b": [
+    151.4,
+    31
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    158.45,
+    31
+   ],
+   "b": [
+    159.4,
+    31
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    166.45,
+    31
+   ],
+   "b": [
+    167.4,
+    31
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    174.45,
+    28
+   ],
+   "b": [
+    175.4,
+    28
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    -1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    174.45,
+    31
+   ],
+   "b": [
+    175.4,
+    31
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "a": [
+    177.45,
+    31
+   ],
+   "b": [
+    178.4,
+    31
+   ],
+   "kind": "door",
+   "into": [
+    0,
+    1
+   ]
+  }
+ ]
+}

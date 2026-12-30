@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenplanRF · Coverage</title>
+<style>
+  :root { color-scheme: dark; font-family: "Instrument Sans", system-ui, sans-serif; background: #101419; color: #eef2f5 }
+  * { box-sizing: border-box }
+  body { margin: 0; padding: clamp(16px, 4vw, 52px) }
+  main { max-width: 1120px; margin: auto }
+  header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; border-bottom: 1px solid #383f47; padding-bottom: 14px }
+  header span, .muted { color: #b6c0ca }
+  h1 { font-size: clamp(28px, 4vw, 44px); font-weight: 610; margin: 0; letter-spacing: -.04em }
+  .controls, .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0 }
+  .controls output { margin-left: auto; font-variant-numeric: tabular-nums }
+  select, button { font: inherit; color: inherit; background: #232b34; border: 1px solid #667483; border-radius: 5px; padding: 7px 10px }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 3px }
+  .map { position: relative; aspect-ratio: 3 / 2; border: 1px solid #667483; background: #232b34; isolation: isolate }
+  canvas, .overlay { position: absolute; inset: 0; width: 100%; height: 100% }
+  .wall { position: absolute; background: #14181d; outline: 1px solid #d8e3ed; pointer-events: none }
+  .ap { position: absolute; transform: translate(-50%, -50%); min-width: 44px; min-height: 32px; padding: 4px; border: 2px solid #dce6f0; color: #fff; background: #14181d; font-size: 13px; cursor: grab; touch-action: none; white-space: nowrap }
+  .ap[aria-pressed="true"] { color: #081317; background: #fff; border-color: #081317; box-shadow: 0 0 0 2px #fff; z-index: 1 }
+  .ap:active { cursor: grabbing }
+  .legend-bar { flex: 0 1 250px; height: 10px; background: linear-gradient(90deg, #201e48, #315e84, #43a79a, #edce76); border-radius: 2px }
+  p { line-height: 1.5 }
+</style>
+<main>
+  <header><h1>RF coverage</h1><span>Synthetic five-AP floorplan · 5 GHz</span></header>
+  <div class="controls">
+    <label for="active-ap">Access point</label><select id="active-ap" disabled></select>
+    <button id="reset" type="button" disabled>Reset positions</button>
+    <output id="position" aria-label="Selected AP coordinates"></output>
+  </div>
+  <div class="map">
+    <canvas aria-label="Uncalibrated RSSI heatmap for the selected access point" role="img"></canvas>
+    <div class="overlay"></div>
+  </div>
+  <div class="legend"><strong>Uncalibrated RSSI</strong><span>≤ −90 dBm</span><span class="legend-bar" aria-hidden="true"></span><span>≥ −35 dBm</span></div>
+  <p id="instructions" class="muted">Drag an AP or focus it and use the arrow keys. The receiver plane is 1 m above the floor. AP-05 is above the slab.</p>
+  <p id="status" role="status">Loading Rust predictor…</p>
+</main>
+<script type="module" src="./viewer.mjs"></script>
+</html>

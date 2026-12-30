@@ -1,0 +1,20 @@
+node_modules/
+desktop/dist/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+__pycache__/
+.DS_Store
+.impeccable/
+.playwright-mcp/
+# built single-file apps: rebuild with the commands in README.md
+explorer/openplan-explorer.html
+explorer/campus3d.html
+explorer/openplan-glasses-*.html
+explorer/report.html
+importer/plan-import.html
+importer/openplan-importer.html
+# hosted test build: dist/ is rebuilt by site/build.mjs; .vercel is the local deploy link; .env* never committed
+dist/
+.vercel/
+.vercel
+.env*

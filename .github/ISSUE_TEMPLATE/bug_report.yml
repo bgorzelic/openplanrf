@@ -1,0 +1,33 @@
+name: Bug report
+description: Something produces a wrong result, an error, or a broken screen
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach customer floor plans, site captures or survey files. If a file is needed to reproduce, redraw it as a synthetic example.
+  - type: dropdown
+    id: app
+    attributes:
+      label: Which app
+      options: [Explorer, Importer, Engine, Hosted build, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps, starting from a fresh load of the app or a named scenario in the wizard.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Browser and OS
+      placeholder: Firefox 130 on macOS 15

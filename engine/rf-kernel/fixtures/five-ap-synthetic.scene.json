@@ -1,0 +1,63 @@
+{
+  "schema": "openplan.rf-scene/1",
+  "name": "five-ap-synthetic",
+  "revision": "2026-11-14.1",
+  "synthetic": true,
+  "notes": [
+    "Synthetic two-floor office, 40 m x 24 m, invented for tests. Not derived from any real building, customer plan or survey.",
+    "Frame: building-local metres; x east, y north, z up from the floor 1 slab. Openplan's explorer writes the same point as [x, z, y].",
+    "AP coordinates are chosen so that no AP-to-cell ray on the 1 m grid passes through a wall end (tests/kernel.rs checks it); parity with another model then never depends on a corner convention."
+  ],
+  "bounds": { "x0": 0, "y0": 0, "x1": 40, "y1": 24 },
+  "floors": [
+    { "id": 1, "elevation_m": 0, "height_m": 4 },
+    { "id": 2, "elevation_m": 4, "height_m": 4 }
+  ],
+  "materials": {
+    "plasterboard": { "loss_db_ref": 3.5, "ref_mhz": 5500, "freq_exponent": 0.9395, "openplan_material": "plasterboard",
+      "basis": "Assumption: Openplan's default partition loss (explorer/src/rf.js DEFAULT_RF.wallDb). Exponent: ITU-R P.2040-4 Table 3 conductivity exponent d, as in engine/src/materials.mjs." },
+    "concrete": { "loss_db_ref": 9, "ref_mhz": 5500, "freq_exponent": 0.7822, "openplan_material": "concrete",
+      "basis": "Assumption: Openplan's uncalibrated block-wall default (engine/src/calibrate.mjs DEFAULTS.wall.block). Exponent: P.2040-4 Table 3." },
+    "glass": { "loss_db_ref": 2, "ref_mhz": 5500, "freq_exponent": 1.3394, "openplan_material": "glass",
+      "basis": "Assumption: Openplan's uncalibrated glass default (calibrate.mjs DEFAULTS.wall.glass). Exponent: P.2040-4 Table 3." },
+    "wood": { "loss_db_ref": 3, "ref_mhz": 5500, "freq_exponent": 1.0718, "openplan_material": "wood",
+      "basis": "Assumption: Openplan's uncalibrated door default (calibrate.mjs DEFAULTS.wall.door). Exponent: P.2040-4 Table 3." },
+    "floor_slab": { "loss_db_ref": 13, "ref_mhz": 5500, "freq_exponent": 0,
+      "basis": "Assumption: Openplan's per-floor loss, one figure for every band (explorer/src/rf.js DEFAULT_RF.floorDb)." }
+  },
+  "walls": [
+    { "id": "f1-ext-s", "floor": 1, "a": [0, 0], "b": [40, 0], "material": "concrete" },
+    { "id": "f1-ext-e", "floor": 1, "a": [40, 0], "b": [40, 24], "material": "concrete" },
+    { "id": "f1-ext-n", "floor": 1, "a": [40, 24], "b": [0, 24], "material": "concrete" },
+    { "id": "f1-ext-w", "floor": 1, "a": [0, 24], "b": [0, 0], "material": "concrete" },
+    { "id": "f1-corr-s", "floor": 1, "a": [0, 10], "b": [40, 10], "material": "plasterboard", "openings": [
+      { "id": "d1", "from_m": 4, "to_m": 4.9, "sill_m": 0, "head_m": 2.1, "material": null },
+      { "id": "d2", "from_m": 14, "to_m": 14.9, "sill_m": 0, "head_m": 2.1, "material": "wood" },
+      { "id": "d3", "from_m": 24, "to_m": 24.9, "sill_m": 0, "head_m": 2.1, "material": null },
+      { "id": "d4", "from_m": 34, "to_m": 34.9, "sill_m": 0, "head_m": 2.1, "material": "wood" } ] },
+    { "id": "f1-corr-n", "floor": 1, "a": [0, 14], "b": [27, 14], "material": "plasterboard", "openings": [
+      { "id": "d5", "from_m": 6, "to_m": 6.9, "sill_m": 0, "head_m": 2.1, "material": null },
+      { "id": "d6", "from_m": 20, "to_m": 20.9, "sill_m": 0, "head_m": 2.1, "material": "wood" } ] },
+    { "id": "f1-corr-n-glass", "floor": 1, "a": [27, 14], "b": [40, 14], "material": "glass", "openings": [
+      { "id": "d7", "from_m": 5, "to_m": 5.9, "sill_m": 0, "head_m": 2.1, "material": null } ] },
+    { "id": "f1-div-s10", "floor": 1, "a": [10, 0], "b": [10, 10], "material": "plasterboard" },
+    { "id": "f1-div-s20", "floor": 1, "a": [20, 0], "b": [20, 10], "material": "concrete" },
+    { "id": "f1-div-s30", "floor": 1, "a": [30, 0], "b": [30, 10], "material": "plasterboard" },
+    { "id": "f1-div-n14", "floor": 1, "a": [14, 14], "b": [14, 24], "material": "plasterboard" },
+    { "id": "f1-div-n27", "floor": 1, "a": [27, 14], "b": [27, 24], "material": "concrete" },
+    { "id": "f2-corr-s", "floor": 2, "a": [0, 10], "b": [40, 10], "material": "plasterboard" },
+    { "id": "f2-corr-n", "floor": 2, "a": [0, 14], "b": [40, 14], "material": "plasterboard" },
+    { "id": "f2-div-n20", "floor": 2, "a": [20, 14], "b": [20, 24], "material": "concrete" }
+  ],
+  "slabs": [
+    { "id": "slab-f2", "elevation_m": 4, "material": "floor_slab", "polygon": [[0, 0], [40, 0], [40, 24], [0, 24]] }
+  ],
+  "aps": [
+    { "id": "AP-1", "floor": 1, "pos": [5.373, 4.617], "height_m": 3.7, "antenna": "omni", "tx_dbm": { "2.4": 2, "5": 8, "6": 8 }, "gain_dbi": { "2.4": 4.7, "5": 5.3, "6": 5.3 } },
+    { "id": "AP-2", "floor": 1, "pos": [25.431, 5.293], "height_m": 3.7, "antenna": "omni", "tx_dbm": { "2.4": 2, "5": 8, "6": 8 }, "gain_dbi": { "2.4": 4.7, "5": 5.3, "6": 5.3 } },
+    { "id": "AP-3", "floor": 1, "pos": [33.713, 19.129], "height_m": 3.7, "antenna": "omni", "tx_dbm": { "2.4": 2, "5": 8, "6": 8 }, "gain_dbi": { "2.4": 4.7, "5": 5.3, "6": 5.3 } },
+    { "id": "AP-4", "floor": 1, "pos": [7.187, 18.833], "height_m": 3.7, "antenna": "omni", "tx_dbm": { "2.4": 2, "5": 8, "6": 8 }, "gain_dbi": { "2.4": 4.7, "5": 5.3, "6": 5.3 } },
+    { "id": "AP-5", "floor": 2, "pos": [20.571, 12.413], "height_m": 3.7, "antenna": "omni", "tx_dbm": { "2.4": 2, "5": 8, "6": 8 }, "gain_dbi": { "2.4": 4.7, "5": 5.3, "6": 5.3 } }
+  ],
+  "radio_basis": "Tx: Openplan demo classroom profile (explorer/model.json radio.classroom). Gain: Openplan's reference AP peak gain, a typical-value assumption (explorer/src/rf.js GAIN)."
+}
