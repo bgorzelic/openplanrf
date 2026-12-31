@@ -72,4 +72,14 @@ If the heat map speed test fails on a slow or busy computer, put `CI=1` in front
 
 [AGENTS.md](AGENTS.md) has the short rules for coding agents. Its "one owner per path" rule is about the maintainer's own agents: you can propose a change to any folder. [DECISIONS.md](DECISIONS.md) says why the larger choices were made, and [DESIGN.md](DESIGN.md) covers how the apps look.
 
-Contributions are accepted under the project's Apache-2.0 license (section 5). There is no separate agreement to sign.
+## Contribution terms
+
+These terms are a draft and still under review. Until that is finished, pull requests are read and discussed but not merged.
+
+You keep the copyright to your work. By opening a pull request and ticking the box in it, you agree that:
+
+1. The work is yours to give, or you have permission to give it. If your employer has rights to what you write, they have agreed.
+2. It is released under this repository's license, the [GNU AGPL, version 3 only](LICENSE).
+3. You also give the project's owner, Brian Gorzelic, a perpetual, worldwide, non-exclusive, royalty-free, irrevocable license to use, change, distribute and sublicense it under other terms, including commercial ones, and the same for any patent you hold that your contribution would otherwise infringe.
+
+The third point lets the owner ship the apps through app stores and sell separate licenses. Versions already published here stay available under their license. If you can't agree to it, open an issue instead: a good report helps as much.

@@ -27,7 +27,7 @@
 <p align="center">
   <a href="https://github.com/bgorzelic/openplanrf/releases/latest"><img src="https://img.shields.io/github/v/release/bgorzelic/openplanrf?color=0F6078&label=release" alt="Latest release"></a>
   <a href="https://github.com/bgorzelic/openplanrf/actions/workflows/ci.yml"><img src="https://github.com/bgorzelic/openplanrf/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0F6078" alt="Apache 2.0 license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-0F6078" alt="AGPL 3.0 license"></a>
 </p>
 
 ## Move an access point, see what it costs
@@ -137,4 +137,8 @@ Every setting is listed in [docs/KNOBS.md](docs/KNOBS.md).
 
 ## License
 
-[Apache-2.0](LICENSE). Bundled fonts, libraries and sample files keep their own licenses, listed in [NOTICE](NOTICE). Other products are named only to describe compatibility; OpenplanRF is not affiliated with them or with other software called Openplan.
+OpenplanRF is free software under the [GNU AGPL, version 3 only](LICENSE). Anyone can use it, including for paid work, and the plans and reports you make with it are yours. If you change it and pass it on, or let others use your changed version over a network, you have to offer them your source code under the same license.
+
+Release v0.1.0 came out under Apache-2.0 and stays that way. For a license with other terms, open an issue.
+
+Bundled fonts, libraries and sample files keep their own licenses, listed in [NOTICE](NOTICE). Other products are named only to describe compatibility; OpenplanRF is not affiliated with them or with other software called Openplan.

@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- OpenplanRF, copyright (C) 2026 Brian Gorzelic and contributors. SPDX-License-Identifier: AGPL-3.0-only. No warranty. Source code: https://github.com/bgorzelic/openplanrf -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cpath%20fill=%22%231C1E26%22%20d=%22M0%200h64v64H0z%22/%3E%3Cpath%20fill=%22%23C8372D%22%20d=%22M8%208h48v48H8z%22/%3E%3Cpath%20fill=%22%23EE9B2E%22%20d=%22M8%208h48v30.39A42.8%2042.8%200%200%201%2038.39%2056H8z%22/%3E%3Cpath%20fill=%22%23A9C23F%22%20d=%22M8%208h39.29A30.8%2030.8%200%200%201%208%2047.29z%22/%3E%3Cpath%20fill=%22%232FA45A%22%20d=%22M8%208h26.01A18.8%2018.8%200%200%201%208%2034.01z%22/%3E%3Cpath%20fill=%22none%22%20stroke=%22%23F5F4EF%22%20stroke-width=%224.48%22%20stroke-linecap=%22square%22%20d=%22M35.84%2056H8V8h48v48h-5.76%22/%3E%3Crect%20x=%2213.44%22%20y=%2213.44%22%20width=%229.6%22%20height=%229.6%22%20rx=%221.12%22%20fill=%22%23F5F4EF%22/%3E%3C/svg%3E">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'self' blob: data:">
 <title>OpenplanRF Import</title>
@@ -83,7 +84,7 @@ header label{font-size:12.5px;color:var(--mute);display:flex;align-items:center;
 .mlist{list-style:none;margin:6px 0 0;padding:0;font:12px var(--mono)}.mlist li{display:flex;justify-content:space-between;padding:2px 0}
 /* footer */
 footer{grid-area:foot;display:flex;gap:16px;align-items:center;padding:5px 14px;background:var(--panel);border-top:1px solid var(--line);font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden}
-footer .keys{overflow:hidden;text-overflow:ellipsis}footer kbd{opacity:.9}
+footer .keys{overflow:hidden;text-overflow:ellipsis}footer kbd{opacity:.9}footer .src{color:inherit}
 #cursor{margin-left:auto;font-family:var(--mono)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .guess{font:500 10.5px var(--mono);color:var(--warn);border:1.5px dashed var(--warn);border-radius:var(--r);padding:0 4px;white-space:nowrap}.confirmed{font:500 10.5px var(--mono);color:var(--ok);border:1.5px solid var(--ok);border-radius:var(--r);padding:0 4px}
@@ -222,6 +223,7 @@ h1,h2.display{font-family:var(--display);font-stretch:90%;font-weight:700;letter
 <footer>
   <span class="keys"><kbd>V</kbd> select <kbd>S</kbd> scale <kbd>M</kbd> measure <kbd>W</kbd> wall (<kbd>Shift</kbd> any angle) <kbd>E</kbd> erase <kbd>R</kbd> room <kbd>C</kbd> crop · <kbd>F</kbd> fit <kbd>1</kbd> 1:1 · <kbd>Space</kbd>+drag or wheel to pan/zoom · <kbd>⌘/Ctrl Z</kbd> undo <kbd>⇧⌘/Ctrl Z</kbd> redo · <kbd>Del</kbd> delete <kbd>Esc</kbd> cancel</span>
   <span id="cursor"></span>
+  <a class="src" href="https://github.com/bgorzelic/openplanrf" target="_blank" rel="noopener noreferrer" title="OpenplanRF, copyright 2026 Brian Gorzelic and contributors. Free software under the GNU AGPL, version 3, with no warranty.">Source and license</a>
 </footer>
 <!--__OCR_ASSETS__-->
 <script>

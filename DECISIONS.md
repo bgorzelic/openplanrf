@@ -2,6 +2,9 @@
 
 Why the larger choices were made, newest first. Add an entry when a change picks one approach over another: the date, what was chosen, and the reason.
 
+## 2026-12-31: AGPL-3.0 for new versions
+The license changed from Apache-2.0 to the GNU AGPL, version 3 only. The planner stays free for everyone, paid work included. Whoever passes on or hosts a changed version has to publish the changes. The owner can also offer licenses with other terms, which is why pull requests carry contribution terms. Release v0.1.0 stays under Apache-2.0.
+
 ## 2026-12-29: One name and one mark
 The product is OpenplanRF, and its mark is the floor plan in `brand/openplanrf-mark.svg`. Saved files keep their older format names (`openplan-wlan/...`) so that existing projects still open.
 

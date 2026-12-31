@@ -39,7 +39,7 @@ body:
     attributes:
       label: Before you post
       options:
-        - label: I have permission to publish these readings, and they may be used and shared under Apache-2.0.
+        - label: I have permission to publish these readings, and anyone may use and share them for any purpose, including commercial ones.
           required: true
         - label: I removed names, addresses, network names, MAC addresses and GPS positions.
           required: true

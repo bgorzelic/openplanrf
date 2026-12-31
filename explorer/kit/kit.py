@@ -1,4 +1,4 @@
-"""The 3D model kit: furniture, vehicles, planting and network equipment, built from code so every model is ours (Apache-2.0) and reproducible.
+"""The 3D model kit: furniture, vehicles, planting and network equipment, built from code so every model is ours (AGPL-3.0-only) and reproducible.
 
 Run with Blender's Python module:  pip install bpy ; python kit/kit.py   writes src/kit-data.js (and kit.glb with --glb PATH).
 Models are generic: no vendor's product, proportions or logo is copied. Coordinates here are the app's: x right, y up, z towards the front.
