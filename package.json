@@ -9,6 +9,6 @@
     "test": "node --test site/tests/*.test.mjs"
   },
   "dependencies": {
-    "jose": "^6.2.18"
+    "jose": "^6.3.1"
   }
 }
