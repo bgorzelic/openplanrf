@@ -8,7 +8,7 @@ A new project already has access points placed by rule. To change how, edit the 
 
 | Setting | Default | Effect |
 |---|---|---|
-| Clients per AP | 70 | Lower it for more access points in busy rooms |
+| Clients per AP | 50 | Lower it for more access points in busy rooms |
 | Corridor AP spacing | 25 m | Distance between access points along corridors |
 | Stagger APs stacked between floors | On | Avoids placing them directly above each other |
 | Refine with coverage | Off | Adds access points where 5 GHz falls below the requirement |
@@ -30,6 +30,27 @@ In the Office sample, turning on refinement proposes one more access point, at t
 - Or pick it under **On this floor** and use the arrow keys: 0.5 m a press, or 2 m with Shift.
 
 Selecting an access point opens the **Inspector**, with its channel, power, load, switch port and cable length.
+
+## Choose a real model
+
+A new design uses a **reference access point** with typical values. To use a real one:
+
+1. Select an access point.
+2. In the **Inspector**, pick a **Model**. Coverage, checks and the bill of materials follow.
+3. To change the whole design, select **Use this model for all indoor access points**.
+
+The list shows where each figure was read, and says "not published" where the maker's page gives none. The prediction uses the **peak antenna gain** of each band, and the power check uses the **highest power draw**. Transmit power, streams and channel width are shown but not used: makers state them in different ways. Running auto-place again puts reference access points back.
+
+## Use an antenna pattern file
+
+Without a file, the prediction treats an indoor antenna as even in every direction. If the maker gives you a pattern file, in **.ant** or **MSI** format:
+
+1. Select the access point and open **Antenna pattern file** in the **Inspector**.
+2. Choose the **Band** the file was measured on. An .ant file holds no gain, so type the **peak gain** from the datasheet. An MSI file brings its own.
+3. Open the file. The list then says how far below or above the horizon it is strongest. A ceiling access point should say **below**. If it says above, tick **Turn the pattern upside down** and open the file again.
+4. Set where its front points, if it has one. 0 is the right of the plan and 90 is down the plan.
+
+The file stays in your design and its backups. Nothing is sent anywhere, and the planner ships with no makers' files. Ask the maker before you pass a design with their file to others.
 
 ## Plan channels
 

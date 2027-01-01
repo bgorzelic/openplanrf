@@ -1,0 +1,188 @@
+{
+  "schema": "openplan-wlan/vendor-profile",
+  "version": 1,
+  "kind": "ap",
+  "vendor": "Cisco",
+  "model": "CW9166I",
+  "family": "Catalyst 9166 Series",
+  "hardwareVersion": {
+    "value": null,
+    "source": null,
+    "note": "The source names no hardware version."
+  },
+  "skus": [
+    {
+      "value": "CW9166I-x",
+      "source": "ds",
+      "quote": "CW9166I-x: Cisco Catalyst 9166 Series with integrated, omni-directional antennas",
+      "note": "x is the regulatory domain"
+    }
+  ],
+  "generation": "Wi-Fi 6E",
+  "placement": "indoor",
+  "antenna": {
+    "type": {
+      "value": "integrated omni",
+      "source": "ds",
+      "quote": "CW9166I-x: Cisco Catalyst 9166 Series with integrated, omni-directional antennas"
+    },
+    "pattern": {
+      "value": null,
+      "source": null,
+      "note": "No pattern file with an open licence was found. Open your own file from the maker instead."
+    }
+  },
+  "radios": [
+    {
+      "band": "2.4",
+      "streams": {
+        "value": 4,
+        "source": "ds",
+        "quote": "4x4 uplink/downlink MU-MIMO with four spatial streams (2.4 GHz, 5 GHz and 6 GHz)"
+      },
+      "maxWidthMHz": {
+        "value": 20,
+        "source": "ds",
+        "quote": "20-MHz channels (2.4 GHz)"
+      },
+      "maxTxDbm": {
+        "value": 23,
+        "source": "ds",
+        "quote": "**2.4 GHz**<br>●23 dBm (200 mW)",
+        "note": "highest power setting; the datasheet does not say per chain or total, conducted or EIRP; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 3,
+        "source": "ds",
+        "quote": "2.4 GHz: Peak gain 3 dBi, internal antenna, omnidirectional in azimuth",
+        "note": "peak gain"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "5",
+      "streams": {
+        "value": 4,
+        "source": "ds",
+        "quote": "4x4 uplink/downlink MU-MIMO with four spatial streams (2.4 GHz, 5 GHz and 6 GHz)"
+      },
+      "maxWidthMHz": {
+        "value": 160,
+        "source": "ds",
+        "quote": "20-, 40-, 80-, and 160-MHz channels <br>",
+        "note": "the Wi-Fi 6 row of the same table says 80+80 MHz at 5 GHz"
+      },
+      "maxTxDbm": {
+        "value": 23,
+        "source": "ds",
+        "quote": "**5 GHz**<br>●23 dBm (200 mW)",
+        "note": "highest power setting; the datasheet does not say per chain or total, conducted or EIRP; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 5,
+        "source": "ds",
+        "quote": "5 GHz: Peak gain 5 dBi, internal antenna, omnidirectional in azimuth",
+        "note": "peak gain"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "6",
+      "streams": {
+        "value": 4,
+        "source": "ds",
+        "quote": "4x4 uplink/downlink MU-MIMO with four spatial streams (2.4 GHz, 5 GHz and 6 GHz)"
+      },
+      "maxWidthMHz": {
+        "value": 160,
+        "source": "ds",
+        "quote": "20-, 40-, 80-, and 160-MHz channels (6 GHz)"
+      },
+      "maxTxDbm": {
+        "value": 23,
+        "source": "ds",
+        "quote": "**6 GHz**<br>●23 dBm (200 mW)",
+        "note": "highest power setting; the datasheet does not say per chain or total, conducted or EIRP; lower in some countries; low power indoor"
+      },
+      "antennaGainDbi": {
+        "value": 4,
+        "source": "ds",
+        "quote": "6 GHz: Peak gain 4 dBi, internal antenna, omnidirectional in azimuth",
+        "note": "peak gain"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    }
+  ],
+  "sixGhz": {
+    "lowPowerIndoor": {
+      "value": true,
+      "source": "ds",
+      "quote": "Numbers above are Low Power Indoor (LPI)."
+    },
+    "standardPowerAfc": {
+      "value": null,
+      "source": null,
+      "note": "Not stated in the text read."
+    }
+  },
+  "ethernet": [
+    {
+      "value": "1x 100M/1000M/2.5G/5G Multigigabit Ethernet (RJ-45)",
+      "source": "ds",
+      "quote": "1x 100M/1000M/2.5G/5G Multigigabit Ethernet (RJ-45)"
+    }
+  ],
+  "power": {
+    "maxDrawW": {
+      "value": 30.5,
+      "source": "ds",
+      "quote": "802.3bt <br>(UPOE) | 4x4 | 4x4 | 4x4 | 5 Gbps | Y (4.5W) | 30.5.W",
+      "note": "includes 4.5 W for USB; the datasheet prints \"30.5.W\""
+    },
+    "poeIn": {
+      "value": "802.3bt (UPOE)",
+      "source": "ds",
+      "quote": "802.3bt <br>(UPOE)"
+    },
+    "reducedModeOn": {
+      "value": "802.3at (PoE+): 4x4, 25.5 W",
+      "source": "ds",
+      "quote": "802.3at (PoE+) | 4x4 | 4x4 | 4x4 | 5 Gbps | N | 25.5 W",
+      "note": "all streams kept, USB off"
+    }
+  },
+  "bom": {
+    "mountKit": {
+      "value": null,
+      "source": null,
+      "note": "Not read from the source."
+    },
+    "licence": {
+      "value": null,
+      "source": null,
+      "note": "Not read from the source."
+    }
+  },
+  "sources": [
+    {
+      "id": "ds",
+      "title": "Cisco Catalyst 9166 Series Access Points Data Sheet",
+      "url": "https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9166-series-access-points/catalyst-9166-series-access-points-ds.html",
+      "accessed": "2027-01-01",
+      "checkedBy": "script"
+    }
+  ],
+  "notes": []
+}

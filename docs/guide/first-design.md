@@ -48,7 +48,7 @@ After applying, coverage reads 99%.
 
 ## 5. Check and deliver
 
-1. Open **4 Checks**. This design passes all 17 rules.
+1. Open **4 Checks**. This design passes all 18 rules.
 2. Open **5 Deliver**. The bill of materials now counts 17 access points, and the report is on the right.
 3. Select **Download report** to save it as a web page, or **Print** to make a PDF.
 

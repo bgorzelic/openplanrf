@@ -8,7 +8,7 @@ import { centreMHz } from './channels.mjs';
 const REGDB = 'https://git.kernel.org/pub/scm/linux/kernel/git/wens/wireless-regdb.git/plain/db.txt';
 export const DFS_RULES = {
   US: { name: 'United States', awayMin: 30, checkS: 60, weatherCheckS: 60,
-    ranges: [{ lo: 5150, hi: 5250 }, { lo: 5250, hi: 5350, dfs: true }, { lo: 5470, hi: 5725, dfs: true }, { lo: 5725, hi: 5895 }],
+    ranges: [{ lo: 5150, hi: 5250, txDbm: 30 }, { lo: 5250, hi: 5350, dfs: true, txDbm: 24 }, { lo: 5470, hi: 5725, dfs: true, txDbm: 24 }, { lo: 5725, hi: 5895, txDbm: 30 }],
     source: `47 CFR 15.407(h)(2), https://www.law.cornell.edu/cfr/text/47/15.407; ranges also in wireless-regdb, ${REGDB} (accessed 2026-12-26)` },
   EU: { name: 'Europe (as in Germany and France)', awayMin: 30, checkS: 60, weatherCheckS: 600, // 5725-5875 MHz is open there at 25 mW only, so it is left out
     ranges: [{ lo: 5150, hi: 5250, indoorOnly: true }, { lo: 5250, hi: 5350, dfs: true, indoorOnly: true }, { lo: 5470, hi: 5725, dfs: true }],
@@ -23,6 +23,13 @@ export function channelRule(region, ch, width, { outdoor = false } = {}) {
   const c = centreMHz('5', ch), lo = c - width / 2, hi = c + width / 2, on = R.ranges.filter((r) => r.lo < hi && r.hi > lo), covered = on.reduce((x, r) => x + Math.min(hi, r.hi) - Math.max(lo, r.lo), 0);
   const weather = lo < WEATHER_MHZ[1] && hi > WEATHER_MHZ[0], dfs = on.some((r) => r.dfs);
   return { allowed: covered >= width && !(outdoor && on.some((r) => r.indoorOnly)), dfs, weather: dfs && weather, checkS: dfs ? (weather ? R.weatherCheckS : R.checkS) : 0 };
+}
+// The most an access point may send on a channel with an antenna of `gainDbi`, conducted dBm: the region's figure, less 1 dB for every dB of gain over 6 dBi.
+// Based on 47 CFR 15.407(a)(1) to (3) (read 2027-01-01), for channels of 20 MHz or more: 1 W, or 250 mW on the channels with radar rules. null where the region has
+// no figure here. Left out: the extra limit on what an outdoor unit sends above 30 degrees on 5150-5250 MHz, and the allowance for point-to-point links.
+export function maxTxDbm(region, ch, width, gainDbi = 0) {
+  const c = centreMHz('5', ch), caps = DFS_RULES[region].ranges.filter((r) => r.lo < c + width / 2 && r.hi > c - width / 2).map((r) => r.txDbm);
+  return caps.length && caps.every(Number.isFinite) ? Math.min(...caps) - Math.max(0, gainDbi - 6) : null;
 }
 // How much more interference a radar-free channel must have before the plan takes this one instead (dB). Assumptions, our choice: no public figure
 // gives the chance of radar at a site. Weather radar runs all day, and an outdoor access point has no walls between it and the radar.

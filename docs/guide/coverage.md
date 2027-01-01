@@ -22,6 +22,7 @@ Use **Layer** above the plan to see something else:
 | Will interference hurt? | SINR, Co-channel overlap |
 | What speed can I expect? | Data rate |
 | Does it pass every requirement? | Requirement pass/fail |
+| Can a tag be located here? | Asset tracking |
 
 Check each **Band** and each **Floor**. The headline percentage covers only the floor, band and requirement named under it.
 
@@ -36,6 +37,18 @@ Check each **Band** and each **Floor**. The headline percentage covers only the 
 | All four | Every one of the above |
 
 A floor can look good on primary signal and still miss the others. In the Office sample, 96% meets primary but 82% meets all four.
+
+## Design for voice or asset tracking
+
+**Design for**, at the top of the panel, sets the requirements for you:
+
+| Choice | What it asks for |
+|---|---|
+| General data | The defaults above |
+| Voice handsets | −65 dBm primary, −67 dBm secondary, 25 dB SNR |
+| Asset tracking | An access point within 21 m that hears the tag at −75 dBm, in at least three of four directions |
+
+These are published design rules from equipment makers, not a standard, so check the guide for your handset or tag. The tag's transmit power is an assumption: set it with the slider. If you change a requirement yourself, the choice reads **Custom**.
 
 Set the primary requirement and receiver height with the sliders. Raise the height for shelving, mezzanines or ceiling sensors.
 

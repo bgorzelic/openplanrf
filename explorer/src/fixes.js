@@ -2,12 +2,12 @@
 // No language model and no guessing here. Every option carries the changed model plus before and after figures from the same heatmap and
 // rules the app shows, so a button, a check or the Ask panel can offer it and none of them has to supply a number.
 // Pure and DOM-free. Nothing in the input model changes. All figures are modelled; the caller says whether they are calibrated.
-import { apTxDbm, AP_GAIN, apLevels, attachWalls, pathGeometry, pathLossDb, pointInRoom, CLIENT_HEIGHT_M, DEFAULT_RF, CCA } from '../../engine/src/rf.mjs';
+import { clientPoint, apTxDbm, AP_GAIN, apLevels, attachWalls, pathGeometry, pathLossDb, pointInRoom, CLIENT_HEIGHT_M, DEFAULT_RF, CCA } from '../../engine/src/rf.mjs';
 import { DEFAULTS as PLACE } from '../../engine/src/placement.mjs';
 import { heatmap, floorKey, DEFAULT_REQ } from './heatmap.js';
 import { assessRooms } from './room-diagnosis.js';
 import { rfForModel } from './calibration.js';
-import { runRules, poeDraw, cableLength, LIMITS } from './rules.js';
+import { maxTx, runRules, poeDraw, cableLength, LIMITS } from './rules.js';
 import { movedModel } from './apdrag.js';
 import { channelPlan, groupsFromPlan, groupName, reuseGroups } from './autoplace.js';
 
@@ -63,11 +63,11 @@ function quietGroup(model, ap) {
   let k = 0; while (all.includes(groupName(k))) k++; return groupName(k);
 }
 // One more access point at a plan point, cabled, addressed and grouped as auto-placement would. Throws with the reason when it cannot be wired.
-export function addAp(model, { campus, building, floor, x, z }) {
+export function addAp(model, { campus, building, floor, x, z, why = 'added to fix coverage' }) {
   const room = model.rooms.find((r) => same(r, { campus, building, floor }) && pointInRoom(r, x, z)); if (!room) throw new Error('that point is outside every room on the floor');
   const prefix = `${campus}-${building}${floor}-AP-`, nn = Math.max(0, ...model.devices.filter((d) => d.id.startsWith(`${campus}-${building}`) && isAp(d)).map((d) => +(/(\d+)$/.exec(d.id)?.[1] ?? 0))) + 1, outdoor = outdoors(room);
   const d = { id: prefix + String(nn).padStart(2, '0'), type: 'ap', model: outdoor ? 'REF-AP-OUTDOOR' : 'REF-AP', campus, building, floor, room: room.name, archetype: room.archetype, outdoor, ...(outdoor ? { mount: 'pole' } : {}),
-    pos: [cm(x), cm(outdoor ? room.box[1] + PLACE.poleMountM : room.box[1] + room.box[4] - 0.3), cm(z)], watts: AP_W, state: 'draft', why: 'added to fix coverage' };
+    pos: [cm(x), cm(outdoor ? room.box[1] + PLACE.poleMountM : room.box[1] + room.box[4] - 0.3), cm(z)], watts: AP_W, state: 'draft', why };
   const sw = closetFor(model, d); if (!sw) throw new Error('no closet in the building has a spare port, PoE budget and a run under 90 m');
   const sub = model.subnets?.find((s) => s.campus === campus && s.building === building && s.vlan === 99), taken = new Set(model.devices.map((q) => q.mgmt_ip)), base = sub?.cidr.split('.').slice(0, 3).join('.');
   d.mgmt_ip = null; if (base) for (let k = 10; k < 255; k++) if (!taken.has(`${base}.${k}`)) { d.mgmt_ip = `${base}.${k}`; break; }
@@ -76,7 +76,14 @@ export function addAp(model, { campus, building, floor, x, z }) {
   d.ztp = { kind: 'access-point', label: d.id, model: d.model, network: model.campuses[campus].name, serial: d.serial, location: { building: model.campuses[campus].buildings[building].name, floor, room: room.name, xyz_m: d.pos.map((v) => Math.round(v * 10) / 10) },
     uplink: { switch: sw.id, port: null, poe: '802.3at' }, radio_profile: prof, radio: structuredClone(model.radio?.[prof] ?? {}), ssids: (model.ssids || []).map((s) => s.name), mgmt_ip: d.mgmt_ip };
   d.group = quietGroup(model, d); d.ztp.reuse_group = d.group;
-  return { model: rewire({ ...model, devices: [...model.devices, d] }, d.id, sw), device: d };
+  const out = rewire({ ...model, devices: [...model.devices, d] }, d.id, sw); return { model: out, device: out.devices.find((q) => q.id === d.id) }; // as wired: with its closet and port
+}
+// The design without one access point: its cables go too (a standby run included) and the switches they ended on list their ports again.
+// The other access points keep their names, ports and reuse groups.
+export function removeAp(model, id) {
+  const d = model.devices.find((x) => x.id === id); if (!d || !isAp(d)) throw new Error(`${id} is not an access point in this design`);
+  const sws = [...new Set([d.closet, ...model.links.filter((l) => l.a === id).map((l) => l.b)].filter(Boolean))];
+  return syncPorts({ ...model, devices: model.devices.filter((x) => x !== d), links: model.links.filter((l) => l.a !== id && l.b !== id) }, sws);
 }
 
 // ---------- the quick search grid: levels only, one floor, one band ----------
@@ -89,7 +96,7 @@ function levelGrid(model, f, rf, band, step) {
   attachWalls(model);
   const rooms = model.rooms, mine = rooms.filter((r) => same(r, f)), x0 = Math.min(...mine.map((r) => r.box[0])), z0 = Math.min(...mine.map((r) => r.box[2])), x1 = Math.max(...mine.map((r) => r.box[0] + r.box[3])), z1 = Math.max(...mine.map((r) => r.box[2] + r.box[5]));
   const pts = [];
-  for (let z = z0 + step / 2; z < z1; z += step) for (let x = x0 + step / 2; x < x1; x += step) { const ri = mine.findIndex((r) => pointInRoom(r, x, z)); if (ri >= 0) pts.push({ ri, pos: [x, mine[ri].box[1] + CLIENT_HEIGHT_M, z], floor: f.floor, campus: f.campus, room: mine[ri].name }); }
+  for (let z = z0 + step / 2; z < z1; z += step) for (let x = x0 + step / 2; x < x1; x += step) { const ri = mine.findIndex((r) => pointInRoom(r, x, z)); if (ri >= 0) pts.push({ ri, ...clientPoint(model, mine[ri], x, z) }); }
   const eirp = (ap) => apTxDbm(ap, model, band) + (rf.power || 0) + AP_GAIN[band] + rf.rssi - DEFAULT_RF.rssi, loss = (ap) => Float32Array.from(pts, (p) => pathLossDb(pathGeometry(p, ap, rooms, rf.paths), band, rf));
   return { mine, pts, eirp, loss, column: (ap) => { const e = eirp(ap); return loss(ap).map((l) => e - l); } };
 }
@@ -186,6 +193,7 @@ const NEEDS = {
   ip: 'Subnets have to match the address plan of the network this joins, so they are not renumbered automatically.',
   names: 'Rename the listed devices to <campus>-<building><floor>-<type>-<nn>.',
   vlans: 'Fewer VLANs is a policy decision. Decide which can be merged.',
+  'us-power': 'Pick another channel, a lower power or an antenna with less gain. Each one changes the coverage, so none is chosen for you.',
   failover: 'The standby switches need a larger PoE budget, or fewer devices on standby uplinks.',
 };
 const radioPatch = (model, patch) => { const radio = Object.fromEntries(Object.entries(model.radio || {}).map(([k, p]) => [k, patch(structuredClone(p))])); return { ...model, radio, devices: model.devices.map((d) => (isAp(d) && d.ztp?.radio?.['5'] ? { ...d, ztp: { ...d.ztp, radio: patch(structuredClone(d.ztp.radio)) } } : d)) }; };
@@ -211,6 +219,11 @@ const RECIPES = {
   },
   poe: (model, rule) => relieve(model, rule),
   ports: (model, rule) => relieve(model, rule),
+  portclash(model, rule) {
+    let m = model; const changes = [], left = [];
+    for (const id of rule.offenders) { const d = m.devices.find((x) => x.id === id), sw = m.devices.find((x) => x.id === (d.closet ?? m.links.find((l) => l.a === id && mainCable(l))?.b)); if (!sw || freePort(m, sw) > (sw.ports || 0)) { left.push(short(id)); continue; } m = rewire(m, id, sw); changes.push(`Move ${short(id)} from port ${d.port} to port ${m.devices.find((x) => x.id === id).port} on ${sw.id}`); }
+    return { model: m, changes, note: left.length ? `No free port on the switch for ${left.join(', ')}.` : '' };
+  },
   cable(model) {
     let m = model; const changes = [], left = [];
     for (const l of model.links.filter((q) => q.kind === 'cable' && cableLength(model, q) > LIMITS.cableMax)) { const d = m.devices.find((x) => x.id === l.a), sw = l.role === 'standby' ? null : closetFor(m, d, { not: l.b }); if (!sw) { left.push(short(l.a)); continue; } m = rewire(m, l.a, sw); changes.push(`Cable ${short(l.a)} to ${sw.id} instead of ${l.b}`); }
@@ -229,7 +242,7 @@ const RECIPES = {
   ssid6: (model, rule) => ({ model: { ...model, ssids: model.ssids.map((s) => (rule.offenders.includes(`SSID:${s.name}`) ? { ...s, bands: s.bands.filter((b) => b !== '6') } : s)) }, changes: rule.offenders.map((x) => `Take ${x.slice(5)} off 6 GHz`) }),
   isolation: (model, rule) => ({ model: { ...model, ssids: model.ssids.map((s) => (rule.offenders.includes(`SSID:${s.name}`) ? { ...s, isolation: s.vlan_by_group ? 'per-role' : 'ssid-wide' } : s)) }, changes: rule.offenders.map((x) => `Set client isolation on ${x.slice(5)} to ${model.ssids.find((s) => s.name === x.slice(5))?.vlan_by_group ? 'per role' : 'the whole SSID'}`) }),
   widths: (model) => ({ model: radioPatch(model, (p) => { p['2.4'].width = 20; p['5'].width = Math.min(20, p['5'].width); p['6'].width = Math.min(40, p['6'].width); return p; }), changes: ['Set channel widths to 20 MHz on 2.4 and 5 GHz and at most 40 MHz on 6 GHz'] }),
-  power: (model) => ({ model: radioPatch(model, (p) => { p['5'].tx = clamp(p['5'].tx, 5, 10); p['6'].tx = Math.min(p['6'].tx, 10); p['2.4'].tx = Math.min(p['2.4'].tx, p['5'].tx - 6); return p; }), changes: ['Bring transmit power back to 5 to 10 dBm on 5 and 6 GHz, with 2.4 GHz at least 6 dB lower'] }),
+  power: (model) => ({ model: radioPatch(model, (p) => { p['5'].tx = clamp(p['5'].tx, 5, maxTx(p)); p['6'].tx = Math.min(p['6'].tx, 10); p['2.4'].tx = Math.min(p['2.4'].tx, p['5'].tx - 6); return p; }), changes: ['Bring transmit power back to 5 to 10 dBm on 5 and 6 GHz, with 2.4 GHz at least 6 dB lower'] }),
   casting: (model) => ({ model: { ...model, policy: { ...model.policy, casting: { ...model.policy?.casting, gateway: 'per-room', serves: [...new Set([...(model.policy?.casting?.serves ?? []), 'staff'])] } } }, changes: ['Turn on the per-room discovery gateway for staff'] }),
 };
 // Move access points off an overloaded closet, farthest first, while another closet can take them.

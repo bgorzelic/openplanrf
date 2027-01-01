@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { STORE_KEY, createProject, demoProject, emptyStore, readStore, writeStore, upsertProject, saveProjectModel, saveProjectForOpen, inspectStore, preserveDamaged, damagedCopies } from '../src/projects.js';
-import { buildBackup, parseBackup, restoreBackup, SIDECARS } from '../src/backup.js';
+import { buildBackup, parseBackup, restoreBackup, duplicateStored, removeSidecars, SIDECARS } from '../src/backup.js';
 import { readCalibration } from '../src/calibration-ui.js';
 
 // localStorage as the browser has it, with an optional character quota.
@@ -90,8 +90,7 @@ test('a restore that runs out of room changes nothing', () => {
 test('files that are not a usable backup are refused with a reason', () => {
   const good = buildBackup(stored(office('p-a')), { now: 1 }), bad = (o) => JSON.stringify({ ...good, ...o });
   for (const [text, why] of [['{', /not valid JSON/], ['[]', /not an OpenplanRF backup/], ['null', /not an OpenplanRF backup/], [bad({ version: 2 }), /newer version/], [bad({ projects: [] }), /no projects/], [bad({ projects: [{ id: 'x' }] }), /cannot open/],
-    [bad({ projects: [{ ...good.projects[0], model: { ...good.projects[0].model, devices: [{ type: 'access-switch' }], links: [null] } }] }), /cannot open/], [bad({ projects: [good.projects[0], good.projects[0]] }), /twice/],
-    [bad({ sidecars: { 'p-a': { bomEdits: 5 } } }), /edits/], [bad({ sidecars: { 'p-a': { bomEdits: '{' } } }), /edits/]]) assert.throws(() => parseBackup(text), why, text.slice(0, 80));
+    [bad({ projects: [{ ...good.projects[0], model: { ...good.projects[0].model, devices: [{ type: 'access-switch' }], links: [null] } }] }), /cannot open/], [bad({ projects: [good.projects[0], good.projects[0]] }), /twice/]]) assert.throws(() => parseBackup(text), why, text.slice(0, 80));
 });
 
 test('a restore ignores data it does not know, and cannot write outside the project keys', () => {
@@ -112,17 +111,16 @@ const BAD = {
   bomEdits: [{}, [null], [{ qty: 1 }], [{ key: 'k', qty: '5' }], [{ key: 'k', qty: -1 }], [{ key: 'k', note: {} }], null],
   outdoorSurvey: [[], null, { ...SURVEY, parsed: { readings: {} } }, { ...SURVEY, parsed: { ...SURVEY.parsed, readings: [{ ...READING, x: '1' }] } }, { ...SURVEY, parsed: { ...SURVEY.parsed, readings: [{ ...READING, band: '7' }] } }, { ...SURVEY, parsed: { ...SURVEY.parsed, readings: [null] } }, { ...SURVEY, parsed: { ...SURVEY.parsed, provenance: { clients: 'x' } } }, { ...SURVEY, parsed: { ...SURVEY.parsed, rejected: [null] } }, { ...SURVEY, sources: 'x' }, { ...SURVEY, elevation: 4 }, { ...SURVEY, thresholdDbm: 'x' }],
 };
-test('a backup whose saved edits have the wrong shape is refused before anything is written', () => {
+test('a project whose saved edits cannot be read is restored without them, and the file says which', () => {
   for (const [kind, values] of Object.entries(BAD)) for (const v of values) {
     const b = buildBackup(stored(office('p-a', 'Alpha')), { now: 1 }); b.sidecars['p-a'][kind] = JSON.stringify(v);
-    const to = stored(office('p-x')), before = snapshot(to); let writes = 0; const set = to.setItem; to.setItem = (...a) => { writes++; set(...a); };
-    assert.throws(() => restoreBackup(to, parseBackup(JSON.stringify(b)), 2), /edits of “Alpha” are damaged/, `${kind} ${JSON.stringify(v)}`);
-    assert.equal(writes, 0); assert.equal(snapshot(to), before);
+    const to = mem(), file = parseBackup(JSON.stringify(b)); assert.equal(file.dropped.length, 1, `${kind} ${JSON.stringify(v)}`); assert.equal(file.dropped[0].name, 'Alpha'); assert.equal(file.dropped[0].lost.length, 1);
+    assert.equal(restoreBackup(to, file, 2).added, 1); assert.equal(to.getItem(side(kind, 'p-a')), null);
   }
 });
 test('every shape the app itself saves is accepted, a removed calibration included', () => {
   const ok = { calibration: [CAL, {}, { ...CAL, calInfo: { ...CAL.calInfo, calibrated: false, withdrawn: true, held: null, base: null, reasons: ['few'] } }], bomEdits: [[], [{ key: 'k', qty: 3, note: 'n', hidden: true }], [{ key: 'k', qty: null }]], outdoorSurvey: [SURVEY, { fileName: '', georef: null, thresholdDbm: -67, elevation: { elevationM: 3 }, sources: [] }, { ...SURVEY, parsed: null }] };
-  for (const [kind, values] of Object.entries(ok)) for (const v of values) { const b = buildBackup(stored(office('p-a')), { now: 1 }); b.sidecars['p-a'][kind] = JSON.stringify(v); assert.doesNotThrow(() => parseBackup(JSON.stringify(b)), `${kind} ${JSON.stringify(v)}`); }
+  for (const [kind, values] of Object.entries(ok)) for (const v of values) { const b = buildBackup(stored(office('p-a')), { now: 1 }); b.sidecars['p-a'][kind] = JSON.stringify(v); assert.deepEqual(parseBackup(JSON.stringify(b)).dropped, [], `${kind} ${JSON.stringify(v)}`); }
 });
 test('malformed calibration already in the browser is ignored by the workspace and does not spoil the backup, which carries it as damaged', () => {
   const st = stored(office('p-a')), raw = '{"calInfo":{"calibrated":true}}'; st.setItem(side('calibration', 'p-a'), raw);
@@ -170,7 +168,7 @@ test('stored projects with an unusable scenario or reset baseline are quarantine
   assert.equal(st.getItem(STORE_KEY), raw);
 });
 
-test('RF scenario and plan settings survive a backup and reject malformed values before restore', async () => {
+test('RF scenario and plan settings survive a backup, and malformed values are left out of a restore', async () => {
   const { captureRfSettings } = await import('../src/rf-settings.js');
   const { DEFAULT_RF } = await import('../../engine/src/rf.mjs');
   const { DEFAULT_REQ } = await import('../src/heatmap.js');
@@ -182,7 +180,35 @@ test('RF scenario and plan settings survive a backup and reject malformed values
   restoreBackup(dest, parseBackup(JSON.stringify(backup)), 2);
   assert.deepEqual(JSON.parse(dest.getItem(side('rfSettings', 'p-a'))), settings);
   backup.sidecars['p-a'].rfSettings = JSON.stringify({ ...settings, rf: { ...settings.rf, width: 99 } });
-  assert.throws(() => parseBackup(JSON.stringify(backup)), /edits/);
+  assert.deepEqual(parseBackup(JSON.stringify(backup)).dropped, [{ name: 'p-a', lost: ['RF settings'] }]);
   backup.sidecars['p-a'].rfSettings = JSON.stringify({ ...settings, rollout: { ...settings.rollout, closetsAtOnce: 1e-30 } });
-  assert.throws(() => parseBackup(JSON.stringify(backup)), /edits/);
+  assert.deepEqual(parseBackup(JSON.stringify(backup)).dropped, [{ name: 'p-a', lost: ['RF settings'] }]);
+});
+
+test('RF settings saved before a setting existed keep their values and get the default for the new one', async () => {
+  const { captureRfSettings, readRfSettings } = await import('../src/rf-settings.js'), { DEFAULT_RF } = await import('../../engine/src/rf.mjs'), { DEFAULT_REQ } = await import('../src/heatmap.js'), { DEFAULT_ROLLOUT } = await import('../src/rollout.js');
+  const now = captureRfSettings('block', { ...DEFAULT_RF, wallDb: 10 }, { band: '6', layer: 'snr', clientH: 1.5, heardDbm: -75, coDbm: -82, ssid: '', iotTx: 10, iotReq: -70, req: { ...DEFAULT_REQ, primary: -65 } }, DEFAULT_ROLLOUT), old = structuredClone(now);
+  delete old.rf.shadowDb; delete old.plan.clientH; delete old.plan.req.snr; delete old.rollout.headroom; old.rf.retired = 1;
+  const got = readRfSettings(old); assert.deepEqual(got, { ...now, plan: { ...now.plan, clientH: 1, req: { ...now.plan.req, snr: DEFAULT_REQ.snr } } }); assert.deepEqual(readRfSettings(now), now);
+  for (const v of [null, {}, [], { ...now, rf: null }, { ...now, version: 2 }, { ...now, rf: { ...now.rf, wallDb: 'x' } }]) assert.equal(readRfSettings(v), null);
+  const b = buildBackup(stored(office('p-a')), { now: 1 }); b.sidecars['p-a'].rfSettings = JSON.stringify(old); assert.deepEqual(parseBackup(JSON.stringify(b)).dropped, []);
+});
+
+test('a duplicate takes the edits beside the project with it, or is not made at all; a delete takes them away', () => {
+  const st = stored(office('p-a')), kinds = Object.keys(SIDECARS); for (const k of kinds) st.setItem(side(k, 'p-a'), `"${k}"`);
+  const copy = duplicateStored(st, 'p-a', 5000); assert.notEqual(copy.id, 'p-a'); for (const k of kinds) assert.equal(st.getItem(side(k, copy.id)), `"${k}"`, k);
+  assert.equal(readStore(st).projects.length, 2); assert.equal(duplicateStored(st, 'p-gone', 6000), null);
+  st.full(300); const before = snapshot(st); assert.throws(() => duplicateStored(st, 'p-a', 7000), /was not copied/); assert.equal(snapshot(st), before);
+  removeSidecars(st, 'p-a'); for (const k of kinds) { assert.equal(st.getItem(side(k, 'p-a')), null); assert.ok(st.getItem(side(k, copy.id))); }
+});
+
+test('a model the workspace could not draw is refused, in the design and in its reset baseline', () => {
+  const file = (change, on = 'model') => { const p = office('p-a'); change(p[on]); return JSON.stringify({ ...buildBackup(stored(office('p-a'))), projects: [p] }); };
+  const cases = { 'no buildings': (m) => { m.campuses = { N: {} }; }, 'text in a box': (m) => { m.rooms[0].box[3] = '8'; }, 'a short box': (m) => { m.rooms[0].box.pop(); }, 'an unknown building': (m) => { m.rooms[0].building = 'Z'; }, 'text for floors': (m) => { m.campuses.N.buildings.A.floors = '2'; }, 'text in a position': (m) => { m.devices[1].pos[0] = 'x'; }, 'text in a wall': (m) => { m.walls[0].a = ['0', 0]; }, 'text in an outline': (m) => { m.rooms[0].polygon = [[0, 'x']]; } };
+  for (const [why, change] of Object.entries(cases)) for (const on of ['model', 'baseline']) assert.throws(() => parseBackup(file(change, on)), /cannot open project 1/, `${why}, ${on}`);
+  assert.equal(parseBackup(file(() => {})).projects.length, 1);
+});
+test('every bundled scenario can be backed up and restored', async () => {
+  const { SCENARIOS } = await import('../src/projects.js'); const ps = SCENARIOS.filter((s) => !/stadium|high-rise/.test(s.id)).map((s) => createProject({ id: `p-${s.id}`, name: s.name, scenario: s.id, floors: s.floors, now: 1 }));
+  assert.equal(parseBackup(JSON.stringify(buildBackup(stored(...ps)))).projects.length, ps.length);
 });

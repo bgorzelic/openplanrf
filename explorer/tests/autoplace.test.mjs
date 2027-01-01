@@ -58,7 +58,7 @@ test('a closet with no room left marks its APs unassigned, and the rules show it
 });
 
 test('no stagger and a lower clients-per-AP change the proposal as expected', () => {
-  const m = load('model.json'), base = propose(m), flat = propose(m, { stagger: false }), dense = propose(m, { clientsPerAp: 50 });
+  const m = load('model.json'), base = propose(m), flat = propose(m, { stagger: false }), dense = propose(m, { clientsPerAp: 35 });
   assert.ok(diffDesign(m, flat).moved.length < diffDesign(m, base).moved.length);
   assert.ok(dense.aps.length > base.aps.length);
 });
@@ -105,7 +105,8 @@ test('the plan says in words how many access points are on radar channels, why, 
 // Every AP's 5, 6 and 2.4 GHz channel on the demo and the three samples, hashed on main at aae714a (2026-12-25), before the advice existed.
 // A change to a sample or to the planner moves these on purpose; record them again then, from a tree without the other change.
 // The three samples with outdoor areas were recorded again on 2026-12-26, when outdoor paths began to go over and round buildings; the demo did not move.
-const BEFORE = { demo: [72, '3e54e64358db5d05'], 'school-grounds': [42, 'ad0ab8794a46b0d2'], 'distribution-yard': [35, 'b2e0d3a42018c20c'], 'clinic-campus': [31, '194ed6a0586bc73d'] };
+// And again the same day when the planner went from 70 to 50 clients per AP, which adds APs to all three; the demo's APs are fixed.
+const BEFORE = { demo: [72, '3e54e64358db5d05'], 'school-grounds': [45, 'd118b1e11bbc101f'], 'distribution-yard': [36, 'a73fb0022233c508'], 'clinic-campus': [34, '2e6c4b430d184e0a'] };
 const site = (id) => (id === 'demo' ? load('model.json') : createProject({ name: id, scenario: id, floors: 1, now: 1, id }).model);
 test('the Zigbee and Thread advice changes no Wi-Fi channel on any sample site, and the CSV carries none of it', () => {
   assert.deepEqual(Object.keys(BEFORE), ['demo', ...SAMPLES.map((x) => x[2])], 'every sample site is compared');

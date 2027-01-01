@@ -1,7 +1,7 @@
 // Printable design report: one self-contained HTML document built from the design model, the rule engine, the RF what-if engine and
 // the rollout planner. Runs in the browser (Export button) and in Node (report.mjs). Print to PDF from the browser, or headless Chrome.
-import { runRules, apsOn } from './rules.js';
-import { rfReport, DEFAULT_RF, FLEET_CLASSES } from '../../engine/src/rf.mjs';
+import { runRules, apsOn, poeDraw, w1 } from './rules.js';
+import { rfReport, usesDfs, DEFAULT_RF, FLEET_CLASSES, AP_GAIN, peakGain } from '../../engine/src/rf.mjs';
 import { planRollout, DEFAULT_ROLLOUT } from './rollout.js';
 import { buildBom, applyBomEdits } from './bom.js';
 import { designFingerprint, evidenceDigest } from './fingerprint.js';
@@ -29,8 +29,8 @@ function stackedBars(rows) { // rows: [{label, ok, warn, fail, down}]
 function budgetBars(rows) { // rows: [{label, used, cap, unit}]
   const W = 640, L = 120, H = 16, G = 12, w = W - L - 120, h = rows.length * (H + G);
   return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="PoE budget used per closet">${rows.map((r, i) => {
-    const y = i * (H + G), f = Math.min(1, r.used / r.cap), c = f > 0.9 ? STATUS.fail[0] : f > 0.75 ? STATUS.warn[0] : '#0F6E8C';
-    return `<text x="${L - 10}" y="${y + 12}" text-anchor="end">${esc(r.label)}</text><rect x="${L}" y="${y}" width="${w}" height="${H}" rx="0" fill="#eceef5"/><rect x="${L}" y="${y}" width="${(f * w).toFixed(1)}" height="${H}" rx="0" fill="${c}"><title>${esc(r.label)}: ${r.used} of ${r.cap} ${r.unit}</title></rect><text x="${L + w + 10}" y="${y + 12}">${r.used} / ${r.cap} ${r.unit} (${Math.round(f * 100)}%)</text>`;
+    const y = i * (H + G), share = r.cap > 0 ? r.used / r.cap : r.used > 0 ? 1 : 0, f = Math.min(1, share), c = share > 0.9 ? STATUS.fail[0] : f > 0.75 ? STATUS.warn[0] : '#0F6E8C';
+    return `<text x="${L - 10}" y="${y + 12}" text-anchor="end">${esc(r.label)}</text><rect x="${L}" y="${y}" width="${w}" height="${H}" rx="0" fill="#eceef5"/><rect x="${L}" y="${y}" width="${(f * w).toFixed(1)}" height="${H}" rx="0" fill="${c}"><title>${esc(r.label)}: ${esc(r.used)} of ${esc(r.cap)} ${r.unit}</title></rect><text x="${L + w + 10}" y="${y + 12}">${esc(r.used)} / ${esc(r.cap)} ${r.unit}${r.cap > 0 ? ` (${Math.round(share * 100)}%)` : ''}</text>`;
   }).join('')}</svg>`;
 }
 
@@ -84,15 +84,22 @@ export function buildReport(model, o = {}) {
   const aps = model.devices.filter((d) => d.type === 'ap'), sws = model.devices.filter((d) => d.type === 'access-switch');
   const rules = runRules(model, { rf: o.rf ? rf : undefined, primary: o.heatmap?.req?.primary, clientH: o.heatmap?.clientH, scenario: rf.preset }), rc = (s) => rules.filter((r) => r.status === s).length, nChecked = rules.filter((r) => r.status !== 'info').length;
   const scen = [
-    ['Baseline: 20 MHz, non-DFS', {}], ['40 MHz with DFS', { width: 40, dfs: true }], ['Cell edge (-67 dBm)', { rssi: -67 }],
+    [`Baseline: 20 MHz, ${model.dfs ? 'with DFS' : 'non-DFS'}`, {}], ['40 MHz with DFS', { width: 40, dfs: true }], ['Cell edge (-67 dBm)', { rssi: -67 }],
     ['One-stream clients', { nss: 1 }], ['Outside Wi-Fi at -70 dBm', { ext: -70, extSet: 'most' }], ['Radar on DFS (40 MHz)', { width: 40, dfs: true, radar: true }],
   ].map(([label, s]) => ({ label, r: rfReport(model, { ...DEFAULT_RF, ...s, fleet: rf.fleet }) }));
   const cur = rfReport(model, rf), plan = planRollout(model, ro), best = scen.slice().sort((a, b) => a.r.summary.fail - b.r.summary.fail)[0];
   const worst = cur.rows.filter((r) => !r.down).sort((a, b) => b.load - a.load).slice(0, 10);
-  const groups = [...new Set(aps.map((a) => a.group))].sort();
+  const groups = new Set(aps.map((a) => a.group)).size, clash = rules.find((r) => r.id === 'reuse');
+  const reuse = !aps.length ? 'The design has no access points yet.' : clash.status === 'pass' ? `The design uses ${groups} reuse group${groups === 1 ? '' : 's'}, and no two APs in one group are predicted to hear each other above -82 dBm.` : `The reuse check fails: ${clash.detail}.`;
+  // What the path-loss rows of the assumptions table say: the fitted values when a fit is in use, else the typical ones.
+  const n5 = rf.pathN?.['5'] ?? 3, off5 = rf.levelOff?.['5'] ?? 0, wallX = rf.wallScale ?? 1, fitted = rf.calInfo && rf.pathN ? `Fitted to ${rf.calInfo.n} survey readings` : '', fitted5 = rf.calInfo?.bands?.includes('5') ? fitted : '';
+  const gain5 = (a) => { const p = peakGain(a); return (typeof p === 'object' ? p?.['5'] : p) ?? AP_GAIN['5']; }, kinds = new Map();
+  for (const a of aps) { const k = `${a.model}|${gain5(a)}`; kinds.set(k, { model: a.model, gain: gain5(a), n: (kinds.get(k)?.n ?? 0) + 1, sourced: a.gains?.['5'] != null || !!a.antenna?.byBand?.['5'] }); }
+  const hardware = [...kinds.values()].map((k) => `${k.model} (${k.n}): ${k.gain} dBi peak at 5 GHz`).join('; ') || 'No access points', sourced = [...kinds.values()].filter((k) => k.sourced).length;
   const r20 = rfReport(model, { ...DEFAULT_RF }), r40 = rfReport(model, { ...DEFAULT_RF, width: 40, dfs: true }), ch20 = r20.rows, ch40 = r40.rows;
-  const closets = sws.map((s) => { const on = aps.filter((a) => a.closet === s.id); return { id: s.id, aps: on.length, w: on.reduce((x, a) => x + (a.watts || 0), 0), cap: s.watts_budget || 0, ports: apsOn(model, s.id) + (s.uplinks || 0), portsCap: s.ports || 0 }; });
+  const closets = sws.map((s) => { const cables = apsOn(model, s.id), n = aps.filter((a) => a.closet === s.id).length, held = s.extra_poe_ports || 0; return { id: s.id, aps: n, other: Math.max(0, cables - n), held, w: w1(poeDraw(model, s)), cap: s.watts_budget || 0, ports: cables + held, portsCap: s.ports || 0 }; });
   const fl = cur.summary.fleet;
+  const w = aps.map((a) => a.watts ?? 30), lo = Math.min(...w, w.length ? Infinity : 30), hi = Math.max(...w, lo), draw = aps.some((a) => a.gains) ? `AP draw ${lo === hi ? `taken as ${lo}` : `from ${lo} to ${hi}`} W each: the maker's highest figure where it is published, else 30 W.` : `AP draw assumed at ${lo} W each (PoE+ class).`;
   const bom = applyBomEdits(buildBom(model), o.bomEdits || []);
   const outdoor = o.outdoorSurvey || null;
   const outdoorSection = outdoor ? (() => {
@@ -122,9 +129,9 @@ ${bySurvey.length > 1 ? `<h3>Comparison by survey run</h3>${table(['Survey run',
 <p>Overall error: RMSE ${nfmt(sm.rmse)} dB · MAE ${nfmt(sm.mae)} dB · bias ${nfmt(sm.bias)} dB · 90th percentile absolute error ${nfmt(sm.p90)} dB. Measured/modelled requirement agreement: ${p100(sm.passRateAgreement)}.</p>
 <h3>Largest model discrepancies</h3>${table(['Row', 'Band', 'Zone', 'Measured', 'Modelled', 'Error'], errors.map((x) => [String(x.row), `${esc(x.band)} GHz`, esc(x.zone), `${nfmt(x.rssi)} dBm`, `${nfmt(x.predictedDbm)} dBm`, `${x.errorDb > 0 ? '+' : ''}${nfmt(x.errorDb)} dB`]))}
 <h3>Survey method and data quality</h3>${table(['Item', 'Recorded value'], [
-      ['Imported file', esc(outdoor.fileName || 'not recorded')], ['Accepted readings', String(prov.acceptedRows ?? samples.length)], ['Rejected or skipped', String(rejected.length + skipped.length)],
+      ['Imported file', esc(outdoor.fileName || 'not recorded')], ['Accepted readings', esc(prov.acceptedRows ?? samples.length)], ['Rejected or skipped', String(rejected.length + skipped.length)],
       ['Client devices', esc((prov.clients || []).join(', ') || 'not recorded')], ['Survey runs', esc((prov.surveys || []).join(', ') || 'not recorded')], ['Model environment', esc(rf.outdoorEnv)],
-      ['AP gain', 'Reference antenna gain assumption; replace with a sourced AP profile for device-specific results'], ['Data handling', 'Readings and floor-plan geometry remained in the browser; enrichment requests contain only the explicitly selected site coordinate or visible map tile coordinates'],
+      ['AP gain', aps.some((a) => a.antenna?.byBand) ? 'An antenna pattern file where one was opened, for its own band; else the published peak gain of the model, or a reference assumption' : aps.some((a) => a.gains) ? "The model's published peak gain where one is chosen, else a reference assumption" : 'Reference antenna gain assumption; choose a sourced AP model for device-specific results'], ['Data handling', 'Readings and floor-plan geometry remained in the browser; enrichment requests contain only the explicitly selected site coordinate or visible map tile coordinates'],
     ])}
 ${rejectedRows.length ? `<h3>Excluded rows</h3>${table(['CSV row', 'Reason'], rejectedRows)}${rejected.length + skipped.length > rejectedRows.length ? `<p class="note">${rejected.length + skipped.length - rejectedRows.length} additional exclusions are available in the in-app review.</p>` : ''}` : ''}
 <h3>API-derived map context</h3>${sourceRows.length ? table(['Source', 'Attribution', 'Retrieved'], sourceRows) : '<p class="note">No external context layer was loaded for this survey.</p>'}${outdoor.context?.elevation ? `<p>USGS 3DEP point elevation at the confirmed site origin: ${nfmt(outdoor.context.elevation.elevationM)} m; retrieved ${esc(outdoor.context.elevation.retrievedAt)}. Point elevation is context, not a terrain surface.</p>` : ''}
@@ -134,7 +141,7 @@ ${samples.length > appendix.length ? `<p class="note">Showing ${appendix.length}
 ${(outdoor.warnings || []).map((w) => `<p class="note">${esc(w)}</p>`).join('')}</section>`;
   })() : '';
   const bomSections = bom.sections.filter((s) => s.rows.length).map((s) => `<h3>${esc(s.title)}</h3>${table(['Item', 'Qty', 'Unit', 'Description', 'Source'], s.rows.map((r) => [
-    `${esc(r.title)}${r.edited ? ' (edited)' : ''}`, `<span class="num">${r.qty}</span>`, esc(r.unit),
+    `${esc(r.title)}${r.edited ? ' (edited)' : ''}`, `<span class="num">${esc(r.qty)}</span>`, esc(r.unit),
     esc(`${r.description}${r.note ? ` Note: ${r.note}` : ''}`.trim()), `${esc(r.source)}${r.assumed && !/assumption/i.test(r.source) ? ' (assumption)' : ''}`]))}`).join('\n');
   // Coverage and interference, 5 GHz, per floor. Images only when the caller can paint (o.heatmapImage, the browser export); Node gets the table.
   const hmo = { ...DEFAULT_HM, ...(o.heatmap || {}), req: { ...DEFAULT_REQ, ...(o.heatmap?.req || {}) } }, R = hmo.req;
@@ -152,7 +159,7 @@ ${(outdoor.warnings || []).map((w) => `<p class="note">${esc(w)}</p>`).join('')}
   ].filter(Boolean);
   const logo = o.logoDataUrl ? `<img class="logo" src="${esc(o.logoDataUrl)}" alt="">` : '';
 
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)} · ${esc(site)} · ${when}</title><style>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>${esc(title)} · ${esc(site)} · ${when}</title><style>
 @page{size:Letter;margin:0.6in 0.65in 0.7in}
 :root{--ink:#1C1E26;--mute:#565A66;--line:#D5DADF;--acc:#0F6078;--acc2:#0B4A5D;--bg:#EEF4F6}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);font:12pt/1.5 "IBM Plex Sans",-apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -179,34 +186,34 @@ footer.f{margin-top:18pt;padding-top:6pt;border-top:1pt solid var(--line);font-s
 <div class="cover"><div>${logo}<h1><span class="kind">Wireless design report</span>${esc(title)}</h1><div class="site">${esc(site)}${model.meta?.subtitle ? ` · ${esc(model.meta.subtitle)}` : ''}</div></div>
 <div><p><span class="draft">DRAFT FOR REVIEW</span></p><dl class="meta"><dt>Prepared by</dt><dd>${esc(author)}</dd><dt>Date</dt><dd>${esc(when)}</dd><dt>Design fingerprint</dt><dd style="word-break:break-all">${hash}</dd><dt>Evidence digest</dt><dd style="word-break:break-all">${evidenceDigest(model, { ...o, rf }) ?? 'none, no survey in this report'}</dd><dt>Access points</dt><dd>${aps.length}</dd><dt>Access switches</dt><dd>${sws.length}</dd><dt>SSIDs</dt><dd>${model.ssids.map((s) => esc(s.name)).join(', ')}</dd></dl>
 <p class="note" style="margin-top:14pt">The fingerprint identifies the design and its settings. The evidence digest covers that fingerprint and the survey results in this report. Author, title and date are in neither, and neither is a signature.</p>
-<p class="note">Independent design study. ${rf.calInfo ? esc(calibrationLabel(rf)) : 'RF results come from an uncalibrated model; read them as direction and ranking until a pilot-room survey calibrates them (section 8). ' + scatterNote()}</p></div></div>
+<p class="note">Independent design study. ${rf.calInfo ? esc(calibrationLabel(rf)) : 'RF results come from an uncalibrated model; read them as direction and ranking until a pilot-room survey calibrates them (section ' + (outdoor ? 10 : '09') + '). ' + scatterNote()}</p></div></div>
 
 <section><h2><span class="n">01</span>Summary</h2>
 <div class="stats"><div><b>${aps.length}</b><span>access points</span></div><div><b>${sws.length}</b><span>access switches</span></div><div><b>${rc('pass')}/${nChecked}</b><span>design rules pass</span></div><div><b>${cur.summary.fail}</b><span>failing cells, current settings</span></div></div>
 <ul class="f">${findings.map((f) => `<li>${f}</li>`).join('')}</ul></section>
 
 <section><h2><span class="n">02</span>Network design</h2>
-<h3>SSIDs</h3>${table(['SSID', 'Authentication', 'Bands (GHz)', 'VLAN', 'Client isolation'], model.ssids.map((s) => [esc(s.name), esc(s.auth), esc(s.bands.join(', ')), s.vlan_by_group ? Object.entries(s.vlan_by_group).map(([g, v]) => `${esc(g)} ${v}`).join(', ') : String(s.vlan), esc(s.isolation)]))}
-<h3>VLANs</h3>${table(['ID', 'Name'], model.vlans.map((v) => [`<span class="num">${v.id}</span>`, esc(v.name)]))}
-<h3>Channel plan (5 GHz)</h3>${table(['Plan', 'Channels used', 'APs per channel (most loaded)', 'Same-channel pairs heard above -82 dBm'], [['20 MHz, non-DFS', ch20], ['40 MHz, with DFS', ch40]].map(([l, rows]) => { const c = {}; rows.forEach((x) => (c[x.channel] = (c[x.channel] || 0) + 1)); const top = Object.entries(c).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, v]) => `${k}: ${v}`).join(', '); return [l, String(Object.keys(c).length), top, String((l.startsWith('20') ? r20 : r40).conflicts ?? 0)]; }))}
-<p class="note">APs in the same reuse group never hear each other above -82 dBm (rule "reuse"); the campus needs ${groups.length} groups because the assembly-wing APs all hear each other. Radios per room type: ${Object.entries(model.radio).map(([k, b]) => `${esc(k.replace('_', ' '))} ${Object.entries(b).map(([band, v]) => `${band} GHz ${v.width} MHz at ${v.tx} dBm`).join(', ')}`).join('; ')}.</p></section>
+<h3>SSIDs</h3>${table(['SSID', 'Authentication', 'Bands (GHz)', 'VLAN', 'Client isolation'], model.ssids.map((s) => [esc(s.name), esc(s.auth), esc(s.bands.join(', ')), s.vlan_by_group ? Object.entries(s.vlan_by_group).map(([g, v]) => `${esc(g)} ${esc(v)}`).join(', ') : esc(s.vlan), esc(s.isolation)]))}
+<h3>VLANs</h3>${table(['ID', 'Name'], model.vlans.map((v) => [`<span class="num">${esc(v.id)}</span>`, esc(v.name)]))}
+<h3>Channel plan (5 GHz)</h3>${table(['Plan', 'Channels used', 'APs per channel (most loaded)', 'Same-channel pairs heard above -82 dBm'], [[`20 MHz, ${model.dfs ? 'with DFS' : 'non-DFS'}`, ch20], ['40 MHz, with DFS', ch40]].map(([l, rows]) => { const c = {}; rows.forEach((x) => (c[x.channel] = (c[x.channel] || 0) + 1)); const top = Object.entries(c).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, v]) => `${k}: ${v}`).join(', '); return [l, String(Object.keys(c).length), top, String((l.startsWith('20') ? r20 : r40).conflicts ?? 0)]; }))}
+<p class="note">${esc(reuse)} Radios per room type: ${Object.entries(model.radio).map(([k, b]) => `${esc(k.replace('_', ' '))} ${['2.4', '5', '6'].filter((band) => b[band]).map((band) => `${band} GHz ${esc(b[band].width)} MHz at ${esc(b[band].tx)} dBm`).join(', ')}${b.aimed ? ' (aimed antennas)' : ''}`).join('; ')}.</p></section>
 
 <section class="keep"><h2><span class="n">03</span>Closets and power</h2>
 ${budgetBars(closets.map((c) => ({ label: c.id.replace(/^[A-Z]+-/, ''), used: c.w, cap: c.cap, unit: 'W' })))}
-${table(['Closet switch', 'APs', 'PoE used', 'PoE budget', 'Ports used'], closets.map((c) => [esc(c.id), `<span class="num">${c.aps}</span>`, `${c.w} W`, `${c.cap} W`, `${c.ports} of ${c.portsCap}`]))}
-<p class="note">AP draw assumed at ${aps[0]?.watts ?? 30} W each (PoE+ class). Ports used include uplinks.</p></section>
+${table(['Closet switch', 'APs', 'Other cables', 'Ports held', 'PoE used', 'PoE budget', 'Ports used'], closets.map((c) => [esc(c.id), `<span class="num">${c.aps}</span>`, `<span class="num">${c.other}</span>`, `<span class="num">${esc(c.held)}</span>`, `${c.w} W`, `${esc(c.cap)} W`, `${esc(c.ports)} of ${esc(c.portsCap)}`]))}
+<p class="note">${draw} PoE used is the worst case for every powered device on the switch, with 30 W for each port held for later. Other cables are cameras, recorders, sensors and standby runs. Ports used counts copper ports, held ones included; fibre uplinks have their own.</p></section>
 
 <section><h2><span class="n">04</span>Bill of materials</h2>
 ${bomSections}
 <p class="note">Quantities are derived from the design model and change with it; rows marked (edited) are overrides entered by the reviewer. Reference profiles carry typical values, not products, and are labelled assumptions. Prices are not included.</p></section>
 
 <section class="pb"><div class="keep"><h2><span class="n">05</span>RF scenarios</h2>
-<p>Each bar is the same ${aps.length}-AP design under a different condition. A cell fails when its airtime load passes 100% or no MCS holds; it needs watching above 50% load or below MCS 4.</p>
+<p>Each bar is the same ${aps.length}-AP design under a different condition. A cell fails when its airtime load passes 100% or no MCS holds; it needs watching above 50% load or below MCS 4.${fitted ? ' These scenarios use typical values, not the fitted ones, because a fit holds only for the settings it was made with.' : ''}</p>
 ${stackedBars(scen.map((s) => ({ label: s.label, ...s.r.summary })))}</div>
 ${table(['Scenario', 'OK', 'Watch', 'Fail', 'Down', 'Median SINR', 'Channels'], scen.map((s) => [esc(s.label), String(s.r.summary.ok), String(s.r.summary.warn), String(s.r.summary.fail), String(s.r.summary.down), s.r.summary.medianSinr == null ? '-' : `${s.r.summary.medianSinr.toFixed(1)} dB`, String(s.r.channels)]))}
 <div class="keep"><h3>Busiest cells at the report settings</h3>
 ${table(['AP', 'Room', 'Channel', 'SINR', 'MCS', 'Airtime load', 'Verdict'], worst.map((w) => [esc(w.id), esc(w.room), String(w.channel), `${w.sinr.toFixed(1)} dB`, String(w.mcs), pct(w.load), badge(w.verdict)]))}
-<div class="box">Report settings: ${rf.preset ? `scenario "${esc(rf.preset)}", ` : ''}client signal offset ${rf.rssi + 62 >= 0 ? '+' : ''}${rf.rssi + 62} dB vs the path model, 5 GHz width ${rf.width} MHz, ${rf.dfs ? 'DFS allowed' : 'no DFS'}, client streams ${rf.nss}, wall ${rf.wallDb} dB per ~8 m, floor ${rf.floorDb} dB, AP power change ${rf.power} dB, noise rise ${rf.noiseRise} dB, client Tx ${rf.clientTx} dBm${rf.fleet ? ', client fleet mix on' : ''}. Link balance: uplink ${cur.balanceDb >= 0 ? 'stronger' : 'weaker'} than downlink by ${Math.abs(cur.balanceDb)} dB.</div></div>
+<div class="box">Report settings: ${rf.preset ? `scenario "${esc(rf.preset)}", ` : ''}client signal offset ${rf.rssi + 62 >= 0 ? '+' : ''}${rf.rssi + 62} dB vs the path model, 5 GHz width ${rf.width} MHz, ${usesDfs(rf, model) ? 'DFS allowed' : 'no DFS'}, client streams ${rf.nss}, wall ${rf.wallDb} dB per ~8 m, floor ${rf.floorDb} dB, AP power change ${rf.power} dB, noise rise ${rf.noiseRise} dB, client Tx ${rf.clientTx} dBm${rf.fleet ? ', client fleet mix on' : ''}. Link balance: uplink ${cur.balanceDb >= 0 ? 'stronger' : 'weaker'} than downlink by ${Math.abs(cur.balanceDb)} dB.</div></div>
 ${fl ? `<h3>Client fleet</h3>${table(['Radio class', 'Share', 'Streams', 'Max width', '6 GHz', '11k/v/r', 'Median 5 GHz airtime', 'Source'], fl.classes.map((c) => { const k = FLEET_CLASSES.find((x) => x.id === c.id); return [esc(k?.name ?? c.id), pct(c.share), String(k?.streams ?? '-'), `${k?.maxWidth ?? '-'} MHz`, k?.sixGhz ? 'yes' : 'no', k?.roam11kvr === true ? 'documented' : 'not found', pct(c.medianAir5), k?.src === 'V' ? 'read on page' : 'search snippet']; }))}<p class="note">Fleet shares are an assumption, not an inventory. Replace with the district's device export.</p>` : ''}</section>
 
 <section><h2><span class="n">06</span>Coverage and interference</h2>
@@ -227,14 +234,14 @@ ${table(['Wave', 'Devices', 'Time', 'Limited by'], plan.waves.map((w, i) => [`${
 
 <section><h2><span class="n">${outdoor ? '10' : '09'}</span>Assumptions and sources</h2>
 ${table(['Item', 'Value', 'Basis'], [
-    ['Path loss at 5 GHz', '47.3 dB at 1 m, exponent 3.0', 'Free space at 5.5 GHz; ITU-R P.1238 office exponent 3.1 at 5.2 GHz (secondary summary)'],
-    ['Wall and floor loss', `${rf.wallDb} dB per ~8 m, ${rf.floorDb} dB per floor`, 'Assumption. Published 5 GHz figures are higher (drywall about 10 dB, iBwave 2018; ITU floor 16 dB); see the sensitivity notes'],
+    ['Path loss at 5 GHz', `47.3 dB at 1 m, exponent ${n5.toFixed(1)}${off5 ? `, level ${off5 > 0 ? '+' : ''}${off5.toFixed(1)} dB` : ''}`, fitted5 || 'Free space at 5.5 GHz; ITU-R P.1238 office exponent 3.1 at 5.2 GHz (secondary summary)'],
+    ['Wall and floor loss', `${rf.wallDb} dB per ~8 m, ${rf.floorDb} dB per floor${wallX !== 1 ? `, wall loss times ${wallX.toFixed(2)}` : ''}`, `${fitted ? `Wall multiplier: ${fitted.toLowerCase()}. The rest is an assumption` : 'Assumption'}. Published 5 GHz figures are higher (drywall about 10 dB, iBwave 2018; ITU floor 16 dB); see the sensitivity notes`],
     ['Carrier sense', '-82 dBm', 'IEEE 802.11 OFDM preamble detect'],
     ['Noise', '-174 dBm/Hz + 10log10(BW) + 7 dB noise figure', 'Thermal noise; noise figure assumed'],
     ['Usable throughput', '0.65 x PHY rate', 'Assumption; no published ratio'],
     ['Demand', '28 clients x 2 Mbps per classroom; 70 x 1 Mbps auditorium', 'Assumption'],
     ['Client transmit power', `${rf.clientTx} dBm`, 'Hejnar, HPE, Wi-Fi Trek 2016 (10 to 17 dBm by device class)'],
-    ['AP hardware', 'Reference AP profile: 2x2 tri-band Wi-Fi 7, 5.3 dBi at 5 GHz, PoE+', 'Typical values; replace with the vendor datasheet'],
+    ['AP hardware', hardware, !sourced ? 'Reference profile, typical values; replace with the vendor datasheet' : sourced === kinds.size ? 'From the published model or the antenna file chosen' : 'From the published model or antenna file where one is chosen, else typical values'],
   ].map((r) => r.map(esc)))}
 <h3>What would calibrate this</h3><p>One pilot classroom and its two neighbours, surveyed at 150 to 300 points on 5 GHz with the real client fleet in the room. Fit wall, floor and exponent to the readings, report error on held-back points, then re-run this report.</p></section>
 

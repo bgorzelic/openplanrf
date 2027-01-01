@@ -76,6 +76,29 @@ jobs:
       - run: npm test
         working-directory: tests-e2e
 
+  # The same short job in Chromium, Firefox and WebKit. Their answers have to match: regression/browsers/smoke.mjs.
+  browsers:
+    needs: explorer
+    runs-on: ubuntu-latest
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests-e2e/package-lock.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: openplan-explorer
+          path: explorer
+      - run: npm ci
+        working-directory: tests-e2e
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: tests-e2e
+      - run: xvfb-run -a node regression/browsers/smoke.mjs # a virtual screen: Firefox has no 3D without one on a machine with no graphics card
+
   importer:
     runs-on: ubuntu-latest
     steps:
@@ -109,6 +132,26 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm test
+
+  # Whole flows, pinned results and files from earlier releases: regression/README.md. The jobs above run the other parts of the suite.
+  flows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            engine/package-lock.json
+            explorer/package-lock.json
+            importer/package-lock.json
+      - run: for d in . engine explorer importer; do (cd "$d" && npm ci) || exit 1; done
+      - name: Generate the synthetic demo campus
+        run: python3 spec.py
+        working-directory: explorer
+      - run: node --test regression/tests/*.test.mjs
 
   feedback-policy:
     runs-on: ubuntu-latest
@@ -151,3 +194,15 @@ jobs:
       - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The one check to require before a merge: it passes only when every job above passed. A new job goes into this list.
+  regression-suite:
+    name: Regression suite
+    if: always()
+    needs: [engine, explorer, e2e, browsers, importer, site, flows, feedback-policy, rf-kernel, secrets]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every part passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq -r 'to_entries[] | "\(.value.result)  \(.key)"' <<<"$RESULTS"; jq -e 'all(.[]; .result == "success")' <<<"$RESULTS"

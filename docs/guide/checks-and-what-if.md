@@ -6,7 +6,7 @@
 
 Open **4 Checks**, or click the rules count at the bottom right.
 
-There are 17 rules, covering signal, channel reuse, airtime, power over Ethernet, switch ports and more. The defaults are:
+There are 18 rules, covering signal, channel reuse, airtime, power over Ethernet, switch ports and more. The defaults are:
 
 | Item | Default |
 |---|---|

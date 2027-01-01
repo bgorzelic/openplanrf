@@ -51,6 +51,8 @@ Field notes:
 - `source.kind` may be `pdf`, `image`, `dxf` or `ifc`. For CAD the working image is a rendering of the drawing and `scale.metresPerPixel` comes from the drawing units (no reference points).
 - `rooms[].archetype`: one of `classroom, auditorium, gym, cafeteria, library, office, corridor, storage, other`. Unknown values load as `other`.
 - Loading rejects: a different `schema`, a `version` newer than the importer, non-integer image size, walls without two `[x, y]` points or with `thicknessPx <= 0`, rooms with fewer than 3 points, raster size mismatch.
+- `cad` (optional, added 2027-01-01): how a DXF or IFC drawing was read, `{unitM, storey, frame: {res, x0, y1, pad}, layers: [{name, role, include, material, materialSource}]}`, so that the drawing can be attached again. Ignored when it makes no sense.
+- `source.page` and `source.pageCount` must be whole numbers from 1 to 10000 (checked since 2027-01-01).
 - If `image.dataUrl` is null, the importer asks for the source file and re-renders it with the stored page, dpi, rotation and crop; it warns if the resulting size differs.
 
 Versioning: bump `version` for any change an older importer would misread; `parseProject` refuses newer versions instead of guessing.

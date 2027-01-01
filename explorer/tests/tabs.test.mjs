@@ -69,3 +69,17 @@ test('a copy with committed project data survives failure to write the navigatio
   assert.ok(readStore(storage).projects.some((p) => p.id === copy.id));
   assert.equal(storage.getItem('openplan.bomEdits.p-copy'), '[]');
 });
+
+test('a project list the browser refused never replaces what another tab saved later', async () => {
+  const { keepRefused, STORE_KEY } = await import('../src/projects.js');
+  const st = stored(office('p-a'), office('p-b')), set = st.setItem, ls = keepRefused(st);
+  st.setItem = () => { throw new Error('QuotaExceededError'); }; updateStore(ls, (s) => upsertProject(s, office('p-copy')));
+  assert.equal(ls.pending(STORE_KEY), true); assert.ok(readStore(ls).projects.some((p) => p.id === 'p-copy'), 'kept on the page while nothing else changed');
+  st.setItem = set; const m = office('p-a').model; m.devices.pop(); saveProjectModel(st, 'p-a', m, 2000, null); // the other tab
+  updateStore(ls, (s) => removeProject(s, 'p-b'));
+  assert.equal(ls.pending(STORE_KEY), false); assert.equal(readStore(st).projects.find((p) => p.id === 'p-a').model.devices.length, m.devices.length);
+});
+test('a damaged project list that could not be copied aside is never written over by the list screen', async () => {
+  const { keepRefused, STORE_KEY } = await import('../src/projects.js'), st = mem(); st.setItem(STORE_KEY, '{broken');
+  const ls = keepRefused(st, { held: true }); ls.setItem(STORE_KEY, '{}'); assert.equal(ls.getItem(STORE_KEY), '{}'); assert.equal(st.getItem(STORE_KEY), '{broken'); ls.setItem('openplan.x', '1'); assert.equal(st.getItem('openplan.x'), '1');
+});

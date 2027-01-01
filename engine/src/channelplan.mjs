@@ -2,7 +2,7 @@
 // hears from the other through walls and floors (the RF engine's apLevels), so a channel reused directly above or below costs as much
 // as one next door. Per band: 5 GHz (20 or 40 MHz, with or without DFS), 6 GHz (40 MHz, no DFS in the US), 2.4 GHz on a subset of APs
 // (channels 1/6/11, about one AP in three, spread across floors). The planner avoids co-channel first, then adjacent channels.
-import { apLevels, CCA, DEFAULT_RF, outdoorAp, safeChannels } from './rf.mjs';
+import { apLevels, crowdLevels, CCA, DEFAULT_RF, outdoorAp, safeChannels } from './rf.mjs';
 import { planChannels, channelsFor } from './channels.mjs';
 import { DFS_RULES, channelRule, regionOf, riskDb } from './dfs.mjs';
 import { activeSources, radarHits } from './interferers.mjs';
@@ -36,8 +36,13 @@ export function zigbeeAdvice(used24) {
   return { wifiChannels, clear: [...room.values()].sort((a, b) => b.roomMHz - a.roomMHz || a.ch - b.ch), shared };
 }
 
+// Over seating, two aimed antennas on one channel that hear each other above carrier sense count as this much extra coupling: they would take turns on air as well as
+// spoil each other's signal. ASSUMPTION, a planning weight and not a measured level: of -75 to -55 dBm tried on the two stadium samples, this one left no such pair
+// and no failing access point in either.
+const TURNS_DBM = -62;
+
 export function planAllBands(model, { width5 = 20, dfs = false, width6 = 40, share24 = 1 / 3, s = {}, region = null } = {}) {
-  const aps = toEngineAps(model.devices ? model.devices.filter((d) => d.type === 'ap') : model.aps), ctx = { rooms: model.rooms || [], radio: model.radio };
+  dfs ||= !!model.dfs; const aps = toEngineAps(model.devices ? model.devices.filter((d) => d.type === 'ap') : model.aps), ctx = { rooms: model.rooms || [], radio: model.radio };
   const bands = [['5', width5, channelsFor('5', width5, { dfs }), aps], ['6', width6, channelsFor('6', width6), aps]];
   const on24 = pick24(aps, share24); bands.push(['2.4', 20, [1, 6, 11], aps.filter((a) => on24.has(a.id))]);
   const R = regionOf(model, region), radars = activeSources(model).filter((x) => x.kind === 'radar'), rule = (a, c) => channelRule(R.region, c, width5, { outdoor: outdoorAp(a) }), byId = new Map(aps.map((a) => [a.id, a]));
@@ -46,9 +51,9 @@ export function planAllBands(model, { width5 = 20, dfs = false, width6 = 40, sha
   const out = { aps: aps.map((a) => ({ id: a.id, floor: a.floor, room: a.room, building: a.building })), bands: {} };
   for (const [band, width, pool, set] of bands) {
     if (!set.length || !pool.length) { out.bands[band] = { width, pool, used: 0, conflicts: [], note: pool.length ? 'no APs on this band' : 'no channels in the table for this width' }; continue; }
-    const lvl = apLevels(set, { ...DEFAULT_RF, ...s }, ctx, band), ids = set.map((a) => a.id);
-    const plan = planChannels(ids, (i, j) => mw(lvl[i][j]) + mw(lvl[j][i]), pool, { band, width, conflictMw: 2 * mw(CCA), ...(band === '5' ? five : {}) });
-    const ch = Object.fromEntries(plan.channels), conflicts = plan.conflicts.map(([a, b]) => { const i = ids.indexOf(a), j = ids.indexOf(b); return { a, b, dbm: +Math.max(lvl[i][j], lvl[j][i]).toFixed(1), sameFloor: set[i].floor === set[j].floor }; });
+    const lvl = apLevels(set, { ...DEFAULT_RF, ...s }, ctx, band), ids = set.map((a) => a.id), crowd = crowdLevels(set, { ...DEFAULT_RF, ...s }, ctx, band), pair = (i, j) => mw(lvl[i][j]) + mw(lvl[j][i]);
+    const plan = planChannels(ids, (i, j) => pair(i, j) + (crowd ? mw(crowd[i][j]) + mw(crowd[j][i]) + (pair(i, j) > mw(CCA - 1) ? 10 ** (TURNS_DBM / 10) : 0) : 0), pool, { band, width, conflictMw: 2 * mw(CCA), settle: crowd ? 3000 : 0, ...(band === '5' ? five : {}) });
+    const ch = Object.fromEntries(plan.channels), conflicts = plan.conflicts.filter(([a, b]) => !crowd || pair(ids.indexOf(a), ids.indexOf(b)) > 2 * mw(CCA)).map(([a, b]) => { const i = ids.indexOf(a), j = ids.indexOf(b); return { a, b, dbm: +Math.max(lvl[i][j], lvl[j][i]).toFixed(1), sameFloor: set[i].floor === set[j].floor }; });
     out.aps.forEach((r) => { if (r.id in ch) r[`ch${band.replace('.', '')}`] = ch[r.id]; });
     if (band === '5' && dfs) {
       const safe = safeChannels(set, plan.channels, { width }, lvl, R.region); out.aps.forEach((r) => { if (safe.has(r.id)) { const x = rule(byId.get(r.id), r.ch5); r.dfs = { safe: safe.get(r.id), weather: x.weather, checkS: x.checkS }; } });

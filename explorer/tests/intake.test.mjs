@@ -57,3 +57,7 @@ test('guessIntake knows the vertical building types, most specific first, and cl
   assert.equal(g('45-storey tower').floors, 40); assert.equal(g('apartment block of 30 floors').floors, 12); assert.equal(g('stadium with 4 levels').floors, 1);
   assert.equal(g('three-storey primary school').scenario, 'school');
 });
+
+test('guessIntake reads written floor counts whole and skips a building type that is ruled out', () => {
+  const g = (s) => guessIntake(s, SC); assert.equal(g('a twenty-five storey office tower').floors, 25); assert.equal(g('twelve-storey apartment block').floors, 12); assert.equal(g('office with no warehouse').scenario, 'office');
+});

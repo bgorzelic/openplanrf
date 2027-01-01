@@ -6,6 +6,26 @@ const ext = (id, cx, cy, xdim, ydim, h) => [
   `#${id + 2}=IFCRECTANGLEPROFILEDEF(.AREA.,$,#${id + 1},${xdim},${ydim});`, `#${id + 3}=IFCEXTRUDEDAREASOLID(#${id + 2},#11,#9,${h});`,
   `#${id + 4}=IFCSHAPEREPRESENTATION(#12,'Body','SweptSolid',(#${id + 3}));`, `#${id + 5}=IFCPRODUCTDEFINITIONSHAPE($,$,(#${id + 4}));`];
 const place = (id, x, y, dx = 1, dy = 0) => [`#${id}=IFCCARTESIANPOINT((${x},${y},0.));`, `#${id + 1}=IFCDIRECTION((${dx},${dy},0.));`, `#${id + 2}=IFCAXIS2PLACEMENT3D(#${id},#9,#${id + 1});`, `#${id + 3}=IFCLOCALPLACEMENT(#18,#${id + 2});`];
+// The same model in feet, the way an exporter writes it: a foot defined with a metre, which comes first in the file. The storey is at 10 ft.
+export function feetIfc() {
+  const ft = (v) => (+v / 304.8).toFixed(6);
+  return sampleIfc()
+    .replace(/#6=.*\n/, "#6=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);\n#201=IFCDIMENSIONALEXPONENTS(1,0,0,0,0,0,0);\n#202=IFCMEASUREWITHUNIT(IFCLENGTHMEASURE(0.3048),#6);\n#203=IFCCONVERSIONBASEDUNIT(#201,.LENGTHUNIT.,'FOOT',#202);\n")
+    .replace('IFCUNITASSIGNMENT((#6))', 'IFCUNITASSIGNMENT((#203))').replace('.ELEMENT.,0.)', '.ELEMENT.,10.)')
+    .replace(/(IFCCARTESIANPOINT\(\()([^)]*)/g, (_, a, b) => a + b.split(',').map(ft)).replace(/(IFCRECTANGLEPROFILEDEF\(.AREA.,\$,#\d+,)([\d.]+),([\d.]+)/g, (_, a, b, c) => `${a}${ft(b)},${ft(c)}`)
+    .replace(/(IFCEXTRUDEDAREASOLID\(#\d+,#11,#9,)([\d.]+)/g, (_, a, b) => a + ft(b)).replace(/(IFCMATERIALLAYER\(#\d+,)([\d.]+)/g, (_, a, b) => a + ft(b));
+}
+// The same model with an L-shaped corridor (30 m and 20 m arms, 2 m wide: 96 m2) and a wall bent through a quarter circle of 6 m.
+export function bentIfc() {
+  const body = (id, pts) => [...pts.map(([x, y], i) => `#${id + i}=IFCCARTESIANPOINT((${x.toFixed(3)},${y.toFixed(3)}));`), `#${id + 20}=IFCPOLYLINE((${pts.map((_, i) => `#${id + i}`)},#${id}));`, `#${id + 21}=IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,#${id + 20});`,
+    `#${id + 22}=IFCEXTRUDEDAREASOLID(#${id + 21},#11,#9,3000);`, `#${id + 23}=IFCSHAPEREPRESENTATION(#12,'Body','SweptSolid',(#${id + 22}));`, `#${id + 24}=IFCPRODUCTDEFINITIONSHAPE($,$,(#${id + 23}));`].join('\n');
+  const side = (r) => Array.from({ length: 10 }, (_, i) => [r * Math.cos((Math.PI * i) / 18), r * Math.sin((Math.PI * i) / 18)]);
+  return sampleIfc().replace('#85=', `${body(300, [[0, 0], [30000, 0], [30000, 2000], [2000, 2000], [2000, 20000], [0, 20000]])}
+#330=IFCSPACE('${gid(330)}',#5,'C1',$,$,#77,#324,'Corridor',.ELEMENT.,.INTERNAL.,$);
+${body(340, [...side(6000), ...side(5800).reverse()])}
+#370=IFCWALL('${gid(370)}',#5,'Curved wall',$,$,#33,#364,$);
+#85=`).replace('(#84));', '(#84,#330));').replace('(#40,#51', '(#370,#40,#51');
+}
 export function sampleIfc() {
   const c30 = Math.cos(Math.PI / 6).toFixed(6), s30 = Math.sin(Math.PI / 6).toFixed(6);
   return `ISO-10303-21;

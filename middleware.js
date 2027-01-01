@@ -101,7 +101,7 @@ export default async function middleware(request) {
   // Who is signed in, for the apps' account control. Never cached; an anonymous call gets 401 and no redirect.
   if (url.pathname === '/auth/me') return new Response(JSON.stringify({ user: ok ? session.user : null }), { status: ok ? 200 : 401, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
   // Opt-in feedback storage. The caller is the signed-in tester; the write uses the server-side service key.
-  if (url.pathname === '/api/feedback' && request.method === 'POST') return feedback(request, ok ? session : null, sb);
+  if (url.pathname === '/api/feedback' && request.method === 'POST') return feedback(request, ok ? session : null, sb, [origin, url.origin]);
   if (ok) return next();
   return redirect(`/auth/login?next=${encodeURIComponent(url.pathname + url.search)}`);
 }
@@ -202,9 +202,13 @@ async function supabaseCallback(sb, url, jar, redirectUri, key) {
 // tester (our own session JWT); the write uses the Supabase service role key, which never leaves the server.
 // The payload is whatever the ledger holds: intent, verdict, note and action names. No design data, no
 // coordinates and no room names are included.
-async function feedback(request, session, sb) {
+async function feedback(request, session, sb, origins) {
   const json = (status, message, extra = {}) => new Response(JSON.stringify({ ok: status >= 200 && status < 300, message, ...extra }), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
   if (!session) return json(401, 'Not signed in.');
+  // Another site's page may neither name its own Origin nor send the plain-text body a browser lets through unasked.
+  const from = request.headers.get('origin');
+  if (from != null && !origins.includes(from)) return json(403, 'Feedback is only accepted from this site.');
+  if (!/^application\/json\s*(;|$)/i.test(request.headers.get('content-type') || '')) return json(415, 'Feedback must be sent as JSON.');
   if (!sb?.service) return json(503, 'Feedback storage is not configured.');
   const maxBytes = 1024 * 1024;
   let body;

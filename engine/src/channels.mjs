@@ -26,9 +26,10 @@ export const stepsApart = (band, width, a, b) => { const d = Math.abs(centreMHz(
 // where coupling(i, j) is linear power between them (mW) and an adjacent or non-adjacent channel counts at its rejection (dB, from phy.mjs).
 // Units with the most coupling go first (DSATUR-like). Ties keep pool order, so non-DFS channels listed first win when nothing else differs.
 // riskDb(unit, channel) makes a channel dearer: it is taken only when the others are worse by that much, with `conflictMw` as the level below which coupling hardly matters.
+// settle: how many moves to try once all are placed, to undo what the order of placing got wrong (see search). It weighs coupling only, not riskDb.
 // allowed(unit, channel) rules channels out; a unit with none left gets null.
 // When units outnumber channels, the cheapest reuse is chosen instead of throwing; `conflicts` lists the co-channel unit pairs that result.
-export function planChannels(units, coupling, pool, { band = '5', width = 20, rejectDb = (k) => (k <= 0 ? 0 : k === 1 ? 25 : 41), conflictMw = 0, riskDb = null, allowed = null } = {}) {
+export function planChannels(units, coupling, pool, { band = '5', width = 20, rejectDb = (k) => (k <= 0 ? 0 : k === 1 ? 25 : 41), conflictMw = 0, riskDb = null, allowed = null, settle = 0 } = {}) {
   const n = units.length, w = units.map((_, i) => units.map((__, j) => (i === j ? 0 : coupling(i, j)))), tot = w.map((r) => r.reduce((x, y) => x + y, 0));
   const fac = (a, b) => 10 ** (-rejectDb(stepsApart(band, width, a, b)) / 10), ch = new Array(n).fill(null), done = new Set();
   while (done.size < n) {
@@ -38,8 +39,26 @@ export function planChannels(units, coupling, pool, { band = '5', width = 20, re
     for (const c of mine) { let k = [...done].reduce((x, j) => (ch[j] == null ? x : x + w[pick][j] * fac(c, ch[j])), 0); if (riskDb) k = (k + conflictMw) * 10 ** (riskDb(units[pick], c) / 10); if (k < cost - 1e-15) { cost = k; bc = c; } }
     ch[pick] = bc; done.add(pick);
   }
+  if (settle && pool.length > 1) search(ch, w, pool.map((a) => pool.map((b) => fac(a, b))), pool, settle, allowed ? units.map((u) => pool.map((c) => allowed(u, c))) : null);
   const conflicts = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (ch[i] != null && ch[i] === ch[j] && w[i][j] > conflictMw) conflicts.push([units[i], units[j]]);
   return { channels: new Map(units.map((u, i) => [u, ch[i]])), conflicts };
+}
+
+// Tabu search: at every step the move that lowers the total coupling most, or raises it least, except that a unit just moved rests a while, so the search climbs
+// out of a plan no single move improves. Keeps the best plan seen in `ch`. No chance in it: the same input gives the same plan.
+function search(ch, w, F, pool, steps, ok) {
+  const n = ch.length, C = pool.length, at = ch.map((c) => pool.indexOf(c)), free = at.map((c, i) => i).filter((i) => at[i] >= 0), rest = new Int32Array(n), cost = Array.from({ length: n }, () => new Float64Array(C));
+  for (const i of free) for (const j of free) if (i !== j) for (let c = 0; c < C; c++) cost[i][c] += w[i][j] * F[c][at[j]];
+  let total = 0, best = 0, keep = [...at];
+  for (let s = 1; s <= steps; s++) {
+    let bi = -1, bc = -1, bd = Infinity;
+    for (const i of free) { const now = cost[i][at[i]]; for (let c = 0; c < C; c++) { if (c === at[i] || (ok && !ok[i][c])) continue; const d = cost[i][c] - now; if (d < bd && (rest[i] <= s || total + d < best - 1e-18)) { bd = d; bi = i; bc = c; } } }
+    if (bi < 0) break;
+    const was = at[bi]; at[bi] = bc; total += bd; rest[bi] = s + 7 + (s % 5);
+    for (const j of free) if (j !== bi) for (let c = 0; c < C; c++) cost[j][c] += w[j][bi] * (F[c][bc] - F[c][was]);
+    if (total < best - 1e-18) { best = total; keep = [...at]; }
+  }
+  for (const i of free) ch[i] = pool[keep[i]];
 }
 
 // Give every reuse group its own channel, preferring non-DFS channels. Throws if there are fewer channels than groups.

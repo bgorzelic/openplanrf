@@ -1,6 +1,6 @@
 // Wall attenuation: ITU-R P.2040 idealised slabs (single and multi-layer) and the measured-style alternative. Pure.
 // Materials come read-only from ../../src/materials.mjs (owned elsewhere; not modified here).
-import { P2040, EMPIRICAL_5GHZ, permittivity, slabLossDb } from '../../engine/src/materials.mjs';
+import { P2040, EMPIRICAL_5GHZ, EMPIRICAL_ANALOG, permittivity, slabLossDb } from '../../engine/src/materials.mjs';
 
 export const BANDS = [2.4, 5, 6];
 
@@ -35,8 +35,7 @@ export function multiLayerLossDb(layers, fGHz, thetaDeg = 0, pol = 'TE') {
   return -20 * Math.log10(Math.hypot(T.re, T.im));
 }
 
-// Closest P.2040 slab for each measured-style partition (for the idealised comparison only).
-export const EMPIRICAL_ANALOG = { drywallPartition: 'plasterboard', limeBrick: 'brick', heavyConcrete: 'concrete', chipBoard: 'chipboard' };
+export { EMPIRICAL_ANALOG };
 
 // Material name keywords (IFC material layers, CAD layer names) -> P.2040 key; 'air' for insulation and cavities.
 const NAME_TO_P2040 = [

@@ -7,12 +7,14 @@ import { MATERIALS, DEFAULT_MATERIAL, materialLabel } from './materials-list.mjs
 import { createHistory } from './history.mjs';
 import { textItemCentre, baseToImage, nameRoomsFromText, inferArchetype } from './names.mjs';
 import { parseDxf, toMetres, unitSanity, sniffCad, DxfError } from './dxf.mjs';
-import { guessLayer, cadWalls, cadRooms, cadTexts, makeFrame, toPx, WALL_ROLES } from './cad.mjs';
+import { guessLayer, cadWalls, cadRooms, cadTexts, makeFrame, mainArea, inArea, skippedCurves, noWallsNote, keepRoomEdits, toPx, WALL_ROLES } from './cad.mjs';
 import { readIfc } from './ifc.mjs';
 import { wallLoss } from './attenuation.mjs';
 import { polygonArea } from './detect.mjs';
 import * as WebIFC from 'web-ifc';
 import webIfcWasmB64 from 'virtual:web-ifc-wasm';
+import pdfDecoders from 'virtual:pdf-decoders';
+import { binaryData, lostImages, lostNote } from './pdf-assets.mjs';
 import { wordsToLines, parseOcrJson, combineSources, proposeNames, estimateTextHeight, LOW_CONFIDENCE } from './ocr.mjs';
 import { inkMask } from './detect.mjs';
 import { SCAN, SHEET, lookOf } from './looks.mjs';
@@ -32,6 +34,7 @@ const S = {
   ocr: null, // {engine, items:[{str, conf, x, y, box}], proposals:[{roomId, name, archetype, conf, low}], ms, scale}
   view: { x: 0, y: 0, k: 1 }, measures: [], draft: null, scaleDraft: null, cropDraft: null, cursor: null,
   exportOptions: { campus: 'N', building: 'A', floor: 1, floorHeightM: 4 }, embed: true, nextId: 1, pending: null, space: false,
+  cadSaved: null, // how the drawing of an opened project was read (project.mjs parseCad), until the drawing itself is open again
   cad: null, // {kind:'dxf'|'ifc', layers, frame, unitM, unitSource, ...} while a CAD drawing is open
   text: null, // {items:[{str, base:[x,y]}], baseW, baseH} from the PDF text layer, or {items:[], reason}
   textLayer: null, // text items in working-image px (from the current render, or from a loaded project)
@@ -71,6 +74,7 @@ function undo() { const s = hist.undo(snap()); if (s) { restore(s); toast('Undon
 function redo() { const s = hist.redo(snap()); if (s) { restore(s); toast('Redone'); } }
 
 // ---------- opening files ----------
+const PdfData = binaryData(pdfDecoders);
 let workerStarted = false;
 function startPdfWorker() {
   if (workerStarted) return;
@@ -81,7 +85,7 @@ function startPdfWorker() {
 function resetWork() {
   S.walls = []; S.rooms = []; S.raster = null; S.preview = null; S.measures = []; S.draft = null; S.scaleDraft = null;
   S.scale = { metresPerPixel: null, points: null, distance: null, unit: S.scale.unit };
-  S.sel.walls.clear(); S.sel.rooms.clear(); hist.clear(); rasterCanvas = null; maskCanvas = null; S.ocr = null;
+  S.sel.walls.clear(); S.sel.rooms.clear(); hist.clear(); rasterCanvas = null; maskCanvas = null; S.ocr = null; S.cadSaved = null; hist.saved();
 }
 async function openFile(file) {
   if (!file) return;
@@ -95,13 +99,14 @@ async function openFile(file) {
   if (!restoring && hasWork() && !confirm('Opening a new plan clears the current walls, rooms and scale. Continue?')) return;
   toast(`Opening ${name}…`, 'info', 60000);
   try {
-    S.cad = null;
+    // Everything that can fail on a bad file comes first, so that the plan on screen stays whole when it does.
     if (isPdf) {
       startPdfWorker();
-      S.pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
-      S.bitmap = null; S.source = { name, kind: 'pdf', page: 1, pageCount: S.pdf.numPages, dpi: 150 };
+      const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false, useWorkerFetch: false, BinaryDataFactory: PdfData }).promise;
+      S.cad = null; S.pdf = pdf; S.bitmap = null; S.source = { name, kind: 'pdf', page: 1, pageCount: S.pdf.numPages, dpi: 150 };
     } else {
-      S.bitmap = await createImageBitmap(file); S.pdf = null; S.source = { name, kind: 'image', page: 1, pageCount: 1, dpi: null };
+      const bitmap = await createImageBitmap(file);
+      S.cad = null; S.bitmap = bitmap; S.pdf = null; S.source = { name, kind: 'image', page: 1, pageCount: 1, dpi: null };
     }
     if (restoring) {
       const p = S.pending;
@@ -114,19 +119,22 @@ async function openFile(file) {
     } else {
       S.pending = null; S.rotation = 0; S.crop = null; resetWork();
       await renderSource();
-      toast(`Opened ${name}${S.source.kind === 'pdf' ? `: page ${S.source.page} of ${S.source.pageCount} at ${S.source.dpi} dpi` : ''}. Set the scale next (S).`);
+      const problem = S.lost ?? (S.preview?.walls.length ? null : noWallsNote());
+      if (problem) toast(`Opened ${name}. ${problem}`, 'info', 15000);
+      else toast(`Opened ${name}${S.source.kind === 'pdf' ? `: page ${S.source.page} of ${S.source.pageCount} at ${S.source.dpi} dpi` : ''}. Set the scale next (S).`);
     }
   } catch (e) {
     console.error(e); toast(`Could not open ${name}: ${e.message}`, 'fail', 8000);
   }
 }
 async function renderSource(opts = {}) {
+  S.lost = null;
   if (S.source.kind === 'pdf') {
     const page = await S.pdf.getPage(S.source.page), vp = page.getViewport({ scale: S.source.dpi / 72 });
     const c = canvasOf(Math.round(vp.width), Math.round(vp.height)), g = c.getContext('2d');
     g.fillStyle = SCAN.paper; g.fillRect(0, 0, c.width, c.height);
     await page.render({ canvasContext: g, viewport: vp }).promise;
-    S.base = c;
+    S.base = c; S.lost = lostNote(lostImages(page));
     const tc = await page.getTextContent();
     const items = tc.items.filter((i) => i.str && i.str.trim()).map((i) => ({ str: i.str.trim(), base: textItemCentre(i, vp.transform) }));
     S.text = { items, baseW: c.width, baseH: c.height, reason: items.length ? null : 'This PDF page has no text layer (scanned or image-only)' };
@@ -167,24 +175,26 @@ async function changeRender(mutate) {
   if (hasWork() && !confirm('Changing page, resolution, rotation or crop clears walls, rooms and scale. Continue?')) { syncControls(); return false; }
   resetWork(); mutate();
   toast('Rendering…', 'info', 60000);
-  try { if (S.needsRender) { S.needsRender = false; await renderSource(); } else buildWorking(); toast(`Plan is now ${S.img.width} x ${S.img.height} px`); }
+  try { if (S.needsRender) { S.needsRender = false; await renderSource(); } else buildWorking(); if (S.lost) toast(S.lost, 'info', 15000); else toast(`Plan is now ${S.img.width} x ${S.img.height} px`); }
   catch (e) { toast(`Could not render: ${e.message}`, 'fail'); }
   return true;
 }
 
 // ---------- project files ----------
 function projectState() {
+  const cad = S.cad ?? S.cadSaved;
   return {
     source: S.source,
     image: { width: S.img.width, height: S.img.height, rotation: S.rotation, crop: S.crop, dataUrl: S.embed ? S.img.toDataURL('image/png') : null },
     scale: S.scale, detection: S.params, walls: S.walls, raster: S.raster, rooms: S.rooms, exportOptions: S.exportOptions, textLayer: S.textLayer,
-    cadFrame: S.cad?.frame ? { x0: S.cad.frame.x0, y1: S.cad.frame.y1, padPx: S.cad.frame.pad } : null,
+    cadFrame: cad?.frame ? { x0: cad.frame.x0, y1: cad.frame.y1, padPx: cad.frame.pad } : null,
+    cad: cad && { unitM: cad.unitM, storey: cad.storey ?? null, frame: { res: cad.frame.res, x0: cad.frame.x0, y1: cad.frame.y1, pad: cad.frame.pad }, layers: cad.layers.map(({ name, role, include, material, materialSource }) => ({ name, role, include, material, materialSource })) },
   };
 }
 function saveProject() {
   if (!S.img) return;
   const json = JSON.stringify(serializeProject(projectState()));
-  download(`${baseName()}.plan.json`, new Blob([json], { type: 'application/json' }));
+  download(`${baseName()}.plan.json`, new Blob([json], { type: 'application/json' })); hist.saved();
   toast(`Saved ${baseName()}.plan.json (${Math.round(json.length / 1024)} KB${S.embed ? ', plan image embedded' : ', plan image not embedded'})`);
 }
 async function openProject(file) {
@@ -195,7 +205,7 @@ async function openProject(file) {
   S.source = p.source; S.rotation = p.image.rotation; S.crop = p.image.crop; S.scale = p.scale; S.pdf = null; S.bitmap = null; S.base = null;
   S.params = { ...defaultParams(p.source.dpi || 100), ...p.detection };
   S.walls = p.walls.map((w) => ({ ...w })); S.raster = p.raster; S.rooms = p.rooms; S.exportOptions = { ...S.exportOptions, ...p.exportOptions };
-  S.text = null; S.textLayer = p.textLayer; S.cad = null;
+  S.text = null; S.textLayer = p.textLayer; S.cad = null; S.cadSaved = p.cad;
   S.nextId = 1 + Math.max(0, ...[...S.walls, ...S.rooms].map((o) => parseInt(String(o.id).replace(/\D/g, ''), 10) || 0));
   if (p.image.dataUrl) {
     const im = new Image(); im.src = p.image.dataUrl; await im.decode();
@@ -225,7 +235,8 @@ function ifcApi() {
   return ifcApiPromise;
 }
 async function openCad(file, ext) {
-  if (hasWork() && !confirm('Opening a new plan clears the current walls, rooms and scale. Continue?')) return;
+  const p = S.pending?.source.name === file.name ? S.pending : null; // a project saved without its plan: attach the drawing to the work
+  if (!p && hasWork() && !confirm('Opening a new plan clears the current walls, rooms and scale. Continue?')) return;
   toast(`Reading ${file.name}…`, 'info', 60000);
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
@@ -234,7 +245,7 @@ async function openCad(file, ext) {
       const kind = sniffCad(bytes);
       if (kind === 'dwg') return toast(DWG_MSG, 'fail', 15000);
       const dxf = parseDxf(new TextDecoder('utf-8').decode(bytes));
-      cad = { kind: 'dxf', dxf, unitM: dxf.unitM ?? 0.001, unitAssumed: !dxf.unitM, unitSource: dxf.unitM ? dxf.unitSource : 'not stated in the file; millimetres assumed (change below)', warnings: [...(dxf.warnings ?? []), unitSanity(dxf.prims, dxf.unitM ?? 0.001)].filter(Boolean) };
+      cad = { kind: 'dxf', dxf, unitM: dxf.unitM ?? 0.001, unitAssumed: !dxf.unitM, unitSource: dxf.unitM ? dxf.unitSource : 'not stated in the file; millimetres assumed (change below)', warnings: dxf.warnings };
       cad.layers = dxf.layers.map((l) => { const gl = guessLayer(l.name); return { ...l, ...gl, include: l.on && !l.frozen, materialSource: gl.material ? 'layer-guess' : null, count: dxf.prims.filter((p) => p.layer === l.name).length }; });
     } else {
       const model = readIfc(await ifcApi(), WebIFC, bytes);
@@ -243,13 +254,27 @@ async function openCad(file, ext) {
       cad = { kind: 'ifc', model, storey, unitM: model.unitM, unitSource: `IFC length unit ${model.unitM} m; geometry read in metres`, warnings: model.warnings };
       cad.layers = ifcGroups(cad);
     }
-    S.pending = null; S.pdf = null; S.bitmap = null; S.base = null; S.text = { items: [], reason: null };
+    if (p?.cad) {
+      if (cad.unitM !== p.cad.unitM) Object.assign(cad, { unitM: p.cad.unitM, unitAssumed: false, unitSource: `${p.cad.unitM} m per unit, from the project` });
+      if (ext === 'ifc' && cad.model.storeys[p.cad.storey]) { cad.storey = p.cad.storey; cad.layers = ifcGroups(cad); }
+      for (const l of cad.layers) { const { name, role, ...was } = p.cad.layers.find((x) => x.name === l.name) ?? {}; Object.assign(l, was, ext === 'dxf' && role ? { role } : {}); }
+    }
+    const plan = cadPlan(cad, true); // can fail: the plan on screen is still whole
+    S.pending = null; S.pdf = null; S.bitmap = null; S.base = null; S.text = { items: [], reason: null }; S.lost = null;
     S.source = { name: file.name, kind: ext, page: 1, pageCount: 1, dpi: null };
-    S.rotation = 0; S.crop = null; resetWork();
-    S.cad = cad;
-    buildFromCad(true);
+    S.rotation = 0; S.crop = null;
+    if (p) {
+      const fits = Math.abs(cad.frame.width - p.image.width) <= 2 && Math.abs(cad.frame.height - p.image.height) <= 2;
+      cad.frame = { ...cad.frame, ...p.cad?.frame, width: p.image.width, height: p.image.height };
+      cad.attached = true; S.cad = cad; S.cadSaved = null; setImage(renderCad(plan.draw, cad.frame), { keep: true });
+      if (fits) toast(`Attached ${file.name} to the project`); else toast(`${file.name} has another size than the drawing this project was made from: walls may not line up`, 'fail', 8000);
+      return;
+    }
+    resetWork(); S.cad = cad;
+    buildFromCad(true, plan);
+    if (!S.walls.length) return toast(`Opened ${file.name}. ${noWallsNote(ext)}`, 'info', 15000);
     const roomsFrom = S.rooms.filter((r) => r.nameSource).length;
-    toast(`${file.name}: ${S.walls.length} walls, ${S.rooms.length} rooms${roomsFrom ? ` (${roomsFrom} named from the drawing)` : ''}. Units: ${cad.unitSource}.${cad.warnings?.length ? ` ${cad.warnings.length} warning(s) in the layer panel.` : ''}`, cad.unitAssumed ? 'fail' : 'info', 9000);
+    toast(`${file.name}: ${S.walls.length} walls, ${S.rooms.length} rooms${roomsFrom ? ` (${roomsFrom} named from the drawing)` : ''}. Units: ${cad.unitSource}.${cadNotes(cad).length ? ` ${cadNotes(cad).length} warning(s) in the layer panel.` : ''}`, cad.unitAssumed ? 'fail' : 'info', 9000);
   } catch (e) {
     if (!(e instanceof DxfError)) console.error(e);
     toast(`Could not read ${file.name}: ${e.message}`, 'fail', 9000);
@@ -261,10 +286,14 @@ function ifcGroups(cad) {
   return [...groups.values()];
 }
 const thickest = (layers) => layers.filter((l) => l.material && l.material !== 'air').sort((a, b) => (b.thicknessM ?? 0) - (a.thicknessM ?? 0))[0]?.material;
-function cadModelMetres() {
-  const c = S.cad;
+const cadNotes = (c) => [...c.warnings, ...(c.notes ?? [])];
+function cadModelMetres(c, fresh) {
   if (c.kind === 'dxf') {
-    const prims = toMetres(c.dxf, c.unitM), inc = new Set(c.layers.filter((l) => l.include).map((l) => l.name));
+    const every = toMetres(c.dxf, c.unitM);
+    if (fresh || !c.area) c.area = mainArea(every, c.layers);
+    const prims = inArea(every, c.area), far = every.length - prims.length;
+    c.notes = [unitSanity(prims, 1), far && `Left out ${far} ${far === 1 ? 'item' : 'items'} drawn far away from the building`, skippedCurves(prims, c.layers)].filter(Boolean);
+    const inc = new Set(c.layers.filter((l) => l.include).map((l) => l.name));
     return { all: prims, draw: prims.filter((p) => inc.has(p.layer)), walls: cadWalls(prims, c.layers), rooms: cadRooms(prims, c.layers), texts: cadTexts(prims, c.layers) };
   }
   const st = c.model.storeys[c.storey], inc = new Set(c.layers.filter((l) => l.include).map((l) => l.name));
@@ -290,13 +319,14 @@ function renderCad(prims, f) {
   }
   return c;
 }
+function cadPlan(c, fresh) { const m = cadModelMetres(c, fresh); if (fresh || !c.frame) c.frame = makeFrame(m.all); return m; }
 // Rebuild walls, rooms and the drawing image from the CAD model. fresh: new frame and cleared history (open, units, storey).
-function buildFromCad(fresh) {
-  const c = S.cad, m = cadModelMetres();
-  if (fresh || !c.frame) c.frame = makeFrame(m.all);
+function buildFromCad(fresh, m = cadPlan(S.cad, fresh)) {
+  const c = S.cad, drawn = fresh ? [] : S.walls.filter((w) => w.origin === 'drawn');
+  if (fresh) c.lastRooms = []; else if (S.rooms.length) c.lastRooms = S.rooms; // hiding the wall layer takes the rooms away; showing it again brings them back by name
   const f = c.frame, r1 = (v) => Math.round(v * 10) / 10;
   S.walls = m.walls.map((w) => ({ id: newId('w'), a: toPx(f, w.a), b: toPx(f, w.b), thicknessPx: r1(Math.max(w.thicknessM / f.res, 0.5)), material: w.material ?? DEFAULT_MATERIAL, origin: 'cad',
-    layer: w.layer, role: w.role, materialSource: w.materialSource ?? 'layer-guess', thicknessSource: w.thicknessSource, ...(w.layers ? { layers: w.layers } : {}), ...(w.name ? { name: w.name } : {}) }));
+    layer: w.layer, role: w.role, materialSource: w.materialSource ?? 'layer-guess', thicknessSource: w.thicknessSource, ...(w.layers ? { layers: w.layers } : {}), ...(w.name ? { name: w.name } : {}) })).concat(drawn);
   S.raster = null;
   S.scale = { metresPerPixel: f.res, points: null, distance: null, unit: 'm' };
   S.textLayer = m.texts.map((t) => { const [x, y] = toPx(f, [t.x, t.y]); return { str: t.str, x, y }; });
@@ -307,6 +337,7 @@ function buildFromCad(fresh) {
     S.rooms = found.map((rm, i) => ({ id: newId('r'), name: `Room ${i + 1}`, archetype: 'other', polygon: rm.polygon, areaPx: rm.areaPx }));
   } else S.rooms = [];
   if (S.textLayer.length) applyTextNames(false, 'cad-text');
+  S.rooms = keepRoomEdits(S.rooms, c.lastRooms ?? []);
   S.sel.walls.clear(); S.sel.rooms.clear();
   if (fresh) hist.clear();
   setImage(renderCad(m.draw, f), { keep: true });
@@ -317,7 +348,7 @@ function updateCad() {
   $('#secCad').hidden = !c; $('#secDetect').hidden = !!c;
   if (!c) return;
   $('#cadSum').textContent = `${c.kind.toUpperCase()} · ${S.walls.length} walls`;
-  $('#cadUnits').innerHTML = `${c.unitAssumed ? '<span class="guess">units assumed</span> ' : ''}Units: ${esc(c.unitSource)}. Scale is set from the units (${c.frame ? c.frame.res.toFixed(3) : '?'} m/px), no scale step needed.${c.warnings?.length ? `<br>Warnings: ${c.warnings.map(esc).join('; ')}` : ''}`;
+  $('#cadUnits').innerHTML = `${c.unitAssumed ? '<span class="guess">units assumed</span> ' : ''}Units: ${esc(c.unitSource)}. Scale is set from the units (${c.frame ? c.frame.res.toFixed(3) : '?'} m/px), no scale step needed.${cadNotes(c).length ? `<br>Warnings: ${cadNotes(c).map(esc).join('; ')}` : ''}`;
   const ctl = $('#cadCtl');
   const ctlKey = `${c.kind}:${c.unitM}:${c.storey}`;
   if (ctl.dataset.key !== ctlKey) {
@@ -327,7 +358,7 @@ function updateCad() {
       : `<label class="field"><span>Storey</span><select id="cadStorey">${c.model.storeys.map((st, i) => `<option value="${i}"${i === c.storey ? ' selected' : ''}>${esc(st.name)} (${st.walls.length} elements, ${st.spaces.length} spaces)</option>`).join('')}</select></label>`;
     const u = $('#cadUnit'), st = $('#cadStorey');
     if (u) u.onchange = () => { if (hasWork() && !confirm('Changing units rebuilds walls and rooms. Continue?')) { u.value = c.unitM; return; } c.unitM = +u.value; c.unitAssumed = false; c.unitSource = `set by you: ${u.selectedOptions[0].text}`; buildFromCad(true); };
-    if (st) st.onchange = () => { c.storey = +st.value; c.layers = ifcGroups(c); buildFromCad(true); };
+    if (st) st.onchange = () => { if ((hist.canUndo || c.attached) && !confirm('Changing the storey rebuilds walls and rooms, and your changes to this storey are lost. Save the project first to keep them. Continue?')) { st.value = c.storey; return; } c.attached = false; c.storey = +st.value; c.layers = ifcGroups(c); buildFromCad(true); };
   }
   const rows = c.layers.filter((l) => l.count > 0);
   $('#cadLayers').innerHTML = rows.map((l) => {
@@ -455,6 +486,7 @@ function applyWalls() {
   S.walls = S.preview.walls.map((w) => ({ id: newId('w'), ...w, material: DEFAULT_MATERIAL, origin: 'detected' }));
   S.raster = S.preview.residual.slice();
   S.sel.walls.clear(); buildRasterCanvas(); update();
+  if (!S.walls.length) return toast(`${noWallsNote()}${S.preview.stats.residualPx ? ` ${S.preview.stats.residualPx.toLocaleString()} px of other marks were kept as raster walls.` : ''}`, 'info', 15000);
   toast(`Applied ${S.walls.length} vector walls and ${S.preview.stats.residualPx.toLocaleString()} raster wall px.${S.rooms.length ? ' Rooms were kept: run Detect rooms to refresh them.' : ' Detect rooms next.'}`);
 }
 const gapPx = () => (mpp() ? S.params.doorGapM / mpp() : S.params.doorGapPx);
@@ -1057,6 +1089,7 @@ stage.addEventListener('dragleave', () => stage.classList.remove('drag-over'));
 stage.addEventListener('drop', (e) => { e.preventDefault(); stage.classList.remove('drag-over'); const f = e.dataTransfer?.files?.[0]; if (f) openFile(f); });
 
 const TOOL_KEYS = { v: 'select', s: 'scale', m: 'measure', w: 'wall', e: 'erase', r: 'room', c: 'crop' };
+window.addEventListener('beforeunload', (e) => { if (hist.unsaved) { e.preventDefault(); e.returnValue = ''; } });
 window.addEventListener('keydown', (e) => {
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
   const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();

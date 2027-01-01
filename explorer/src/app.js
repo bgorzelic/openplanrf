@@ -3,30 +3,36 @@ import { drawnRooms } from './plan3d.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import { runRules, FAULTS, apsOn, cableLength } from './rules.js';
-import { rfReport, DEFAULT_RF, DEFAULT_FLEET, FLEET_CLASSES, AP_TX, CLIENT_HEIGHT_M } from '../../engine/src/rf.mjs';
+import { runRules, FAULTS, withFault, apsOn, cableLength, poeDraw } from './rules.js';
+import { rfReport, idleArea, usesDfs, DEFAULT_RF, DEFAULT_FLEET, FLEET_CLASSES, AP_TX, CLIENT_HEIGHT_M } from '../../engine/src/rf.mjs';
 import { planRollout, DEFAULT_ROLLOUT } from './rollout.js';
 import { buildReport } from './report.js';
 import { designFingerprint } from './fingerprint.js';
 import { assessRooms, diagnoseRoom, diagnosisText } from './room-diagnosis.js';
-import { theme, onTheme, initTheme } from './theme.js';
+import { theme, onTheme } from './theme.js';
 import { LOOKS } from './looks.js';
 import { weakestByRoom } from './coverage.js';
 import { heatmap, floorsOf, cellAt, weakestFloor, paintFloor, legend, legendHtml, LAYERS, IOT_LAYER, BANDS, DEFAULT_REQ, DEFAULT_IOT, ssidChoices, ASSUMPTIONS, fmtPct, layerOf } from './heatmap.js';
 import { initFixes } from './fix-ui.js';
 import { interferencePane } from './interference-ui.js';
-import { fixable, roomFixText, ruleFixText } from './fixes.js';
+import { crowdPane } from './crowd-ui.js';
+import { groundLift } from './stands.js';
+import { addAp, removeAp, fixable, roomFixText, ruleFixText } from './fixes.js';
 import { movedModel, pctAll, apById } from './apdrag.js';
 import { addWired, removeWired, isWired, WIRED_LABEL } from './wired.js';
+import { inTurns } from './turns.js';
+import { isUndoKey } from './keys.js';
 import { propose, applyProposal, diffDesign, channelPlan, planFloors, planCsv, zigbeeText, dfsText, compareDesign, groupsFromPlan, AUTO_DEFAULTS, CH_DEFAULTS } from './autoplace.js';
 import { CCA } from '../../engine/src/rf.mjs';
-import { initProjects } from './projects-ui.js';
 import { SPECS } from './hardware.js';
+import { hasPattern, parsePattern } from '../../engine/src/antenna.mjs';
+import { withPattern, withAim, sameModelIds, patternSummary } from './ap-antenna.js';
+import { AP_MODELS, apModel, modelFacts, withApModel, indoorApIds } from './ap-models.js';
 import { bomPaneHtml, readBomEdits, writeBomEdits } from './bom-ui.js';
 import { cableSheetHtml } from './cable-sheet.js';
 import { calibrationPaneHtml, readCalibration, writeCalibration, calPatch, CAL_KEYS, CSV_TEMPLATE } from './calibration-ui.js';
 import { parseReadings, calibrate, applyCalibration, calibrationLabel, calibrationFingerprint, effectiveCalibration, calibrationViewLabel, rfForModel } from './calibration.js';
-import { buildBom, applyBomEdits, bomToCsv, bomToTsv } from './bom.js';
+import { buildBom, applyBomEdits, bomToCsv, bomToTsv, onboardingCsv } from './bom.js';
 import { designContext } from './assistant.js';
 import { addApProposal, changesProposal } from './ask.js';
 import { validOutdoorSurvey } from './sidecar.js';
@@ -34,7 +40,8 @@ import { localStore, sessionStore, onOtherTab, account, confirmMe, sendFetch } f
 import { tileLoader } from './account.js';
 import { saveProjectModel, readStore, isStale, projectGuard, duplicateProject, saveProjectForOpen, getOpenId, STORE_KEY } from './projects.js';
 import { SIDECARS } from './backup.js';
-import { captureRfSettings, validRfSettings, validRfValue } from './rf-settings.js';
+import { TARGETS, targetById, targetOf } from './targets.js';
+import { captureRfSettings, validRfSettings, readRfSettings, validRfValue } from './rf-settings.js';
 import { workflowStages, nextAction, caveat, designSteps } from './workflow.js';
 import { primaryCoverage } from './coverage-check.js';
 import { initAgent } from './agent-panel.js';
@@ -45,11 +52,11 @@ import { createTopology } from './topology.js';
 import { createRollflow } from './rollflow.js';
 import { parseOutdoorSurveyCsv, analyzeOutdoorSurvey } from './outdoor-survey.js';
 import { isOutdoorRoom } from './building.js';
-import { buildFloor, rackFrame, kitMesh, place, kitMaterial, glowScale, GEAR_SCALE, levelSurface, surfaceMesh, detailFor, softwareDrawn } from './scene3d.js';
+import { buildFloor, buildPark, rackFrame, kitMesh, place, kitMaterial, glowScale, GEAR_SCALE, levelSurface, surfaceMesh, detailFor, softwareDrawn } from './scene3d.js';
 import { buildLandmark, buildLand, isLandmark, LAND } from './period.js';
 import { siteLayout, buildRoof, buildPad, buildSign, buildSite, skyDome, plantLight, whenReady, AIRLIGHT, OUT, surface, lean } from './outside.js';
 import { contactShade } from './shade.js';
-import { patternMesh, patternText, groundHeatmap, paintGround, sinrLoss, paintLoss, layMap, sourceMesh, LOSS_STEPS, GROUND_M } from './radio3d.js';
+import { patternMesh, patternText, groundHeatmap, paintGround, sinrLoss, paintLoss, layMap, onStands, sourceMesh, LOSS_STEPS, GROUND_M } from './radio3d.js';
 import { sliceHeights, maskedSlice } from './volume-core.js';
 import { outdoorSurveyHtml } from './outdoor-survey-ui.js';
 import { sampleFor } from './outdoor-samples.js';
@@ -127,7 +134,7 @@ const bounds = (rs) => ({ x0: Math.min(...rs.map((r) => r.box[0])), z0: Math.min
 // One floor of a model that carries generated walls (building.js): scene3d.js draws it; this adds the names.
 function dressedFloor(g, fr, walls, doors, taken) {
   const y = Math.min(...fr.map((r) => r.box[1])), u = g.userData; const b = model.campuses[u.campus].buildings[u.building]; buildFloor(g, { rooms: fr, walls, doors, taken, wallH: b.floor_h ?? 4, look: theme(), front: !isLandmark(b.look) });
-  for (const r of fr) if (!r.part) if (isOutdoorRoom(r) || ['auditorium', 'gym', 'cafeteria', 'library', 'warehouse'].includes(r.archetype) || r.box[3] * r.box[5] >= (isLandmark(model.campuses[u.campus].buildings[u.building].look) ? 45 : 400)) if (u.top || isOutdoorRoom(r) || isLandmark(model.campuses[u.campus].buildings[u.building].look)) labelAt(g, 'rl', r.name, r.box[0] + r.box[3] / 2, y + (isOutdoorRoom(r) ? 1.5 : r.box[4] + 0.4), r.box[2] + r.box[5] / 2);
+  for (const r of fr) if (!r.part && !(r.seating && r.box[3] * r.box[5] < 700)) if (isOutdoorRoom(r) || ['auditorium', 'gym', 'cafeteria', 'library', 'warehouse'].includes(r.archetype) || r.box[3] * r.box[5] >= (isLandmark(model.campuses[u.campus].buildings[u.building].look) ? 45 : 400)) if (u.top || isOutdoorRoom(r) || isLandmark(model.campuses[u.campus].buildings[u.building].look)) labelAt(g, 'rl', r.name, r.box[0] + r.box[3] / 2, y + (isOutdoorRoom(r) ? 1.5 : r.box[4] + 0.4), r.box[2] + r.box[5] / 2);
 }
 // Rooms without generated walls (imported plans, older projects): the room volumes as outlines with a light fill.
 function boxedFloor(g, fr) {
@@ -177,6 +184,7 @@ function buildDecor() {
       else if (decor.children.some((g) => g.userData.shell && g.userData.building === bk && g.userData.campus === ck)) for (let f = 1; f <= b.floors; f++) { // roofs sit on the floor below them, so each shows and hides with its own storey
         const g = decor.children.find((o) => o.userData.shell && o.userData.floor === f && o.userData.building === bk && o.userData.campus === ck); if (!g) continue; const look = theme(), pad = b.look?.helipad;
         const cells = buildRoof(g.userData.shell, { rooms: rs.filter((r) => r.floor === f), above: rs.filter((r) => r.floor === f + 1), look, extra: b.look }), c = pad && f === b.floors && cells.find((q) => pad[0] > q[0] && pad[0] < q[2] && pad[1] > q[1] && pad[1] < q[3]); if (c) { buildPad(g.userData.shell, [...pad, c[4]], look); place(g.userData.shell, 'helicopter', [[pad[0], c[4] + 0.9, pad[1], 0.6]]); }
+        if (f === 1) buildPark(g, g.userData.shell, b.look, look);
         for (const s of b.look?.signs ?? []) if (Math.min(b.floors, s.floor ?? 1) === f) buildSign(g.userData.shell, { ...s, at: [s.at[0], (s.floor === undefined ? 0 : Math.min(b.floors, s.floor) * (b.floor_h ?? 4)) + s.at[1], s.at[2]] }, look);
       }
       const at = rs.filter((r) => !isOutdoorRoom(r)), q = bounds(at.length ? at : rs); if (!rs.length) continue;
@@ -361,7 +369,7 @@ function rfControl([k, label, type, a, b, c, fmt]) {
   if (type === 'range') { out.textContent = fmt(RFS[k]); row.append(el('input', { id, type: 'range', min: a, max: b, step: c, value: RFS[k], oninput: (e) => set(+e.target.value) }), out); }
   else if (type === 'select') { const i = el('select', { id, onchange: (e) => set(typeof a[0] === 'number' ? +e.target.value : e.target.value) }); a.forEach((v) => i.append(el('option', { value: v, ...(v === RFS[k] ? { selected: '' } : {}) }, b(v)))); row.append(i, el('span')); }
   else if (type === 'num') { row.classList.add('gen'); row.append(el('input', { id, type: 'number', step: 'any', value: RFS[k], onchange: (e) => { if (e.target.value !== '' && Number.isFinite(+e.target.value)) set(+e.target.value); } }), el('output', {}, `def ${DEFAULT_RF[k]}`)); }
-  else { const i = el('input', { id, type: 'checkbox', onchange: (e) => set(e.target.checked) }); i.checked = !!RFS[k]; row.append(i, el('span')); }
+  else { const i = el('input', { id, type: 'checkbox', onchange: (e) => set(e.target.checked) }); const own = k === 'dfs' && !!model.dfs; i.checked = own || !!RFS[k]; i.disabled = own; row.append(i, el('span', {}, own ? 'always on in this design' : '')); }
   return row;
 }
 function rfBuild() {
@@ -381,9 +389,10 @@ function rfBuild() {
 }
 function intRender() {
   const f = document.activeElement?.id;
-  interferencePane({ box: $('#rfint'), el, model: () => model, rooms: () => { const f = FLOORS[HM.fi] ?? FLOORS[0]; return model.rooms.filter((r) => r.campus === f?.campus && r.building === f?.building && r.floor === f?.floor); }, report: rfNow, dfs: () => RFS.dfs, commit,
+  interferencePane({ box: $('#rfint'), el, model: () => model, rooms: () => { const f = FLOORS[HM.fi] ?? FLOORS[0]; return model.rooms.filter((r) => r.campus === f?.campus && r.building === f?.building && r.floor === f?.floor); }, report: rfNow, dfs: () => usesDfs(RFS, model), commit,
     avoid: { get: () => RFS.avoidSources, set: (v) => { if (v) RFS.avoidSources = true; else delete RFS.avoidSources; rfUpdate(); } } });
-  if (f?.startsWith('int-')) document.getElementById(f)?.focus();
+  crowdPane({ box: $('#rfcrowd'), el, model: () => model, commit });
+  if (f === 'crowd' || f?.startsWith('int-')) document.getElementById(f)?.focus();
 }
 function rfFleet() {
   const fl = RFS.fleet, box = $('#rffleet'); box.innerHTML = '';
@@ -450,18 +459,29 @@ function scheduleChecks() {
   checkTimer = setTimeout(() => { refreshChecks(); overviewRender(); refreshOutdoorAnalysis(); }, 120);
 }
 // The plan view and drape also follow the SSID selector (and its IoT class, assumed on the band shown); the report keeps hmOpts() and so stays all-SSID.
-const hmView = (band) => ({ ...hmOpts(), ...(HM.ssid ? { ssid: HM.ssid, iot: { band, txDbm: HM.iotTx, reqDbm: HM.iotReq } } : {}) });
+const hmView = (band) => ({ ...hmOpts(), tagTxDbm: HM.iotTx, ...(HM.ssid ? { ssid: HM.ssid, iot: { band, txDbm: HM.iotTx, reqDbm: HM.iotReq } } : {}) });
+const hmKey = (ov) => `${mver}|${JSON.stringify(RFS)}|${JSON.stringify(hmOpts())}|${HM.ssid}|${HM.iotTx}|${HM.iotReq}|${ov?.key ?? 'design'}`;
+const hmHas = (f, band) => hmC.k === hmKey(chOverride()) && hmC.m.has(`${f.key}|${band}`);
 function hmGet(f, band) { // cached per settings key; the per-cell geometry is cached inside heatmap.js
-  const ov = chOverride(), k = `${mver}|${JSON.stringify(RFS)}|${JSON.stringify(hmOpts())}|${HM.ssid}|${HM.iotTx}|${HM.iotReq}|${ov?.key ?? 'design'}`; if (hmC.k !== k) hmC = { k, m: new Map() };
+  const ov = chOverride(), k = hmKey(ov); if (hmC.k !== k) hmC = { k, m: new Map() };
   const kk = `${f.key}|${band}`; if (!hmC.m.has(kk)) hmC.m.set(kk, heatmap(model, RFS, f, { ...hmView(band), report: rfNow(), bands: [band], ...(ov ? { channels: ov.ch } : {}) })); return hmC.m.get(kk);
 }
 function hmSchedule() { clearTimeout(hmT); hmT = setTimeout(() => { if (state.mode === 'plan') planRender(); if (HM.drape) drapeRender(); if (HM.air) airRender(); harmRender(); }, 120); } // debounced: sliders fire per pixel
-const KNOB = { heardDbm: ['Heard at or above', -90, -60, 1, 'dBm'], coDbm: ['Co-channel counted at or above', -95, -70, 1, 'dBm'], primary: ['Requirement: primary', -80, -55, 1, 'dBm'], secondary: ['Requirement: secondary', -85, -60, 1, 'dBm'], snr: ['Requirement: SNR', 10, 40, 1, 'dB'], maxCochannel: ['Requirement: co-channel at most', 0, 5, 1, 'APs'], iotTx: ['IoT client transmit power (assumption)', 0, 20, 1, 'dBm'], iotReq: ['IoT link requirement (assumption)', -85, -55, 1, 'dBm'], clientH: ['Receiver height above the floor', 0.3, 3.5, 0.1, 'm'] };
-const KNOBS_FOR = { primary: ['primary'], secondary: ['secondary'], heard: ['heardDbm'], snr: ['snr'], cochannel: ['coDbm', 'maxCochannel'], req: ['primary', 'secondary', 'snr', 'maxCochannel', 'coDbm'], iotLink: ['iotTx', 'iotReq'] };
+const KNOB = { heardDbm: ['Heard at or above', -90, -60, 1, 'dBm'], coDbm: ['Co-channel counted at or above', -95, -70, 1, 'dBm'], primary: ['Requirement: primary', -80, -55, 1, 'dBm'], secondary: ['Requirement: secondary', -85, -60, 1, 'dBm'], snr: ['Requirement: SNR', 10, 40, 1, 'dB'], maxCochannel: ['Requirement: co-channel at most', 0, 5, 1, 'APs'], iotTx: ['IoT client or tag transmit power (assumption)', 0, 20, 1, 'dBm'], iotReq: ['IoT link requirement (assumption)', -85, -55, 1, 'dBm'], clientH: ['Receiver height above the floor', 0.3, 3.5, 0.1, 'm'] };
+const KNOBS_FOR = { primary: ['primary'], secondary: ['secondary'], heard: ['heardDbm'], snr: ['snr'], cochannel: ['coDbm', 'maxCochannel'], req: ['primary', 'secondary', 'snr', 'maxCochannel', 'coDbm'], iotLink: ['iotTx', 'iotReq'], locate: ['iotTx'] };
+// Ready-made targets (targets.js). Choosing one sets the requirement sliders and the layer; the choice shown always follows the values.
+function targetRender() {
+  const t = targetOf(HM.req, HM.layer), s = $('#hm-target'); s.replaceChildren(...TARGETS.map((x) => el('option', { value: x.id }, x.name)), ...(t ? [] : [el('option', { value: 'custom' }, 'Custom')])); s.value = t?.id ?? 'custom';
+  $('#hm-targetnote').textContent = t?.note ?? 'Your own requirements, set with the sliders.';
+}
+function targetPick(id) {
+  const t = targetById(id); if (!t) return; if (t.req) HM.req = { ...t.req }; HM.layer = t.layer; $('#hm-layer').value = HM.layer;
+  fixes?.stale(); persistRfSettings(); planKnobs(); hmSchedule(); scheduleChecks();
+}
 function planKnobs() {
-  const get = (k) => (k in HM.req ? HM.req[k] : HM[k]);
+  const get = (k) => (k in HM.req ? HM.req[k] : HM[k]); targetRender();
   $('#hm-knobs').replaceChildren(...[...(KNOBS_FOR[HM.layer] || []), 'clientH'].map((k) => { const [label, a, b, st, u] = KNOB[k], id = `hm-${k}`, out = el('output', { for: id }, `${get(k)} ${u}`);
-    return el('label', { class: 'hmk', for: id }, el('span', {}, label), el('input', { id, type: 'range', min: a, max: b, step: st, value: get(k), oninput: (e) => { if (k in HM.req) HM.req[k] = +e.target.value; else HM[k] = +e.target.value; out.textContent = `${get(k)} ${u}`; persistRfSettings(); fixes?.stale(); hmSchedule(); if (k === 'primary' || k === 'clientH') scheduleChecks(); } }), out); }));
+    return el('label', { class: 'hmk', for: id }, el('span', {}, label), el('input', { id, type: 'range', min: a, max: b, step: st, value: get(k), oninput: (e) => { if (k in HM.req) HM.req[k] = +e.target.value; else HM[k] = +e.target.value; out.textContent = `${get(k)} ${u}`; targetRender(); persistRfSettings(); fixes?.stale(); hmSchedule(); if (k === 'primary' || k === 'clientH') scheduleChecks(); } }), out); }));
 }
 // Layer and band lists follow the SSID selector: an SSID is offered on some bands only, and the IoT link layer exists only with an SSID chosen.
 function planLists() {
@@ -477,9 +497,10 @@ function planBuild() {
   // 320 APs took about a minute before the page appeared), so larger sites open on the first floor and predict each floor when it is shown.
   if (FLOORS.length > 1 && FLOORS.length * model.devices.filter((d) => d.type === 'ap').length <= 600) HM.fi = weakestFloor(FLOORS.map((f) => hmGet(f, HM.band)), HM.band);
   fs.value = HM.fi;
-  fs.onchange = (e) => { HM.fi = +e.target.value; planRender(); }; ls.onchange = (e) => { HM.layer = e.target.value; persistRfSettings(); planKnobs(); planRender(); if (HM.drape) drapeRender(); if (HM.air) airRender(); harmRender(); }; bs.onchange = (e) => { HM.band = e.target.value; persistRfSettings(); planRender(); if (HM.drape) drapeRender(); if (HM.air) airRender(); harmRender(); };
+  fs.onchange = (e) => { HM.fi = +e.target.value; planRender(); }; ls.onchange = (e) => { HM.layer = e.target.value; persistRfSettings(); planKnobs(); planRender(); if (HM.drape) drapeRender(); if (HM.air) airRender(); harmRender(); }; bs.onchange = (e) => { HM.band = e.target.value; persistRfSettings(); planRender(); lobeRender(); if (HM.drape) drapeRender(); if (HM.air) airRender(); harmRender(); };
+  $('#hm-target').onchange = (e) => targetPick(e.target.value);
   $('#hm-ssid').onchange = (e) => { HM.ssid = e.target.value; planLists(); persistRfSettings(); planKnobs(); planRender(); if (HM.drape) drapeRender(); if (HM.air) airRender(); harmRender(); };
-  $('#hm-add').onchange = (e) => { HM.add = e.target.value; $('#readout').textContent = HM.add ? `Click inside a room on the plan to place the ${WIRED_LABEL[HM.add].toLowerCase()}; Esc cancels.` : ''; };
+  $('#hm-add').onchange = (e) => { HM.add = e.target.value; $('#readout').textContent = HM.add ? `Click inside a room on the plan to place the ${addLabel(HM.add)}; Esc cancels.` : ''; };
   $('#hm-room').onchange = (e) => { HM.room = e.target.value; planRender(); };
   $('#hm-chsrc').value = CH.src; $('#hm-chsrc').onchange = (e) => chSrc(e.target.value);
   const cv = $('#plancv'); cv.addEventListener('pointermove', planHover); cv.addEventListener('pointerleave', () => { $('#hmtip').hidden = true; $('#cursor').textContent = 'x – · z –'; $('#readout').textContent = 'Move over the plan for values'; }); cv.addEventListener('click', planClick); cv.style.touchAction = 'none'; cv.addEventListener('pointerdown', mvDown); cv.addEventListener('pointermove', mvMove); cv.addEventListener('pointerup', mvUp); cv.addEventListener('pointercancel', mvCancel);
@@ -494,8 +515,8 @@ function planRender() {
   const ov = chOverride(), lg = legend(res, HM.band, HM.layer, theme()); if (ov?.ch[HM.band] && lg.kind === 'swatch' && layerOf(HM.layer).kind === 'cat') lg.note = lg.note.replace(/Plan: .*$/, 'Plan: the per-AP planner (Access points step).');
   const B = res.bands[HM.band], P = B.stats.pct, R = HM.req, A = ASSUMPTIONS(RFS, res.opts, model); $('#hmlegend').innerHTML = legendHtml(lg); $('#hmtip').hidden = true;
   mapContext(res, ppm); if (!MV?.res) floorAps(res); floorResults(); floorList();
-  const lead = { secondary: ['secondary', `has a second AP at ${R.secondary} dBm`], snr: ['snr', `has SNR of ${R.snr} dB`], cochannel: ['cochannel', `hears ${R.maxCochannel} or fewer APs on its own channel`], req: ['all', 'meets all four requirements'] }[HM.layer] ?? ['primary', `is predicted to meet ${R.primary} dBm`], big = P[lead[0]];
-  $('#hmstats').replaceChildren(el('p', { class: 'hmbig', 'data-short': big < 95 ? '1' : null }, fmtPct(big)), el('p', { class: 'hmsay' }, `of ${f.label} ${lead[1]} on ${HM.band} GHz (${B.stats.areaM2} m²).`), el('div', { class: 'hms' }, [[`Primary ≥ ${R.primary} dBm`, P.primary], [`Secondary ≥ ${R.secondary} dBm`, P.secondary], [`SNR ≥ ${R.snr} dB`, P.snr], [`Co-channel ≤ ${R.maxCochannel} at ${HM.coDbm} dBm`, P.cochannel], ['All four', P.all]].map(([k, v]) => el('div', {}, el('b', {}, fmtPct(v)), el('span', {}, k)))));
+  const lead = { secondary: ['secondary', `has a second AP at ${R.secondary} dBm`], snr: ['snr', `has SNR of ${R.snr} dB`], cochannel: ['cochannel', `hears ${R.maxCochannel} or fewer APs on its own channel`], locate: ['locate', 'can place a tag'], req: ['all', 'meets all four requirements'] }[HM.layer] ?? ['primary', `is predicted to meet ${R.primary} dBm`], big = P[lead[0]];
+  $('#hmstats').replaceChildren(el('p', { class: 'hmbig', 'data-short': big < 95 ? '1' : null }, fmtPct(big)), el('p', { class: 'hmsay' }, `of ${f.label} ${lead[1]} on ${HM.band} GHz (${B.stats.areaM2} m²${res.rooms.some(idleArea) ? ', without the areas where no devices are expected' : ''}).`), el('div', { class: 'hms' }, [[`Primary ≥ ${R.primary} dBm`, P.primary], [`Secondary ≥ ${R.secondary} dBm`, P.secondary], [`SNR ≥ ${R.snr} dB`, P.snr], [`Co-channel ≤ ${R.maxCochannel} at ${HM.coDbm} dBm`, P.cochannel], ['All four', P.all], ...(HM.layer === 'locate' ? [['Tag heard from 3 directions', P.locate]] : [])].map(([k, v]) => el('div', {}, el('b', {}, fmtPct(v)), el('span', {}, k)))));
   const sig = HM.layer === 'secondary' ? 'secondary' : 'primary', lows = weakestByRoom(res, HM.band, sig), key = (i) => `${res.floor.key}|${i}`; // the same rooms as the picker below; a click explains one
   $('#hmweak').replaceChildren(el('h3', { class: 'hmh' }, `Weakest ${sig} signal by area, dBm${lows.length > 6 ? ' (lowest six)' : ''}`), el('ul', { class: 'hmweak' }, lows.slice(0, 6).map((r) => el('li', {}, el('button', { type: 'button', 'data-short': r.dbm < R[sig] ? '1' : null, 'aria-pressed': String(HM.room === key(r.index)), onclick: () => { HM.room = HM.room === key(r.index) ? '' : key(r.index); planRender(); } }, el('span', {}, r.name), el('b', {}, String(Math.floor(r.dbm))))))));
   if (B.stats.iot) { const I = B.stats.iot; $('#hmstats').append(el('div', { class: 'hms' }, [[`IoT downlink ≥ ${I.reqDbm} dBm`, I.down], [`IoT uplink ≥ ${I.reqDbm} dBm (client ${I.txDbm} dBm)`, I.up], ['Both directions', I.link]].map(([k, v]) => el('div', {}, el('b', {}, fmtPct(v)), el('span', {}, k)))), el('p', { class: 'note' }, `${B.ssid} serves only from the APs that carry it; other APs still count as interference. The IoT client class (${I.txDbm} dBm, ${I.reqDbm} dBm requirement, ${HM.band} GHz) is an assumption, not a measurement, and uplink is the client heard at the best AP by reciprocal path loss.`)); }
@@ -509,11 +530,16 @@ function mapContext(res, ppm) {
   box.querySelector('i').style.width = `${m * ppm}px`; box.querySelector('span').textContent = `${m} m`; box.querySelector('small').textContent = `${size(res.nx * res.cell)} × ${size(res.nz * res.cell)} m, receiver at ${res.opts.clientH} m`;
 }
 function gotoFloor(i) { HM.fi = i; $('#hm-floor').value = i; HM.room = ''; if (state.mode === 'plan') planRender(); else setMode('plan'); }
-let flT = 0;
-function floorResults() { // every floor at the band shown; runs after the map is up, and only while its step is open. The results are cached per setting.
-  clearTimeout(flT); const box = $('#hmfloors'); box.hidden = FLOORS.length < 2; if (box.hidden || $('#pane-cov').hidden || MV) return;
-  flT = setTimeout(() => { const R = HM.req.primary;
-    box.replaceChildren(el('h3', { class: 'hmh' }, `Every floor, share that meets ${R} dBm on ${HM.band} GHz`), ...FLOORS.map((f, i) => { const p = hmGet(f, HM.band).bands[HM.band].stats.pct.primary; return el('button', { type: 'button', class: 'flr', 'aria-pressed': String(i === HM.fi), 'data-short': p < 95 ? '1' : null, onclick: () => gotoFloor(i) }, el('b', {}, f.label), el('i', {}, fmtPct(p))); })); }, 60);
+let flStop = () => {};
+function floorResults() { // every floor at the band shown; runs after the map is up, and only while its step is open. The results are cached per setting. One floor per turn, because a
+  // 20-floor tower takes most of a minute: the page answers between floors, and a newer map or a closed step stops the rest.
+  flStop(); const box = $('#hmfloors'); box.hidden = FLOORS.length < 2; if (box.hidden || $('#pane-cov').hidden || MV) return;
+  const R = HM.req.primary, band = HM.band, note = el('p', { class: 'note' }), rows = FLOORS.map((f, i) => el('button', { type: 'button', class: 'flr', 'aria-pressed': String(i === HM.fi), onclick: () => gotoFloor(i) }, el('b', {}, f.label), el('i', {}, '…')));
+  const put = (i) => { const p = hmGet(FLOORS[i], band).bands[band].stats.pct.primary; rows[i].lastChild.textContent = fmtPct(p); if (p < 95) rows[i].dataset.short = '1'; };
+  const todo = FLOORS.flatMap((f, i) => (hmHas(f, band) ? (put(i), []) : [i])), say = (n) => { note.hidden = n >= todo.length; note.textContent = `Predicting the other floors: ${n} of ${todo.length} done.`; };
+  box.replaceChildren(el('h3', { class: 'hmh' }, `Every floor, share that meets ${R} dBm on ${band} GHz`), note, ...rows); say(0);
+  const later = (f) => setTimeout(() => (MV ? later(f) : $('#pane-cov').hidden ? flStop() : f()), 60); // waits out a drag
+  flStop = inTurns(todo, (i, n) => { put(i); say(n + 1); }, undefined, later);
 }
 function floorList() {
   if ($('#pane-flr').hidden) return; const cov = new Map(siteCover().map((c) => [c.key, c])), n = (f, t) => model.devices.filter((d) => d.type === t && d.campus === f.campus && d.building === f.building && d.floor === f.floor).length;
@@ -570,9 +596,18 @@ function planOverlay(ctx, res, ppm, pad) {
   ctx.restore(); return out;
 }
 const ghostAt = (e) => { const v = planView, r = e.currentTarget.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; return (v?.ghosts || []).filter((g) => Math.hypot(g.x - px, g.y - py) < 13).sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py))[0]; };
+const BY_HAND = 'placed by hand';
+const addLabel = (type) => (type === 'ap' ? 'access point' : WIRED_LABEL[type].toLowerCase());
 function planClick(e) {
-  if (HM.add) { // placing a wired device: one click, one undoable commit
+  if (mvDrag) { mvDrag = false; return; }
+  if (HM.add) { // placing a device: one click, one undoable commit
     const r = e.currentTarget.getBoundingClientRect(), [x, z] = planView.toPlan(e.clientX - r.left, e.clientY - r.top), f = FLOORS[HM.fi], type = HM.add;
+    if (type === 'ap') {
+      try { const { model: nm, device: d } = addAp(model, { campus: f.campus, building: f.building, floor: f.floor, x, z, why: BY_HAND }); commit(nm, `added ${sid(d.id)}`);
+        $('#readout').textContent = `Added ${sid(d.id)} in ${d.room}, ${d.closet} port ${d.port}. Click for another, Esc to stop; Undo reverts it.`; }
+      catch (err) { $('#readout').textContent = `Not placed: ${err.message}.`; }
+      return;
+    }
     try { const { model: nm, device: d } = addWired(model, { type, campus: f.campus, building: f.building, floor: f.floor, x, z }); commit(nm, `added ${sid(d.id)}`); // the tool stays armed: click again to add another, Esc or 'none' to stop
       const sw = nm.devices.find((x) => x.id === d.closet), away = sw && sw.floor !== d.floor ? ` The closet is on floor ${sw.floor}: no switch on this floor has spare ports to keep.` : '';
       $('#readout').textContent = `Added ${WIRED_LABEL[type].toLowerCase()} ${sid(d.id)} in ${d.room} on ${d.closet} port ${d.port}; budgeted ${d.watts} W PoE (an assumption until a profile is loaded).${away} Click for another, Esc to stop; Undo reverts; Delete removes a selected one.`; }
@@ -580,13 +615,14 @@ function planClick(e) {
     return;
   }
   const g = ghostAt(e); if (g && g.st !== 'removed') { apPick(g.d.id); activateTab('des'); return; }
-  if (g || apAt(e)) return; // an AP or wired device under the pointer: mvUp handles it
+  const a = apAt(e); if (a) { if (!D[a.id]) return; select(a.id); $('#readout').textContent = `Selected ${sid(a.id)}: drag to move, Delete to remove.`; planRender(); return; }
+  if (g) return;
   const r = e.currentTarget.getBoundingClientRect(), c = cellAt(planView.res, ...planView.toPlan(e.clientX - r.left, e.clientY - r.top)), key = c >= 0 ? `${planView.res.floor.key}|${planView.res.room[c]}` : '';
   HM.room = key === HM.room ? '' : key; planRender(); if (HM.room && ($('#drawer').hidden || !$('#pane-flr').hidden)) activateTab('cov'); // the same room again, or outside every room, clears it
 }
 // ---------- drag an AP on the plan: the heatmap follows while dragging (coarse grid, labelled), release commits one undoable move ----------
 // The committed model is never touched until release; Esc or pointercancel just drops the preview.
-let MV = null; const DRAG_CELL = 3;
+let MV = null, mvDrag = false; const DRAG_CELL = 3; // mvDrag: the click that ends a drag is not a click on the plan
 const apAt = (e) => { const v = planView, r = e.currentTarget.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; return (v?.aps || []).filter((a) => Math.hypot(a.x - px, a.y - py) < 13).sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py))[0]; };
 function mvFrame() {
   if (!MV) return; MV.raf = 0; const f = FLOORS[HM.fi], { model: dm, place } = movedModel(model, MV.id, MV.x, MV.z);
@@ -595,6 +631,7 @@ function mvFrame() {
   $('#readout').textContent = `Preview, ${DRAG_CELL} m grid · ${sid(MV.id)} in ${place.room}${place.changedRoom ? ' (new room)' : ''}${place.clamped ? ', held inside outline' : ''} · requirement met ${fmtPct(before)} → ${fmtPct(after)} · release applies, Esc cancels`;
 }
 function mvDown(e) {
+  mvDrag = false;
   if (e.button !== 0 || AP.prop || fixes?.showing()) return; const a = apAt(e); if (!a) return; const d = apById(model, a.id);
   MV = { id: a.id, x: d.pos[0], z: d.pos[2], moved: false, raf: 0, res: null, place: null, pointer: e.pointerId, sx: e.clientX, sy: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.style.cursor = 'grabbing'; e.preventDefault();
 }
@@ -604,15 +641,20 @@ function mvMove(e) {
 }
 function mvUp(e) {
   if (!MV || e.pointerId !== MV.pointer) return; const m = MV; cancelAnimationFrame(m.raf); MV = null; e.currentTarget.style.cursor = '';
-  if (!m.moved) { if (isWired(apById(model, m.id))) { select(m.id); $('#readout').textContent = `Selected ${sid(m.id)}: drag to move, Delete to remove.`; } return; }
+  if (!m.moved) return; mvDrag = true; // a press without a move is a click: planClick selects
   const { model: nm, place } = movedModel(model, m.id, m.x, m.z); commit(nm, `moved ${sid(m.id)}`);
   $('#readout').textContent = `Moved ${sid(m.id)} to ${place.room} (${place.x.toFixed(2)} m, ${place.z.toFixed(2)} m). Undo reverts it.`;
 }
-function mvCancel() { if (!MV) return; cancelAnimationFrame(MV.raf); MV = null; $('#readout').textContent = 'Move cancelled; the design is unchanged.'; if (state.mode === 'plan') planRender(); }
+function mvCancel() { if (!MV) return; cancelAnimationFrame(MV.raf); mvDrag = MV.moved; MV = null; $('#readout').textContent = 'Move cancelled; the design is unchanged.'; if (state.mode === 'plan') planRender(); }
 function apNudge(key, big) { // arrow keys move the selected AP 0.5 m (Shift: 2 m); each press is one undo step
   const d = state.sel && D[state.sel]; if (!d || d.type !== 'ap' || AP.prop) return false; const st = big ? 2 : 0.5, dx = key === 'ArrowLeft' ? -st : key === 'ArrowRight' ? st : 0, dz = key === 'ArrowUp' ? -st : key === 'ArrowDown' ? st : 0;
   const { model: nm, place } = movedModel(model, d.id, d.pos[0] + dx, d.pos[2] + dz); if (nm.devices.find((x) => x.id === d.id).pos.join() === d.pos.join()) { $('#readout').textContent = `${sid(d.id)} is at the edge of the room outline.`; return true; }
   commit(nm, `moved ${sid(d.id)}`); $('#readout').textContent = `Moved ${sid(d.id)} to ${place.room} (${place.x.toFixed(2)} m, ${place.z.toFixed(2)} m). Undo reverts it.`; return true;
+}
+const canRemove = (d) => !!d && (d.type === 'ap' || isWired(d)) && !AP.prop;
+function removeSel() { // one undoable step, from the Delete key or the inspector
+  const d = D[state.sel]; if (!canRemove(d)) return false;
+  commit(d.type === 'ap' ? removeAp(model, d.id) : removeWired(model, d.id), `removed ${sid(d.id)}`); select(null); $('#readout').textContent = `Removed ${sid(d.id)}. Undo restores it.`; return true;
 }
 function planHover(e) {
   const v = planView, tip = $('#hmtip'); if (!v || MV?.moved) return; e.currentTarget.style.cursor = !AP.prop && apAt(e) ? 'grab' : ''; const r = e.currentTarget.getBoundingClientRect(), [x, z] = v.toPlan(e.clientX - r.left, e.clientY - r.top), c = cellAt(v.res, x, z), g = ghostAt(e);
@@ -634,7 +676,7 @@ function drapeRender() { // one textured plane per floor slab, child of the floo
     paintFloor(cv.getContext('2d'), res, HM.band, HM.layer, { ppm, pad: 0, canvas: mkCanvas, bg: false, labels: false, markers: false, look: theme() });
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 });
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat); p.rotation.x = -Math.PI / 2; p.position.set(res.x0 + W / 2, res.y + 0.17, res.z0 + H / 2); p.renderOrder = 1; p.raycast = () => {}; g.add(p); drapes.push(p); decorMats.push([mat, 0.95]);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat); p.rotation.x = -Math.PI / 2; p.position.set(res.x0 + W / 2, res.y + 0.17, res.z0 + H / 2); p.renderOrder = 1; p.raycast = () => {}; onStands(p, res); g.add(p); drapes.push(p); decorMats.push([mat, 0.95]);
   }
   if (first) lg.innerHTML = `${legendHtml(legend(first, HM.band, HM.layer, theme()))}<p>${calBanner(first.floor)}. Layer and band follow the Plan view (key 4); percent is for ${FLOORS.find((x) => x.key === first.floor.key)?.label}.</p>`;
   layoutDevices(); groundRender();
@@ -653,9 +695,9 @@ function groundRender() {
 // The antenna shape of the selected access point, at its own place: outdoor ones larger, because the scene round them is.
 const lobes = [];
 function lobeRender() {
-  shed(lobes); const d = D[state.sel], lg = $('#lobelg'), on = HM.lobe && d?.type === 'ap'; lg.hidden = !HM.lobe; lg.textContent = on ? `${d.id}: ${patternText(d.antenna)}` : 'Select an access point to see it.'; wake(); if (!on) return;
+  shed(lobes); const d = D[state.sel], lg = $('#lobelg'), on = HM.lobe && d?.type === 'ap'; lg.hidden = !HM.lobe; lg.textContent = on ? `${d.id}: ${patternText(d.antenna, HM.band)}` : 'Select an access point to see it.'; wake(); if (!on) return;
   const g = decor.children.find((c) => c.userData.floor === d.floor && c.userData.building === d.building && c.userData.campus === d.campus); if (!g) return;
-  const o = patternMesh(d.antenna, { look: theme(), size: outdoorIds.has(d.id) || d.outdoor ? 9 : 2.6 }); o.position.set(...d.pos); g.add(o); lobes.push(o);
+  const o = patternMesh(d.antenna, { look: theme(), band: HM.band, size: outdoorIds.has(d.id) || d.outdoor ? 9 : 2.6 }); o.position.set(...d.pos); g.add(o); lobes.push(o);
 }
 // Interference sources (radar stays in the calculation and is never drawn) in the rooms where they stand, and the signal quality each floor loses to them.
 const harms = []; let harmJob = 0;
@@ -689,7 +731,7 @@ function airRender() {
     if (rooms.length) {
       const H = sliceHeights(Math.min(8, Math.max(...rooms.map((r) => r.box[4])))), y = Math.min(...rooms.map((r) => r.box[1])); let nc = 0, V, res;
       H.forEach((h, k) => { res = heatmap(model, RFS, f, { ...hmView(band), clientH: h, bands: [band], report, ...(ov ? { channels: ov.ch } : {}) }); if (!V) V = new Float32Array((nc = res.nc) * H.length); V.set(maskedSlice(res, band, 'primary', h, y), k * nc); });
-      AIR.forEach(([over, alpha], k) => { const pos = levelSurface(res, H.map((h) => y + 0.15 + h), V, req + over); if (!pos.length) return; const m = surfaceMesh(pos, colors[k], alpha); g.add(m); shells.push(m); wake(); });
+      AIR.forEach(([over, alpha], k) => { const pos = levelSurface(res, H.map((h) => y + 0.15 + h), V, req + over); if (!pos.length) return; const lift = groundLift(rooms); if (lift) for (let q = 0; q < pos.length; q += 3) pos[q + 1] += lift(pos[q], pos[q + 2]); const m = surfaceMesh(pos, colors[k], alpha); g.add(m); shells.push(m); wake(); });
     }
     setTimeout(step, 0);
   };
@@ -771,7 +813,7 @@ function findings(d) {
   box.append(...(fx.length ? fx.map((r) => el('div', { class: 'fi', 'data-s': r.status }, el('span', { class: 'badge' }, r.status.toUpperCase()), el('span', {}, r.title, el('small', {}, r.detail)))) : [el('p', { class: 'muted' }, 'No failing or warning rules for this device.')]));
   const kv = (rows) => { const dl = el('dl', { class: 'kv' }); rows.forEach(([k, v, s]) => dl.append(el('dt', {}, k), el('dd', s ? { 'data-s': s } : {}, v))); return dl; };
   if (d.type === 'access-switch') {
-    const used = apsOn(model, d.id) + (d.extra_poe_ports || 0), w = used * 30, cap = d.watts_budget || 0, f = cap ? w / cap : 1, spare = (d.ports || 0) - used;
+    const used = apsOn(model, d.id) + (d.extra_poe_ports || 0), w = Math.round(poeDraw(model, d)), cap = d.watts_budget || 0, f = cap ? w / cap : 1, spare = (d.ports || 0) - used;
     box.append(kv([['PoE used', `${w} of ${cap} W worst case (${Math.round(f * 100)}%)`, f > 0.9 ? 'fail' : f > 0.75 ? 'warn' : ''], ['Ports', `${used} used of ${d.ports}, ${spare} spare`, spare < 6 ? 'fail' : '']]));
   }
   if (d.type === 'ap') {
@@ -792,12 +834,62 @@ function select(id) {
   body.append(findings(d));
   const rows = [['Device', d.id], ['Type', d.type + (d.model ? ` · ${d.model}` : '')], ['Where', d.building ? `${model.campuses[d.campus].name}, building ${d.building}, floor ${d.floor}${d.room ? ', ' + d.room : ''}` : model.campuses[d.campus]?.name || 'cloud'],
     ['Management IP', d.mgmt_ip || 'n/a'], ['Serial', d.serial || 'n/a'], ['State', stateOf(d)]];
-  if (d.type === 'ap') { const cl = model.links.find((l) => l.kind === 'cable' && l.a === d.id); rows.push(['Reuse group', d.group], ['Uplink', d.closet ? `${d.closet} port ${d.port ?? 'unassigned'}` : 'unassigned: no closet with room'], ['Cable', cl ? `${Math.round(cableLength(model, cl))} m with slack` : 'none']); if (d.why) rows.push(['Placed by', `auto-place: ${d.why}`]); }
+  if (d.type === 'ap') { const cl = model.links.find((l) => l.kind === 'cable' && l.a === d.id); rows.push(['Reuse group', d.group], ['Uplink', d.closet ? `${d.closet} port ${d.port ?? 'unassigned'}` : 'unassigned: no closet with room'], ['Cable', cl ? `${Math.round(cableLength(model, cl))} m with slack` : 'none']); if (d.why) rows.push(['Placed', d.why === BY_HAND ? 'by hand' : `auto-place: ${d.why}`]); }
   if (d.type === 'access-switch') rows.push(['APs', String(apsOn(model, d.id))], ['PoE budget', `${d.watts_budget || 0} W`]);
   const dl = el('dl'); rows.forEach(([k, v]) => dl.append(el('dt', {}, k), el('dd', {}, v))); body.append(dl);
-  if (SPECS[d.model]) body.append(el('p', { class: 'spec' }, SPECS[d.model]), el('p', { class: 'src' }, 'Reference profile: typical values, not a product datasheet.'));
+  if (d.type === 'ap') body.append(modelBox(d), antennaBox(d));
+  else if (SPECS[d.model]) body.append(el('p', { class: 'spec' }, SPECS[d.model]), el('p', { class: 'src' }, 'Reference profile: typical values, not a product datasheet.'));
+  if (canRemove(d)) body.append(el('button', { type: 'button', class: 'act', onclick: removeSel }, d.type === 'ap' ? 'Remove this access point' : 'Remove this device'));
   const cfg = d.ztp ? JSON.stringify(d.ztp, null, 2) : 'No device configuration: this node is outside the managed network.';
   $('#cfg').textContent = cfg; $('#copy').disabled = !d.ztp; $('#devsel').value = id;
+}
+// The model of an access point: a list of sourced records, what the chosen one says, and where each figure was read.
+function modelBox(d) {
+  const box = el('div', { class: 'apm' }), m = apModel(d.model), put = (ids, name) => { commit(withApModel(model, ids, name), 'the change of model'); AP.msg = `${ids.length === 1 ? ids[0] : `${ids.length} indoor access points`} set to ${name ?? 'the reference access point'}. ${ruleLine()}`; if (desOn()) desRender(); };
+  if (d.outdoor) { box.append(el('p', { class: 'spec' }, SPECS[d.model] ?? d.model), el('p', { class: 'src' }, 'Every model in the list is an indoor one, so an outdoor access point keeps the reference profile.')); return box; }
+  const s = el('select', { id: 'ap-model', onchange: (e) => { put([d.id], e.target.value || null); $('#ap-model')?.focus(); } }, el('option', { value: '' }, m || SPECS[d.model] ? 'Reference access point (typical values)' : d.model));
+  for (const v of new Set(AP_MODELS.map((x) => x.profile.vendor))) s.append(el('optgroup', { label: v }, AP_MODELS.filter((x) => x.profile.vendor === v).map((x) => el('option', { value: x.name }, `${x.profile.model} (${x.profile.generation})`))));
+  s.value = m?.name ?? ''; box.append(el('label', { for: 'ap-model' }, 'Model'), s);
+  if (!m) box.append(el('p', { class: 'spec' }, SPECS[d.model] ?? ''), el('p', { class: 'src' }, 'Reference profile: typical values, not a product datasheet.'));
+  else {
+    const dl = el('dl', { class: 'kv' }); modelFacts(m).forEach(([k, v]) => dl.append(el('dt', {}, k), el('dd', {}, v))); box.append(dl);
+    box.append(el('p', { class: 'src' }, d.antenna?.byBand ? 'On a band with a pattern file, the prediction uses the file. The other bands use the peak gain above, the same in every direction. The power draw counts in the PoE check.' : hasPattern(d.antenna) ? 'This access point has its own antenna pattern, so the prediction uses that gain and not the peak gain above. The power draw counts in the PoE check.'
+      : 'The prediction uses the peak gain, the same in every direction, which flatters a real antenna. The power draw counts in the PoE check. Figures marked “not used” are shown only, and limits differ by country.'));
+    m.profile.notes.forEach((n) => box.append(el('p', { class: 'src' }, n)));
+    box.append(el('p', { class: 'src' }, 'Sources: ', m.profile.sources.flatMap((x, i) => [i ? ', ' : '', el('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer' }, x.title)]), `. Read ${m.profile.sources[0].accessed}.`));
+  }
+  const all = indoorApIds(model), rest = all.filter((id) => (D[id].gains ? D[id].model : null) !== (m?.name ?? null));
+  if (rest.length) box.append(el('button', { type: 'button', id: 'ap-model-all', onclick: () => put(all, m?.name ?? null) }, `Use this model for all ${all.length} indoor access points`));
+  return box;
+}
+// Opening a maker's pattern file for one band of this access point. The file is read here and kept in this design only.
+const PAT = { band: '5', flip: false, open: false, msg: '', bad: false };
+function antennaBox(d) {
+  const box = el('details', { class: 'apm', id: 'ap-ant' }, el('summary', {}, 'Antenna pattern file')); box.open = PAT.open; box.ontoggle = () => { PAT.open = box.open; };
+  if (PAT.id !== d.id) Object.assign(PAT, { id: d.id, msg: '', flip: false }); // what was said about one access point is not about the next
+  if (d.antenna && !d.antenna.byBand) { box.append(el('p', { class: 'src' }, 'This access point has a generic antenna with its own aim, so a file cannot be added to it.')); return box; }
+  const own = apModel(d.model)?.gains, say = (msg, bad = false) => { PAT.msg = msg; PAT.bad = bad; }, go = (f, msg, what = 'the change of antenna') => { try { const m = f(); say(msg); commit(m, what); } catch (e) { say(e.message, true); select(d.id); } };
+  const field = (id, label, node) => el('div', { class: 'apf' }, el('label', { for: id }, label), node);
+  const gain = el('input', { id: 'ap-ant-gain', type: 'number', step: '0.1', min: '-10', max: '40', value: own?.[PAT.band] ?? '' });
+  const band = el('select', { id: 'ap-ant-band', onchange: (e) => { PAT.band = e.target.value; gain.value = own?.[PAT.band] ?? ''; } }, ['2.4', '5', '6'].map((b) => el('option', { value: b }, `${b} GHz`))); band.value = PAT.band;
+  const flip = el('input', { id: 'ap-ant-flip', type: 'checkbox', onchange: (e) => { PAT.flip = e.target.checked; } }); flip.checked = PAT.flip;
+  const file = el('input', { id: 'ap-ant-file', type: 'file', accept: '.ant,.msi,.pln,.txt,text/plain', onchange: async (e) => {
+    const f = e.target.files[0]; if (!f) return; const b = PAT.band, gainDbi = gain.value === '' ? undefined : +gain.value;
+    if (f.size > 200000) { say('That file is too large to be a pattern file.', true); select(d.id); return; }
+    const text = await f.text(); if (state.sel !== d.id) return; // another device was chosen while the file was read
+    go(() => withPattern(model, [d.id], b, { ...parsePattern(text, { gainDbi, flipVertical: PAT.flip }), name: f.name.slice(0, 80) }), `${f.name} is in use on ${b} GHz.`);
+  } });
+  box.append(el('p', { class: 'src' }, 'Open a file from the maker, .ant or MSI. Each file counts on one band. It stays in this design and is not sent anywhere.'),
+    field('ap-ant-band', 'Band', band), field('ap-ant-gain', 'Peak gain, dBi (an .ant file holds none)', gain), el('label', { class: 'apc' }, flip, ' Turn the pattern upside down'), field('ap-ant-file', 'Pattern file', file));
+  if (PAT.msg) box.append(el('p', { class: 'src', role: PAT.bad ? 'alert' : 'status' }, PAT.msg));
+  const sum = patternSummary(d); if (!sum) return box;
+  const same = sameModelIds(model, d.id), az = el('input', { id: 'ap-ant-az', type: 'number', step: '5', value: d.antenna.azimuthDeg }), tilt = el('input', { id: 'ap-ant-tilt', type: 'number', step: '5', min: '-90', max: '90', value: d.antenna.tiltDeg }), aim = () => go(() => withAim(model, [d.id], { azimuthDeg: az.valueAsNumber, tiltDeg: tilt.valueAsNumber }), 'Aim changed.', 'the change of aim');
+  az.onchange = tilt.onchange = aim;
+  box.append(el('ul', { class: 'chl' }, sum.map((t, i) => el('li', {}, t, ' ', el('button', { type: 'button', class: 'lnk', onclick: () => { const b = ['2.4', '5', '6'].filter((k) => d.antenna.byBand[k])[i]; go(() => withPattern(model, [d.id], b, null), `The ${b} GHz file is no longer in use.`); } }, 'Remove')))),
+    el('p', { class: 'src' }, 'A ceiling access point should be strongest below the horizon. If it says above, tick the box and open the file again.'),
+    field('ap-ant-az', 'Front points to, degrees clockwise from the right of the plan', az), field('ap-ant-tilt', 'Tilt down, degrees', tilt));
+  if (same.length > 1) box.append(el('button', { type: 'button', id: 'ap-ant-all', class: 'act', onclick: () => go(() => ({ ...model, devices: model.devices.map((x) => (same.includes(x.id) ? { ...x, antenna: d.antenna } : x)) }), `Files and aim copied to ${same.length} access points.`) }, `Use these files and this aim for all ${same.length} access points of this model`));
+  return box;
 }
 const stateOf = (d) => (state.ztp?.[d.id] || d.state || 'draft');
 function focusOn(id) { if (paused()) return; const m = meshes.get(id), at = D[id]; if (at && hasShell && !deviceShown(at) && at.floor) setLevel(at.floor, false); if (m) focusAt(m.position, ['ap', 'isp', 'cloud'].includes(D[id].type) ? 0.45 : 0.14); }
@@ -977,12 +1069,12 @@ function desBuild() {
   const num = (o, k, id, label, min, max, step, cb) => row(id, label, el('input', { id, type: 'number', min, max, step, value: o[k], onchange: (e) => { const v = +e.target.value; if (e.target.value !== '' && v >= min && v <= max) { o[k] = v; cb?.(); } else e.target.value = o[k]; } }));
   const chk = (o, k, id, label, cb) => { const i = el('input', { id, type: 'checkbox', onchange: (e) => { o[k] = e.target.checked; cb?.(); } }); i.checked = !!o[k]; return row(id, label, i); };
   const sel = (o, k, id, label, opts, cb) => row(id, label, el('select', { id, onchange: (e) => { o[k] = typeof opts[0][0] === 'number' ? +e.target.value : e.target.value; cb?.(); } }, opts.map(([v, t]) => el('option', { value: v, ...(String(v) === String(o[k]) ? { selected: '' } : {}) }, t))));
-  $('#apctl').replaceChildren(num(AP, 'clientsPerAp', 'ap-cpa', 'Clients per AP', 10, 200, 5), el('p', { class: 'note' }, 'Default 70 clients per AP (high-density sizing). Meraki\'s high-density guide plans about 50 per AP: lower it to be conservative.'),
+  $('#apctl').replaceChildren(num(AP, 'clientsPerAp', 'ap-cpa', 'Clients per AP', 10, 200, 5), el('p', { class: 'note' }, `Default ${AUTO_DEFAULTS.clientsPerAp} clients per AP, the figure a published high-density guide recommends. Used for large rooms and outdoor areas. More access points help only while there are channels for them.`),
     num(AP, 'corridorSpacingM', 'ap-cor', 'Corridor AP spacing, m', 5, 60, 1), chk(AP, 'stagger', 'ap-stg', 'Stagger APs stacked between floors'), chk(AP, 'refine', 'ap-ref', 'Refine with coverage'), num(AP, 'rounds', 'ap-rnd', 'Refine rounds, at most', 1, 20, 1), el('p', { class: 'note', id: 'ap-refn' }));
   const b = (id, t, f, cls = 'act') => el('button', { type: 'button', class: cls, id, style: 'width:auto', onclick: f }, t);
   $('#apbtn').replaceChildren(b('ap-prev', 'Preview', apPreview, 'act primary'), b('ap-apply', 'Apply', apApply), b('ap-clear', 'Clear preview', apClear), b('ap-undo', 'Undo apply', apUndo), b('ap-reset', 'Reset to generated design', () => $('#reset').click()));
   const re = () => { chRender(); if (CH.src === 'planner') hmSchedule(); };
-  $('#chctl').replaceChildren(sel(CH, 'width5', 'ch-w5', '5 GHz width', [[20, '20 MHz'], [40, '40 MHz']], re), chk(CH, 'dfs', 'ch-dfs', 'Allow DFS channels (5 GHz)', re), sel(CH, 'width6', 'ch-w6', '6 GHz width', [[20, '20 MHz'], [40, '40 MHz'], [80, '80 MHz']], re),
+  $('#chctl').replaceChildren(sel(CH, 'width5', 'ch-w5', '5 GHz width', [[20, '20 MHz'], [40, '40 MHz']], re), model.dfs ? el('p', { class: 'note' }, 'This design is planned with DFS channels.') : chk(CH, 'dfs', 'ch-dfs', 'Allow DFS channels (5 GHz)', re), sel(CH, 'width6', 'ch-w6', '6 GHz width', [[20, '20 MHz'], [40, '40 MHz'], [80, '80 MHz']], re),
     sel(CH, 'share24', 'ch-24', 'APs with 2.4 GHz on', [[0.25, 'one in four'], [1 / 3, 'one in three'], [0.5, 'one in two'], [1, 'every AP']], re), sel(CH, 'src', 'ch-src', 'Plan view channels', [['design', 'Design (per group)'], ['planner', 'Planner (per AP)']], () => chSrc(CH.src)));
 }
 function apRender() {
@@ -1009,7 +1101,7 @@ function chRender() {
   const zb = zigbeeText(p), df = dfsText(p);
   $('#chres').replaceChildren(el('ul', { class: 'chl' }, BS.map((b) => el('li', {}, line(b)))), df ? el('p', { class: 'note', id: 'ch-radar' }, `${df}${p.dfs.count ? ' The table shows the safe channel after "or".' : ''}`) : '', zb ? el('p', { class: 'note', id: 'ch-zigbee' }, zb) : '',
     el('div', { class: 'find' }, el('h3', {}, 'Planner (per AP) and design (per reuse group)'),
-      el('p', { class: 'note' }, `RF what-if, the rules and the heatmaps use the design: ${cmp.groups} reuse groups, each given one 5 GHz channel by the RF engine (assignChannels), here ${cmp.designUsed} channels at ${CH.width5} MHz${CH.dfs ? ' with DFS' : ''} and ${cmp.designConflicts} same-channel pairs. The planner gives every AP its own channel: ${cmp.plannerUsed} channels, ${cmp.plannerConflicts} pairs. ${cmp.samePartition ? 'Both group the APs the same way.' : `${cmp.differ} of ${n} APs get a different channel number, and the groupings differ.`}`),
+      el('p', { class: 'note' }, `RF what-if, the rules and the heatmaps use the design: ${cmp.groups} reuse groups, each given one 5 GHz channel by the RF engine (assignChannels), here ${cmp.designUsed} channels at ${CH.width5} MHz${usesDfs(CH, model) ? ' with DFS' : ''} and ${cmp.designConflicts} same-channel pairs. The planner gives every AP its own channel: ${cmp.plannerUsed} channels, ${cmp.plannerConflicts} pairs. ${cmp.samePartition ? 'Both group the APs the same way.' : `${cmp.differ} of ${n} APs get a different channel number, and the groupings differ.`}`),
       ap, el('p', { class: 'note' }, `One group per planner channel. Keeping the design's groups needs no action.${p.bands['5'].conflicts.length ? ` The planner left ${p.bands['5'].conflicts.length} same-channel pair(s) on 5 GHz; as groups the reuse rule will fail on them.` : ''} Undo apply reverts it.`)),
     ...BS.map((b) => { const cs = p.bands[b].conflicts; return el('details', { class: 'chc' }, el('summary', {}, `${b} GHz same-channel pairs: ${cs.length}`), cs.length ? el('div', { class: 'chx' }, cs.slice(0, 40).map((c) => el('button', { type: 'button', title: `Select ${c.a} and ${c.b}`, onclick: () => chPick(c.a, c.b) }, el('b', {}, `${sid(c.a)} and ${sid(c.b)}`), el('span', {}, `${c.dbm} dBm`), el('span', {}, c.sameFloor ? 'same floor' : 'across floors')))) : el('p', { class: 'muted' }, 'None above carrier sense.'), cs.length > 40 ? el('p', { class: 'note' }, `+${cs.length - 40} more`) : ''); }),
     ...planFloors(model, p).map((f) => el('div', {}, el('h4', {}, f.label), tbl(['AP', 'Room', '5', 'Design 5', '6', '2.4'], f.rows.map((r) => { const dc = cmp.design.get(r.id); return [el('button', { type: 'button', class: 'lnk', onclick: () => chPick(r.id) }, sid(r.id)), r.room ?? '-', r.dfs ? el('span', {}, String(r.ch5), el('br'), el('small', {}, r.dfs.safe == null ? 'no other' : `or ${r.dfs.safe}`)) : String(r.ch5 ?? '-'), dc === r.ch5 ? 'same' : String(dc ?? '-'), String(r.ch6 ?? '-'), r.ch24 == null ? 'off' : String(r.ch24)]; }), 'tbl mx cht'))),
@@ -1024,15 +1116,20 @@ let staleTab = false; // another tab saved this project, its design or the edits
 let modelRev = window.__PROJECT__ ? window.__PROJECT__.rev ?? null : undefined; // the design version this tab holds
 let sideFail = null; // why the last write of BOM edits, calibration or survey did not reach browser storage
 const guard = projectGuard(BROWSER_LS, BOM_ID, Object.values(SIDECARS)), mine = (k) => Object.values(SIDECARS).some((p) => k === p + BOM_ID);
-const mayWrite = () => { if (!staleTab && !guard.ok(modelRev)) tabNotice(); return !staleTab; };
+let lost = false, leaving = false; // lost: an edit made here did not reach browser storage. leaving: the user has already said that is fine.
+const unsaved = () => !leaving && (lost || !!sideFail);
+// Asked before this page goes to the project list (projects-ui.js). Leaving any other way asks through the browser, below.
+export function mayLeave() { if (unsaved() && !window.confirm('Your last changes are not saved, and leaving this design will lose them. Leave anyway?')) return false; leaving = true; return true; }
+addEventListener('beforeunload', (e) => { if (unsaved()) { e.preventDefault(); e.returnValue = true; } });
+const mayWrite = () => { if (!staleTab && !guard.ok(modelRev)) tabNotice(); if (staleTab) lost = true; return !staleTab; };
 const LS = { getItem: (k) => BROWSER_LS.getItem(k), setItem: (k, v) => { if (!mine(k)) return BROWSER_LS.setItem(k, v); if (!mayWrite()) return;
   try { if (!BROWSER_LS.available) throw new Error('no storage'); BROWSER_LS.setItem(k, v); guard.wrote(); sideFail = null; } catch (e) { sideFail = 'browser storage is full or blocked, so the last edit is kept only until this page closes.'; throw e; } finally { overviewRender(); } },
   removeItem: (k) => { if (!mine(k)) BROWSER_LS.removeItem(k); else if (mayWrite()) { BROWSER_LS.removeItem(k); guard.wrote(); } }, get length() { return BROWSER_LS.length; }, key: (i) => BROWSER_LS.key(i) };
 let bomEdits = readBomEdits(LS, BOM_ID);
 const RF_SETTINGS_KEY = SIDECARS.rfSettings + BOM_ID;
 try {
-  const saved = JSON.parse(LS.getItem(RF_SETTINGS_KEY));
-  if (validRfSettings(saved)) { RFP = saved.preset; Object.assign(RFS, saved.rf); Object.assign(HM, saved.plan); Object.assign(ROLL, saved.rollout); }
+  const saved = readRfSettings(JSON.parse(LS.getItem(RF_SETTINGS_KEY)));
+  if (saved) { RFP = saved.preset; Object.assign(RFS, saved.rf); Object.assign(HM, saved.plan); Object.assign(ROLL, saved.rollout); }
 } catch { /* damaged settings remain available in a recovery backup */ }
 const rfSnapshot = () => captureRfSettings(RFP, RFS, HM, ROLL);
 let lastRfSnapshot = JSON.stringify(rfSnapshot());
@@ -1266,8 +1363,8 @@ function persistModel() {
   try {
     if (!STORAGE_OK) throw new Error('Browser storage is not available here, so this change is not saved. Allow site data for this page and reload.');
     const p = saveProjectModel(LS, BOM_ID, model, Date.now(), modelRev); if (modelRev !== undefined) modelRev = p.modelRev;
-    saveState = { ok: true, at: p.updatedAt };
-  } catch (e) { saveState = { ok: false, msg: e.message }; if (e.code === 'stale') tabNotice(); }
+    saveState = { ok: true, at: p.updatedAt }; lost = false;
+  } catch (e) { lost = true; saveState = { ok: false, msg: e.message }; if (e.code === 'stale') tabNotice(); }
 }
 // The same project is open in two tabs and the other one saved. Neither version is dropped: load the saved one, or keep this one as a copy.
 function tabNotice() {
@@ -1279,13 +1376,14 @@ function tabNotice() {
       const p = { ...duplicateProject({ ...(was ?? { scenario: 'blank', floors: 1, baseline: window.__RESET_MODEL__ }), name, model }, now), name, demo: false, example: false };
       const outdoor = outdoorView?.parsed ? outdoorData() : null;
       const beside = [[SIDECARS.bomEdits, bomEdits.length ? JSON.stringify(bomEdits) : null], [SIDECARS.calibration, calSaved ? JSON.stringify(calSaved) : null], [SIDECARS.outdoorSurvey, outdoor], [SIDECARS.rfSettings, JSON.stringify(rfSnapshot())]].filter(([, v]) => v);
-      try { for (const [k, v] of beside) BROWSER_LS.setItem(k + p.id, v); saveProjectForOpen(BROWSER_LS, all, p, { allowUnopened: true }); } // the project last: it is listed only once everything beside it is stored
+      try { for (const [k, v] of beside) BROWSER_LS.setItem(k + p.id, v); saveProjectForOpen(BROWSER_LS, all, p, { allowUnopened: true, tab: SS }); } // the project last: it is listed only once everything beside it is stored
       catch (error) {
         if (error.code === 'save-uncertain') throw error; // keep sidecars if the project record may have landed
         for (const [k] of beside) BROWSER_LS.removeItem(k + p.id);
         throw new Error('There is not enough browser storage for the copy, so it was not saved. This page still holds your version.');
       }
-      if (getOpenId(BROWSER_LS) === p.id) location.reload();
+      lost = false; sideFail = null;
+      if (getOpenId(BROWSER_LS, SS) === p.id) location.reload();
       else {
         box.querySelector('p').textContent = 'The copy and its edits are saved, but the browser could not open it automatically. Open it from All projects.';
         box.querySelectorAll('button')[1].disabled = true;
@@ -1293,7 +1391,7 @@ function tabNotice() {
     } catch (e) { box.querySelector('p').textContent = e.message; }
   };
   box.replaceChildren(el('p', {}, el('b', {}, 'This project was changed in another tab. '), 'Changes you make here are no longer saved.'),
-    el('button', { type: 'button', class: 'pbtn', onclick: () => location.reload() }, 'Load the other version'), el('button', { type: 'button', class: 'pbtn', onclick: copy }, 'Save this one as a copy'));
+    el('button', { type: 'button', class: 'pbtn', onclick: () => { leaving = true; location.reload(); } }, 'Load the other version'), el('button', { type: 'button', class: 'pbtn', onclick: copy }, 'Save this one as a copy'));
   box.hidden = false;
 }
 onOtherTab((key) => {
@@ -1381,17 +1479,19 @@ const agentApi = {
 const DRAWERS = { agent: 'Ask', overview: 'Overview', flr: 'Floor plan', cov: 'Coverage', des: 'Access points', rf: 'RF what-if', chk: 'Checks', cfg: 'Config and policy', ztp: 'Zero-touch rollout', layers: 'Layers and devices', bom: 'Report and materials', cal: 'Calibrate', demo: 'Fault demo', ref: 'Settings reference', help: 'Keyboard' };
 function activateTab(n) { // one drawer at a time from the rail; 'insp' asks for the inspector instead; null closes the drawer
   if (n === 'insp') { $('#inspector').hidden = !state.sel; return; }
-  const was = rfOn; rfOn = n === 'rf'; if (rfOn) rfBuild(); else if (was) { clearRfBadges(); refreshChecks(); } if (n === 'des') desRender(); if (n === 'bom') bomRender(); if (n === 'cal') calRender();
-  document.querySelectorAll('#rail button[data-t],header button[data-t]').forEach((t) => { t.setAttribute('aria-pressed', t.dataset.t === (n === 'ztp' ? 'bom' : n)); if (t.dataset.t === n && t.closest('#more')) $('#more').open = true; }); document.querySelectorAll('#drawer .pane').forEach((p) => (p.hidden = p.dataset.t !== n));
-  $('#drawer').hidden = !n; $('#drawer').dataset.tab = n || ''; $('#dtitle').textContent = DRAWERS[n] || ''; if (n === 'overview') overviewRender(); if (n === 'cov') floorResults(); if (n === 'flr') floorList(); reportShow(n === 'bom'); rollShow(n === 'ztp'); $('#dtabs').hidden = n !== 'bom' && n !== 'ztp'; $('#dtabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.d === n)); // after the pane is shown
+  const full = n ?? (!$('#reportview').hidden ? 'bom' : !$('#rollview').hidden ? 'ztp' : null); // closing the drawer leaves the report or flowchart it covered
+  const was = rfOn; rfOn = n === 'rf'; if (rfOn) rfBuild(); else if (was) { clearRfBadges(); refreshChecks(); } if (n === 'des') desRender(); if (n === 'bom') bomRender(); if (n === 'cal') calRender(); if (n === 'demo') faultsRender();
+  document.querySelectorAll('#rail button[data-t],header button[data-t]').forEach((t) => { t.setAttribute('aria-pressed', t.dataset.t === (full === 'ztp' ? 'bom' : full)); if (t.dataset.t === n && t.closest('#more')) $('#more').open = true; }); document.querySelectorAll('#drawer .pane').forEach((p) => (p.hidden = p.dataset.t !== n));
+  $('#drawer').hidden = !n; $('#drawer').dataset.tab = n || ''; $('#dtitle').textContent = DRAWERS[n] || ''; if (n === 'overview') overviewRender(); if (n === 'cov') floorResults(); if (n === 'flr') floorList(); reportShow(full === 'bom'); rollShow(full === 'ztp'); $('#dtabs').hidden = n !== 'bom' && n !== 'ztp'; $('#dtabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.d === n)); // after the pane is shown
   if (n === 'agent') requestAnimationFrame(() => agent?.focus());
 }
 const VKEY = { t: 'top', f: 'front', b: 'back', l: 'left', r: 'right', i: 'iso' };
 function onKey(e) {
+  if (isUndoKey(e) && !MV && $('#projects').hidden) { e.preventDefault(); if (!$('#hundo').disabled) { $('#hundo').click(); $('#readout').textContent = AP.msg; } return; }
   if (e.target.matches('input,select,textarea') || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (k === 'Escape' && MV) { mvCancel(); return; }
   if (k === 'Escape' && HM.add) { HM.add = ''; $('#hm-add').value = ''; $('#readout').textContent = 'Placement cancelled.'; return; }
-  if (state.mode === 'plan' && (k === 'Delete' || k === 'Backspace') && state.sel && D[state.sel] && isWired(D[state.sel]) && !AP.prop) { const id = state.sel; commit(removeWired(model, id), `removed ${sid(id)}`); select(null); $('#readout').textContent = `Removed ${sid(id)}. Undo restores it.`; e.preventDefault(); return; }
+  if (state.mode === 'plan' && (k === 'Delete' || k === 'Backspace') && removeSel()) { e.preventDefault(); return; }
   if (state.mode === 'plan' && k.startsWith('Arrow') && apNudge(k, e.shiftKey)) { e.preventDefault(); return; }
   if (k === '1') setMode('physical'); if (k === '2') setMode('logical'); if (k === '3') activateTab('ztp'); if (k === '4') setMode('plan'); if (k === 'Escape') { if (!state.sel && !$('#drawer').hidden) activateTab(null); HM.hl = null; select(null); if (state.mode === 'plan') planRender(); }
   if (paused()) return; // camera keys only move the 3D view
@@ -1406,7 +1506,7 @@ function init() {
   document.querySelectorAll('#rail button[data-t],header button[data-t]').forEach((b) => (b.onclick = () => { // a step stays open when clicked again; a tool closes
     const t = b.dataset.t, on = b.getAttribute('aria-pressed') === 'true'; activateTab(on && !b.dataset.step ? null : t);
   }));
-  $('#hundo').onclick = apUndo; $('#rvprint').onclick = () => $('#rvframe').contentWindow.print(); $('#rvsave').onclick = () => $('#dlreport').click(); $('#flrimport').onclick = () => { $('#pback').click(); $('#pimport').click(); };
+  $('#hundo').onclick = apUndo; $('#rvprint').onclick = () => $('#rvframe').contentWindow.print(); $('#rvsave').onclick = () => $('#dlreport').click(); $('#flrimport').onclick = () => { if (!mayLeave()) return; $('#pback').click(); $('#pimport').click(); };
   $('#rail').addEventListener('keydown', (e) => { const bs = [...document.querySelectorAll('#rail button')].filter((b) => b.offsetParent), i = bs.indexOf(e.target), j = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: bs.length - 1 }[e.key]; if (i < 0 || j == null) return; e.preventDefault(); bs[(j + bs.length) % bs.length].focus(); });
   $('#dclose').onclick = () => activateTab(null); $('#iclose').onclick = () => { HM.hl = null; select(null); if (state.mode === 'plan') planRender(); };
   $('#chip').onclick = () => activateTab('chk'); $('#chip').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activateTab('chk'); } };
@@ -1420,9 +1520,9 @@ function init() {
   const sel = $('#devsel'); buildDevSel(); sel.onchange = () => { select(sel.value); if (sel.value) focusOn(sel.value); };
   $('#copy').onclick = () => navigator.clipboard?.writeText($('#cfg').textContent).then(() => ($('#copy').textContent = 'Copied'), () => {}).finally(() => setTimeout(() => ($('#copy').textContent = 'Copy JSON'), 1200));
   $('#dlcfg').onclick = () => download('campus-device-configs.json', JSON.stringify(model.devices.filter((d) => d.ztp).map((d) => d.ztp), null, 2), 'application/json');
-  $('#dlcsv').onclick = () => download('onboarding.csv', ['label,model,serial,network,building,floor,room,closet,port', ...model.devices.filter((d) => d.serial).map((d) => [d.id, d.model, d.serial, model.campuses[d.campus].name, d.building || '', d.floor || '', d.room || '', d.closet || '', d.port ?? ''].join(','))].join('\n'), 'text/csv');
-  const fb = $('#faults'); for (const [k, f] of Object.entries(FAULTS)) fb.append(el('button', { type: 'button', class: 'fault', onclick: () => { f.apply(model); afterModelChange(); } }, f.label));
-  $('#reset').onclick = () => { model = structuredClone(RESET); AP.undo = []; AP.msg = window.__RESET_MODEL__ ? 'Reset to the generated design.' : 'Reset to the design as first opened.'; CH.msg = ''; afterModelChange(); ztpReset(); if (desOn()) desRender(); };
+  $('#dlcsv').onclick = () => download('onboarding.csv', onboardingCsv(model), 'text/csv');
+  for (const [k, f] of Object.entries(FAULTS)) $('#faults').append(el('button', { type: 'button', class: 'fault', 'data-fault': k, onclick: () => { const m = withFault(model, k); if (m) commit(m, `the fault “${f.label}”`); } }, f.label));
+  $('#reset').onclick = () => { commit(structuredClone(RESET), 'the reset'); AP.msg = `${window.__RESET_MODEL__ ? 'Reset to the generated design.' : 'Reset to the design as first opened.'} Undo brings your changes back.`; CH.msg = ''; if (desOn()) desRender(); };
   $('#ovstages').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; if (GO[b.dataset.go]) GO[b.dataset.go](); else activateTab(b.dataset.go); });
   document.querySelectorAll('#dtabs button').forEach((b) => (b.onclick = () => activateTab(b.dataset.d))); new ResizeObserver(rollDraw).observe($('#rollview')); $('#push').onclick = $('#pushany').onclick = ztpRun; rollRender(); $('#dlmanifest').onclick = backupManifest; $('#ztpreset').onclick = ztpReset;
   $('#dlreport').onclick = () => download('design-report.html', reportHtml(), 'text/html');
@@ -1444,8 +1544,10 @@ function afterModelChange() {
   syncCalibration();
   refreshOutdoorAnalysis();
   buildDevices(); buildLinks(); layoutDevices(); refreshChecks(); buildPolicy(); paintStates(); select(state.sel && D[state.sel] ? state.sel : null); buildDevSel(); facts(); rollRender(); topoRender(); if (rfOn) rfUpdate(); else hmSchedule(); if (desOn()) desRender();
-  persistModel(); overviewRender(); saveRender();
+  persistModel(); overviewRender(); saveRender(); if (!$('#pane-demo').hidden) faultsRender();
 }
+// Only while its pane is open: each fault is tried on a copy of the design.
+function faultsRender() { for (const b of document.querySelectorAll('#faults [data-fault]')) { const on = !!withFault(model, b.dataset.fault); b.disabled = !on; b.title = on ? '' : 'Does not apply to this design, or is already in it'; } }
 function facts() { const nc = Object.keys(model.campuses).length, nb = Object.values(model.campuses).reduce((n, c) => n + Object.keys(c.buildings).length, 0); $('#facts').textContent = `${model.devices.filter((d) => d.type === 'ap').length} APs · ${model.devices.filter((d) => d.type === 'access-switch').length} access switches · ${nb} ${nb === 1 ? 'building' : 'buildings'} · ${nc} ${nc === 1 ? 'campus' : 'campuses'} · ${model.ssids.length} SSIDs`; }
 function buildDevSel() { // device ids change when auto-place is applied, so the list is rebuilt with the model
   const sel = $('#devsel'); sel.replaceChildren(el('option', { value: '' }, 'Choose a device…'));
@@ -1480,7 +1582,6 @@ onTheme(() => {
   scene.background.set(SC().bg); scene.fog.color.set(SC().bg); groundPaint(); gridBuild(); scenery(); layoutDevices(); paintStates();
   if (state.mode === 'plan') planRender(); if (HM.drape) drapeRender(); if (HM.air) airRender(); lobeRender(); harmRender(); wake();
 });
-initTheme(); init(); bomWire(); calWire(); outdoorSurveyWire(); frame();
-initProjects({ baseModel: window.__BASE_MODEL__, current: window.__PROJECT__ });
+init(); bomWire(); calWire(); outdoorSurveyWire(); frame();
 window.__campus = { get model() { return model; }, get fixes() { return fixes; }, setMode, select, runRules: activeRules, state, camera, controls, view, rf: RFS, applyPreset, hm: HM, reportHtml, planRender, get planView() { return planView; },
   autoplace: { get prop() { return AP.prop; }, get diff() { return AP.diff; }, get undoable() { return AP.undo.length > 0; }, opts: AP, preview: apPreview, apply: apApply, undo: apUndo, clear: apClear }, channels: { plan: () => chNow().p, compare: () => chNow().cmp, csv: () => planCsv(model, chNow().p), opts: CH, src: chSrc } };

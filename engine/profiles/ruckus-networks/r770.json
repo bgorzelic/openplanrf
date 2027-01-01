@@ -1,0 +1,187 @@
+{
+  "schema": "openplan-wlan/vendor-profile",
+  "version": 1,
+  "kind": "ap",
+  "vendor": "RUCKUS Networks",
+  "model": "R770",
+  "family": "R770",
+  "hardwareVersion": {
+    "value": null,
+    "source": null,
+    "note": "The source names no hardware version."
+  },
+  "skus": [
+    {
+      "value": "901-R770-XX00",
+      "source": "ds",
+      "quote": "901-R770-XX00",
+      "note": "XX is the country group"
+    }
+  ],
+  "generation": "Wi-Fi 7",
+  "placement": "indoor",
+  "antenna": {
+    "type": {
+      "value": null,
+      "source": null,
+      "note": "Not read word for word from the source."
+    },
+    "pattern": {
+      "value": null,
+      "source": null,
+      "note": "No pattern file with an open licence was found. Open your own file from the maker instead."
+    }
+  },
+  "radios": [
+    {
+      "band": "2.4",
+      "streams": {
+        "value": 2,
+        "source": "ds",
+        "quote": "2x2:2 (2.4 and 6 GHz), 4x4:4 (5 GHz)"
+      },
+      "maxWidthMHz": {
+        "value": null,
+        "source": null,
+        "note": "The datasheet lists widths without saying which band."
+      },
+      "maxTxDbm": {
+        "value": 26,
+        "source": "ds",
+        "quote": "2.4GHz: 26dBm",
+        "note": "adds the combining gain of several chains, so not comparable with a plain conducted figure; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 4,
+        "source": "ds",
+        "quote": "Up to 4dBi",
+        "note": "highest gain; one figure for every band"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "5",
+      "streams": {
+        "value": 4,
+        "source": "ds",
+        "quote": "2x2:2 (2.4 and 6 GHz), 4x4:4 (5 GHz)"
+      },
+      "maxWidthMHz": {
+        "value": null,
+        "source": null,
+        "note": "The datasheet lists widths without saying which band."
+      },
+      "maxTxDbm": {
+        "value": 28,
+        "source": "ds",
+        "quote": "5GHz: 28dBm",
+        "note": "adds the combining gain of several chains, so not comparable with a plain conducted figure; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 4,
+        "source": "ds",
+        "quote": "Up to 4dBi",
+        "note": "highest gain; one figure for every band"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "6",
+      "streams": {
+        "value": 2,
+        "source": "ds",
+        "quote": "2x2:2 (2.4 and 6 GHz), 4x4:4 (5 GHz)"
+      },
+      "maxWidthMHz": {
+        "value": 320,
+        "source": "ds",
+        "quote": "20, 40, 80, 160, 320 MHz"
+      },
+      "maxTxDbm": {
+        "value": 25,
+        "source": "ds",
+        "quote": "6GHz: 25dBm",
+        "note": "adds the combining gain of several chains, so not comparable with a plain conducted figure; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 4,
+        "source": "ds",
+        "quote": "Up to 4dBi",
+        "note": "highest gain; one figure for every band"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    }
+  ],
+  "sixGhz": {
+    "lowPowerIndoor": {
+      "value": true,
+      "source": "ds",
+      "quote": "6GHz LPI mode and SP mode support with AFC"
+    },
+    "standardPowerAfc": {
+      "value": true,
+      "source": "ds",
+      "quote": "6GHz LPI mode and SP mode support with AFC"
+    }
+  },
+  "ethernet": [
+    {
+      "value": "One 100M/1/2.5/5/10G Ethernet (PoE) port and one 10M/ 100M/1G Ethernet port",
+      "source": "ds",
+      "quote": "One 100M/1/2.5/5/10G Ethernet (PoE) port and one 10M/ 100M/1G Ethernet port"
+    }
+  ],
+  "power": {
+    "maxDrawW": {
+      "value": 40,
+      "source": "ds",
+      "quote": "40W (Peak/LLDP)"
+    },
+    "poeIn": {
+      "value": null,
+      "source": null,
+      "note": "Not read word for word from the source."
+    },
+    "reducedModeOn": {
+      "value": "802.3at: 25.5W",
+      "source": "ds",
+      "quote": "802.3at | 25.5W",
+      "note": "transmit power drops to about 16 dBm"
+    }
+  },
+  "bom": {
+    "mountKit": {
+      "value": "902-0120-0000",
+      "source": "ds",
+      "quote": "902-0120-0000",
+      "note": "bracket"
+    },
+    "licence": {
+      "value": null,
+      "source": null,
+      "note": "Not read from the source."
+    }
+  },
+  "sources": [
+    {
+      "id": "ds",
+      "title": "RUCKUS R770 data sheet, PA-118269.3-EN",
+      "url": "https://webresources.commscope.com/download/assets/DS-RUCKUS-R770-PA-118269-EN/046f4ad63bd411f09d0e068e18034550",
+      "accessed": "2027-01-01",
+      "checkedBy": "eye"
+    }
+  ],
+  "notes": []
+}

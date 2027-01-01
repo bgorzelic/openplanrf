@@ -10,6 +10,8 @@ const SKIP = /^(@esbuild\/|esbuild$|@napi-rs\/)/;
 // Packages that ship no license file: the text from their source repository, kept in scripts/license-texts/ with its address.
 // A first line "License: ..." there replaces the label from package.json, for a package whose declared license is not the one its content is under.
 const kept = (name) => { const p = `scripts/license-texts/${name.replace('/', '__')}.txt`; return existsSync(join(root, p)) ? read(p) : null; };
+// Parts inside a package that come from someone else: their license files, beside the package's own. pdf.js ships its image decoders this way.
+const INSIDE = { 'pdfjs-dist': ['wasm/LICENSE_JBIG2', 'wasm/LICENSE_PDFJS_JBIG2', 'wasm/LICENSE_OPENJPEG', 'wasm/LICENSE_PDFJS_OPENJPEG'] };
 for (const app of ['explorer', 'importer']) {
   const lock = JSON.parse(read(`${app}/package-lock.json`)).packages;
   for (const [path, info] of Object.entries(lock)) {
@@ -22,6 +24,7 @@ for (const app of ['explorer', 'importer']) {
     const text = file ? readFileSync(join(dir, file), 'utf8').trim() : kept(name);
     if (!text) throw new Error(`${name} ships no license file: add its text as scripts/license-texts/${name.replace('/', '__')}.txt`);
     parts.push([`${name} ${info.version} (${(!file && text.match(/^License: (.+)/)?.[1]) || (kind ?? 'see text')})`, text]);
+    for (const f of INSIDE[name] ?? []) parts.push([`${name} ${info.version}: ${f}`, readFileSync(join(dir, f), 'utf8').trim()]);
   }
 }
 for (const f of readdirSync(join(root, 'fonts/licenses')).sort()) parts.push([`Typeface: ${f.replace('-OFL.txt', '')}`, read(`fonts/licenses/${f}`)]);

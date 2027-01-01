@@ -82,3 +82,20 @@ test('fit recovers a wall scale, an exponent and an offset from readings that ca
   const cv = crossValidate(obs, 5, { freeOffsets: true });
   assert.ok(cv.calibrated.rmse < cv.uncalibrated.rmse, 'held-out error drops');
 });
+test('the fit is the best one: clean readings give back the exponent, the offset and the wall scale, each alone', () => {
+  for (const [n, off, scale] of [[3.4, -4, 1.6], [2.2, -6, 1], [3, -8, 1]]) {
+    const truth = { ...TRUTH, n: { ...TRUTH.n, '5': n }, wallScale: scale, offset: { ...TRUTH.offset, '5': off } }, r = rng(11);
+    const obs = Array.from({ length: 300 }, () => { const o = { band: '5', tx: 8, gain: 5.3, dist_m: 2 + r() * 28, walls: {} }; o.wallDb = Math.floor(o.dist_m / 7 + r()) * 3.5; return { ...o, rssi: predict(o, truth) }; });
+    const p = fit(obs, DEFAULTS, { freeOffsets: true });
+    assert.ok(Math.abs(p.n['5'] - n) < 0.01, `n ${p.n['5']} for ${n}`); assert.ok(Math.abs(p.offset['5'] - off) < 0.05, `offset ${p.offset['5']} for ${off}`); assert.ok(Math.abs(p.wallScale - scale) < 0.01, `scale ${p.wallScale} for ${scale}`);
+    assert.deepEqual(fit(obs, DEFAULTS, { freeOffsets: true }), p, 'the same readings give the same fit');
+  }
+});
+test('the fit stays inside its ranges, is the best point there, and leaves alone what the readings cannot tell', () => {
+  const truth = { ...TRUTH, n: { ...TRUTH.n, '5': 5.6 }, offset: { ...TRUTH.offset, '5': -3 } }, r = rng(5), obs = Array.from({ length: 200 }, () => { const o = { band: '5', tx: 8, gain: 5.3, dist_m: 2 + r() * 30, walls: {} }; return { ...o, rssi: predict(o, truth) }; });
+  const p = fit(obs, DEFAULTS, { freeOffsets: true }), rmse = evaluate(obs, p).rmse; assert.equal(p.n['5'], 5);
+  for (const d of [-0.05, 0.05]) assert.ok(evaluate(obs, { ...p, offset: { ...p.offset, '5': p.offset['5'] + d } }).rmse > rmse, 'with the exponent at its edge, the offset is still the best one');
+  assert.equal(p.wallScale, DEFAULTS.wallScale); assert.deepEqual(p.wall, DEFAULTS.wall); assert.equal(p.n['6'], DEFAULTS.n['6']); assert.equal(p.offset['6'], 0);
+  const one = Array.from({ length: 30 }, () => ({ band: '5', tx: 8, gain: 5.3, dist_m: 10, walls: {}, rssi: -70 })), q = fit(one, DEFAULTS, { freeOffsets: true }); // one distance: exponent and offset cannot be told apart
+  assert.ok(evaluate(one, q).rmse < 1e-3); assert.ok(q.n['5'] > DEFAULTS.n['5'] - 1 && q.n['5'] < DEFAULTS.n['5'] + 1, `n ${q.n['5']}`); assert.deepEqual(fit([], DEFAULTS), DEFAULTS);
+});

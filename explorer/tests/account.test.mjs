@@ -87,6 +87,6 @@ test('only the space module touches browser storage, and the app loads after it 
   for (const f of await readdir(dir)) if (f.endsWith('.js') && !['space.js', 'theme.js'].includes(f)) { const code = (await readFile(new URL(f, dir), 'utf8')).replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, ''); if (/\b(localStorage|sessionStorage)\b/.test(code)) bad.push(f); }
   assert.deepEqual(bad, []);
   const t = await readFile(new URL('../template.html', import.meta.url), 'utf8'); assert.deepEqual([...t.matchAll(/(?:local|session)Storage\.\w+\('([^']+)'/g)].map((m) => m[1]), ['openplan.theme']);
-  const main = await readFile(new URL('main.js', dir), 'utf8'); assert.doesNotMatch(main, /^import .*app\.js/m); assert.match(main, /return import\('\.\/app\.js'\)/);
+  const main = await readFile(new URL('main.js', dir), 'utf8'); assert.doesNotMatch(main, /^import .*app\.js/m); assert.match(main, /await import\('\.\/app\.js'\)/);
   assert.match(await readFile(new URL('../build.mjs', import.meta.url), 'utf8'), /src\/main\.js/);
 });

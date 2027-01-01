@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DFS_RULES, channelRule, regionOf, riskDb } from '../src/dfs.mjs';
+import { DFS_RULES, channelRule, maxTxDbm, regionOf, riskDb } from '../src/dfs.mjs';
 import { US } from '../src/channels.mjs';
 import { planAllBands } from '../src/channelplan.mjs';
 import { rfReport, DEFAULT_RF } from '../src/rf.mjs';
@@ -43,4 +43,8 @@ test('in the what-if, an AP that hears radar moves to the safe channel it was gi
   const m = site(8, 6), s = { ...DEFAULT_RF, dfs: true, width: 40 }, a = rfReport(m, s), on = a.rows.filter((r) => isDfs(r.channel, 40)); assert.ok(on.length); assert.ok(on.every((r) => US['5'][40].std.includes(r.safe)));
   m.interferers = [addSource(m, 'radar', { lowMHz: 5250, highMHz: 5350 })]; const b = rfReport(m, s);
   for (const r of a.rows) { const n = b.rows.find((x) => x.id === r.id); assert.equal(n.channel, [54, 62].includes(r.channel) ? r.safe : r.channel); }
+});
+test('US power limit per channel: 1 W, or 250 mW on the radar channels, less the antenna gain over 6 dBi; the stricter part of a channel counts', () => {
+  for (const [ch, w, gain, want] of [[36, 20, 5.3, 30], [149, 20, 20, 16], [64, 20, 6, 24], [64, 20, 17, 13], [100, 20, 20, 10], [144, 20, 0, 24], [142, 40, 12, 18]]) assert.equal(maxTxDbm('US', ch, w, gain), want, `channel ${ch}`);
+  assert.equal(maxTxDbm('EU', 36, 20, 0), null, 'no figure is made up for a region without one');
 });

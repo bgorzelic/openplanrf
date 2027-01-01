@@ -1,0 +1,197 @@
+{
+  "schema": "openplan-wlan/vendor-profile",
+  "version": 1,
+  "kind": "ap",
+  "vendor": "Juniper",
+  "model": "AP47",
+  "family": "HPE Mist Networking",
+  "hardwareVersion": {
+    "value": null,
+    "source": null,
+    "note": "The source names no hardware version."
+  },
+  "skus": [
+    {
+      "value": "AP47-US",
+      "source": "ds",
+      "quote": "AP47-US"
+    },
+    {
+      "value": "AP47-WW",
+      "source": "ds",
+      "quote": "AP47-WW"
+    }
+  ],
+  "generation": "Wi-Fi 7",
+  "placement": "indoor",
+  "antenna": {
+    "type": {
+      "value": "omnidirectional",
+      "source": "ds",
+      "quote": "Four 5 GHz omnidirectional antennas",
+      "note": "internal"
+    },
+    "pattern": {
+      "value": null,
+      "source": null,
+      "note": "No pattern file with an open licence was found. Open your own file from the maker instead."
+    }
+  },
+  "radios": [
+    {
+      "band": "2.4",
+      "streams": {
+        "value": 4,
+        "source": "ds",
+        "quote": "Wi-Fi 7 802.11be (4x4:4)"
+      },
+      "maxWidthMHz": {
+        "value": null,
+        "source": null,
+        "note": "Not read from the source."
+      },
+      "maxTxDbm": {
+        "value": null,
+        "source": null,
+        "note": "Not found in the datasheet."
+      },
+      "antennaGainDbi": {
+        "value": 4,
+        "source": "ds",
+        "quote": "Four 2.4 GHz omnidirectional antennas with 4 dBi peak gain",
+        "note": "peak gain"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "5",
+      "streams": {
+        "value": 4,
+        "source": "ds",
+        "quote": "Wi-Fi 7 802.11be (4x4:4)"
+      },
+      "maxWidthMHz": {
+        "value": null,
+        "source": null,
+        "note": "Not read from the source."
+      },
+      "maxTxDbm": {
+        "value": null,
+        "source": null,
+        "note": "Not found in the datasheet."
+      },
+      "antennaGainDbi": {
+        "value": 6,
+        "source": "ds",
+        "quote": "Four 5 GHz omnidirectional antennas with 6 dBi peak gain",
+        "note": "peak gain"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "6",
+      "streams": {
+        "value": 4,
+        "source": "ds",
+        "quote": "individual 4x4 EHT320"
+      },
+      "maxWidthMHz": {
+        "value": 320,
+        "source": "ds",
+        "quote": "individual 4x4 EHT320"
+      },
+      "maxTxDbm": {
+        "value": null,
+        "source": null,
+        "note": "Not found in the datasheet."
+      },
+      "antennaGainDbi": {
+        "value": 6,
+        "source": "ds",
+        "quote": "Four 6 GHz omnidirectional antennas with 6 dBi peak gain",
+        "note": "peak gain"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    }
+  ],
+  "sixGhz": {
+    "lowPowerIndoor": {
+      "value": true,
+      "source": "ds",
+      "quote": "AP47-WW / AP47D-WW — Low power indoor only in most regulatory domains"
+    },
+    "standardPowerAfc": {
+      "value": true,
+      "source": "ds",
+      "quote": "AP47-US / AP47D-US — Low power indoor and standard power (US only)",
+      "note": "US and Canada; most other countries are low power indoor only"
+    }
+  },
+  "ethernet": [
+    {
+      "value": "eth0 10 Gbps, eth1 10 Gbps",
+      "source": "ds",
+      "quote": "eth0 10 Gbps, eth1 10 Gbps"
+    }
+  ],
+  "power": {
+    "maxDrawW": {
+      "value": null,
+      "source": null,
+      "note": "The datasheet gives PoE classes, not watts."
+    },
+    "poeIn": {
+      "value": "802.3bt (Class 6)",
+      "source": "ds",
+      "quote": "802.3bt (Class 6): Full function, tri radio 4x4"
+    },
+    "reducedModeOn": {
+      "value": "802.3at: Any two radios 4x4 or 2x2 with three radios",
+      "source": "ds",
+      "quote": "802.3at: Any two radios 4x4 or 2x2 with three radios"
+    }
+  },
+  "bom": {
+    "mountKit": {
+      "value": "APBR-U",
+      "source": "ds",
+      "quote": "APBR-U"
+    },
+    "licence": {
+      "value": null,
+      "source": null,
+      "note": "Not read from the source."
+    }
+  },
+  "sources": [
+    {
+      "id": "ds",
+      "title": "AP47 Access Point Datasheet",
+      "url": "https://www.juniper.net/gb/en/products/access-points/ap47-access-point-datasheet.html",
+      "accessed": "2027-01-01",
+      "checkedBy": "script"
+    },
+    {
+      "id": "gain",
+      "title": "Mist Access Point Antenna Gains",
+      "url": "https://www.juniper.net/documentation/us/en/software/mist/mist-wireless/topics/ref/mist-antenna-gains.html",
+      "accessed": "2027-01-01",
+      "checkedBy": "script"
+    }
+  ],
+  "notes": [
+    "The maker's separate antenna gain table gives the same three figures."
+  ]
+}

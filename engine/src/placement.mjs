@@ -6,9 +6,11 @@
 
 import { PRESETS as ANTENNAS, aim } from './antenna.mjs';
 import { outdoorRangeM } from './outdoor.mjs';
+import { roomClients, roomPolygon, standMounts } from './seating.mjs';
+export { roomPolygon };
 
 export const DEFAULTS = {
-  clientsPerAp: 70, // high-density sizing; Meraki's HD guide plans ~50 per AP: lower this to be conservative
+  clientsPerAp: 50, // a published high-density guide recommends about 25 clients per radio, 50 per AP: https://documentation.meraki.com/MR/Deployment_Guides/High_Density_Wi-Fi_Deployments (accessed 2026-12-26)
   // Vertical room types (hospital, hotel, apartment, stadium, airport, mall, data centre): clients are per room, every figure an ASSUMPTION an engineer reviews.
   clients: { classroom: 30, auditorium: 500, gym: 300, cafeteria: 300, library: 60, office: 4, corridor: 0, storage: 0, other: 0, ward: 4, hotel_room: 2, apartment: 4, concourse: 800, gate: 120, retail: 30, server_hall: 2 },
   areaPerApM2: { large: 250, office: 150, other: 150, server_hall: 500 }, // coverage ceiling per AP where client count is low (assumption); a data hall needs few clients, so one AP per 500 m2 (racks also block signal)
@@ -24,7 +26,9 @@ export const DEFAULTS = {
   directional: { field: 'sector-60', sports: 'sector-60', stadium: 'patch-30' }, directionalSpacingM: 30,
   clientsOutdoor: { courtyard: 60, quad: 80, field: 40, parking: 5, plaza: 60, playground: 40, sports: 100, stadium: 2000, outdoor: 20 },
   // Default radius: ITU-R P.1411 LoS range at 5 GHz, uplink-limited (client 14 dBm to a 5 dBi AP antenna, -67 dBm target, 90% of locations): ~40 m.
-  coverageRadiusFn: () => outdoorRangeM().rangeM, coverageRadiusM: 35, wallMountM: 6, poleMountM: 8, wallSnapM: 2.5,
+  coverageRadiusFn: () => outdoorRangeM().rangeM, coverageRadiusM: 35, wallMountM: 6, poleMountM: 8, standMountM: 4, // standMountM: above the back row of a stand (assumption)
+  standAntennas: ['stadium-narrow-20', 'patch-30', 'sector-60'], // narrowest first: a stand takes the first whose beam is as wide as the seats it has to cover
+  wallSnapM: 2.5,
   apModels: { indoor: 'REF-AP (indoor reference profile)', outdoor: 'REF-AP-OUTDOOR (outdoor reference profile)' },
 };
 
@@ -65,7 +69,6 @@ function sideWalls(p, n, inset = 0.6) {
   if (cat) put(long ? [(x0 + x1) / 2, y0 + 0.25 * (y1 - y0)] : [x0 + 0.25 * (x1 - x0), (y0 + y1) / 2], 'catwalk');
   return out;
 }
-export const roomPolygon = (r) => r.polygon ?? (r.box ? [[r.box[0], r.box[2]], [r.box[0] + r.box[3], r.box[2]], [r.box[0] + r.box[3], r.box[2] + r.box[5]], [r.box[0], r.box[2] + r.box[5]]] : null);
 export const noApRoom = (arch, areaM2, o = DEFAULTS) => o.none.includes(arch) && !(arch === 'storage' && areaM2 >= o.largeStorageM2);
 const LARGE = new Set(['auditorium', 'gym', 'cafeteria', 'concourse']);
 const CLUSTER = new Set(['office', 'ward', 'hotel_room']); // small rooms of these types share one AP per cluster of neighbours (hallway-mounted), up to the office area budget
@@ -100,6 +103,14 @@ export function placeAps(rooms, opts = {}) {
     const p = roomPolygon(r), arch = (r.archetype || 'other').toLowerCase(); if (!p || p.length < 3) { skipped.push({ room: r.name, why: 'no geometry' }); continue; }
     const a = area(p), floor = r.floor ?? 1, push = (pts, why) => pts.forEach((q, i) => aps.push({ floor, room: r.name, archetype: arch, outdoor: false, model: o.apModels.indoor, x: +q[0].toFixed(2), y: +q[1].toFixed(2), z: (floor - 1) * o.floorHeightM + o.mountHeightM, why: pts.length > 1 ? `${why} (${i + 1}/${pts.length})` : why }));
     if (noApRoom(arch, a, o)) { skipped.push({ room: r.name, why: `${arch}: no AP by rule` }); continue; }
+    if (r.seating && o.directional?.[arch]) { // a stand: from above its back row, each at its own patch of seats
+      const clients = roomClients(r), m = standMounts(r, Math.max(1, Math.ceil(clients / o.clientsPerAp)), { aboveM: r.seating.mountM ?? o.standMountM });
+      m.forEach(({ pos, target, throwM, patchM }, i) => { const name = o.standAntennas.find((k) => 2 * throwM * Math.tan((ANTENNAS[k].hBeamDeg * Math.PI) / 360) >= patchM) ?? o.standAntennas.at(-1), preset = ANTENNAS[name], at = pos.map((v) => +v.toFixed(2)), to = target.map((v) => +v.toFixed(2)), d = aim(at, [to[0], to[2]], { clientHeightM: to[1], aimDistM: Math.hypot(to[0] - at[0], to[2] - at[2]) });
+        aps.push({ floor, room: r.name, archetype: arch, outdoor: true, model: o.apModels.outdoor, mount: 'stand', x: at[0], y: at[2], z: at[1], target: to, antenna: { ...preset, preset: name, azimuthDeg: d.azimuthDeg, tiltDeg: d.tiltDeg },
+          why: `${r.seating.seats} seats, ${clients} devices online / ${o.clientsPerAp} per AP: ${name} (${preset.hBeamDeg}x${preset.vBeamDeg} deg, ${preset.gainDbi} dBi, generic) ${r.seating.mountM ? 'under the roof, over' : 'above'} the back row, aimed at its own seats, ${i + 1}/${m.length}` }); });
+      continue;
+    }
+    if (o.outdoor.includes(arch) && r.clients === 0) { skipped.push({ room: r.name, why: `${arch}: no devices expected` }); continue; }
     if (o.outdoor.includes(arch) && o.directional?.[arch]) {
       // Perimeter poles every directionalSpacingM, each aimed at the area's centroid with a down-tilt toward the middle distance;
       // enough units to carry the clients at clientsPerAp. Antenna figures are generic presets (antenna.mjs), not a vendor datasheet.

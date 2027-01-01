@@ -1,7 +1,7 @@
 // Pure rule engine for the campus design. Same code runs in the browser and in node tests.
 // Every rule returns {id, title, status: 'pass'|'warn'|'fail'|'info', detail, offenders: [deviceId]}.
-import { apLevels, assignChannels, safeChannels, DEFAULT_RF, CCA, POOLS, CLIENT_HEIGHT_M } from '../../engine/src/rf.mjs';
-import { regionOf } from '../../engine/src/dfs.mjs';
+import { apLevels, usesDfs, assignChannels, safeChannels, apTxDbm, peakGain, AP_GAIN, DEFAULT_RF, CCA, POOLS, CLIENT_HEIGHT_M } from '../../engine/src/rf.mjs';
+import { regionOf, maxTxDbm } from '../../engine/src/dfs.mjs';
 import { DEFAULT_REQ } from './heatmap.js';
 import { primaryCoverage } from './coverage-check.js';
 export const LIMITS = {
@@ -44,6 +44,16 @@ export function failoverLoad(m, lost) {
   }
   return load;
 }
+// The most a profile may send at 5 GHz, dBm: room cells stay quiet for their neighbours; a narrow antenna aimed down at a stand may match the phones it hears.
+export const maxTx = (p) => (p.aimed ? DEFAULT_RF.clientTx : 10);
+// Access points over the US limit for their 5 GHz channel, and how many have an antenna or a power that can reach it: [{ id, ch, tx, gain, max }].
+export function overUsLimit(m, aps, settings, lvl) {
+  const { region, assumed } = regionOf(m, settings.region); if (region !== 'US') return null;
+  const list = aps.map((a) => { const p = peakGain(a), gain = (typeof p === 'object' ? p?.['5'] : p) ?? AP_GAIN['5']; return { id: a.id, gain, tx: apTxDbm(a, m, '5') + settings.power }; }), near = list.filter((x) => x.gain > 6 || x.tx > 24);
+  if (!near.length) return null; const ch = assignChannels(aps, settings, m, lvl);
+  return { assumed, count: near.length, over: near.map((x) => ({ ...x, ch: ch.get(x.id) })).filter((x) => x.ch != null).map((x) => ({ ...x, max: maxTxDbm(region, x.ch, settings.width, x.gain) })).filter((x) => x.tx > x.max + 1e-9) };
+}
+export const w1 = (x) => Math.round(x * 10) / 10; // watts to 0.1: fractional device draw would otherwise print as 408.5999999999998
 export function runRules(m, { rf, primary = DEFAULT_REQ.primary, clientH = CLIENT_HEIGHT_M, scenario } = {}) {
   const settings = { ...DEFAULT_RF, ...rf };
   const rfLabel = scenario || (rf ? 'active RF settings' : 'default RF settings');
@@ -52,7 +62,6 @@ export function runRules(m, { rf, primary = DEFAULT_REQ.primary, clientH = CLIEN
   const aps = m.devices.filter((d) => d.type === 'ap');
 
   const draw = (s) => poeDraw(m, s);
-  const w1 = (x) => Math.round(x * 10) / 10; // watts to 0.1: fractional device draw would otherwise print as 408.5999999999998
   const poe = switches.filter((s) => draw(s) > s.watts_budget * LIMITS.poePct);
   const worstSw = switches.slice().sort((a, b) => draw(b) / b.watts_budget - draw(a) / a.watts_budget)[0];
   out.push(res('poe', 'PoE budget under 90% per access switch', poe.map((s) => s.id), 'pass',
@@ -70,11 +79,19 @@ export function runRules(m, { rf, primary = DEFAULT_REQ.primary, clientH = CLIEN
   out.push(res('ports', 'At least 6 spare ports (25%) per access switch', ports.map((s) => s.id), 'pass',
     ports.length ? 'a closet has fewer than 6 spare ports of 24' : 'every access switch keeps 6 or more spare ports'));
 
+  const holder = new Map(), clash = []; // two devices recorded on one port: one of the two cables has nowhere to go
+  for (const d of m.devices) {
+    const sw = d.closet ?? m.links.find((l) => l.a === d.id && l.kind === 'cable' && l.role !== 'standby')?.b; if (d.port == null || !sw) continue;
+    const k = `${sw} port ${d.port}`, first = holder.get(k); if (first) clash.push({ id: d.id, text: `${k}: ${first} and ${d.id}` }); else holder.set(k, d.id);
+  }
+  out.push(res('portclash', 'Every cabled device has its own switch port', clash.map((c) => c.id), 'pass',
+    clash.length ? `${clash.length} device(s) share a port that is already taken: ${clash.slice(0, 3).map((c) => c.text).join('; ')}${clash.length > 3 ? '; ...' : ''}` : 'no port is used twice'));
+
   const cableRuns = (x) => x.links.filter((l) => l.kind === 'cable');
   const long = m.links.filter((l) => l.kind === 'cable' && cableLength(m, l) > LIMITS.cableMax);
   const near = m.links.filter((l) => l.kind === 'cable' && cableLength(m, l) > LIMITS.cableWarn && cableLength(m, l) <= LIMITS.cableMax);
   out.push(res('cable', 'Cat6A runs 90 m or less (6 m slack added)', long.map((l) => l.a), near.length ? 'warn' : 'pass',
-    long.length ? `${long.length} run(s) over 90 m` : near.length ? `${near.length} run(s) over 80 m` : cableRuns(m).length ? 'longest run: ' + Math.round(Math.max(...cableRuns(m).map((l) => cableLength(m, l)))) + ' m' : 'no cable runs yet (no APs placed)'));
+    long.length ? `${long.length} run(s) over 90 m` : near.length ? `${near.length} run(s) over 80 m` : cableRuns(m).length ? 'longest run: ' + Math.ceil(Math.max(...cableRuns(m).map((l) => cableLength(m, l)))) + ' m' : 'no cable runs yet (no APs placed)'));
 
   const single = switches.filter((s) => m.links.filter((l) => l.kind === 'fiber' && l.a === s.id).length < 2);
   out.push(res('uplinks', 'Two uplinks per access switch', single.map((s) => s.id), 'pass',
@@ -90,10 +107,15 @@ export function runRules(m, { rf, primary = DEFAULT_REQ.primary, clientH = CLIEN
   // (mean level, selected wall/floor loss and power). Then the channel supply: can the groups get distinct channels?
   const lvl = apLevels(aps, settings, m), bad = [], pairs = [];
   aps.forEach((a, i) => aps.forEach((b, j) => { if (j > i && a.campus === b.campus && a.group === b.group && Math.max(lvl[i][j], lvl[j][i]) >= CCA) { bad.push(a.id, b.id); pairs.push(`${a.id}/${b.id} ${Math.round(Math.max(lvl[i][j], lvl[j][i]))} dBm`); } }));
-  if (settings.dfs) { // only when the design may use radar channels: does each access point on one have somewhere to go?
+  if (usesDfs(settings, m)) { // only when the design may use radar channels: does each access point on one have somewhere to go?
     const ch = assignChannels(aps, settings, m, lvl), safe = safeChannels(aps, ch, settings, lvl, regionOf(m, settings.region).region), stuck = [...safe].filter(([, c]) => c == null).map(([id]) => id);
     out.push(res('dfs', 'Every access point on a DFS channel has a channel to move to if it hears radar', stuck, 'pass', stuck.length ? `${stuck.length} of ${safe.size} would go off the air` : `${safe.size} of ${aps.length} access points use DFS channels, each with a safe channel (${rfLabel})`));
   }
+  const us = overUsLimit(m, aps, settings, lvl); // only when an antenna over 6 dBi or a high power makes the limit matter
+  if (us) { const d1 = (x) => Math.round(x * 10) / 10, n = us.over.length;
+    out.push(res('us-power', '5 GHz power with the antenna stays within the US limit for its channel', us.over.map((x) => x.id), 'pass',
+      (n ? `${n} over: ${us.over.slice(0, 3).map((x) => `${x.id} sends ${d1(x.tx)} dBm into ${d1(x.gain)} dBi on channel ${x.ch}, limit ${d1(x.max)} dBm`).join('; ')}${n > 3 ? '; ...' : ''}` : `${us.count} access point(s) with an antenna over 6 dBi or more than 24 dBm checked`)
+      + `. Based on 47 CFR 15.407${us.assumed ? ', US assumed because the site has no country set' : ''}; a planning check, not a compliance test (${rfLabel})`)); }
   const nGroups = new Set(aps.map((a) => a.group)).size, fits = [[20, false], [20, true], [40, false], [40, true]].filter(([w, d]) => POOLS[w].std.length + (d ? POOLS[w].dfs.length : 0) >= nGroups).map(([w, d]) => `${w} MHz${d ? ' with DFS' : ''}`);
   out.push(res('reuse', `No two APs in one reuse group hear each other above ${CCA} dBm (engine contention test)`, [...new Set(bad)], 'pass',
     (bad.length ? `${pairs.length} same-group pair(s) above carrier sense, they will take turns on air: ${pairs.slice(0, 3).join('; ')}${pairs.length > 3 ? '; ...' : ''}`
@@ -101,9 +123,9 @@ export function runRules(m, { rf, primary = DEFAULT_REQ.primary, clientH = CLIEN
 
   // Coverage: the Plan view's primary requirement at 5 GHz, judged room by room so one uncovered room cannot hide in a site-wide average.
   // A room is flagged when most of it (more than half its floor area) falls short. A warning, not a failure: the levels are predictions.
-  // Lift and riser shafts are left out, nobody works in them.
+  // Lift and riser shafts are left out, nobody works in them, and so is an outdoor area marked as having no devices (a pitch, a car park without Wi-Fi).
   const need = primary, cov = aps.length ? primaryCoverage(m, { target: need, rf: settings, clientH }).filter((f) => f.cells) : [], pc = (x) => `${Math.floor(x + 1e-9)}%`;
-  const thin = cov.flatMap((f) => f.rooms.filter((r) => r.archetype !== 'shaft' && r.pct < 50).map((r) => ({ ...r, floor: f }))).sort((a, b) => a.pct - b.pct), low = cov.slice().sort((a, b) => a.pct - b.pct)[0];
+  const thin = cov.flatMap((f) => f.rooms.filter((r) => r.archetype !== 'shaft' && !r.idle && r.pct < 50).map((r) => ({ ...r, floor: f }))).sort((a, b) => a.pct - b.pct), low = cov.slice().sort((a, b) => a.pct - b.pct)[0];
   const lowest = low ? `lowest floor ${low.key} at ${pc(low.pct)} of its area` : '';
   out.push(res('coverage', `Predicted 5 GHz signal reaches ${need} dBm in most of every room`, thin.map((r) => `room:${r.floor.key} ${r.name}`), low ? 'pass' : 'info',
     !low ? 'nothing to predict yet: it needs rooms and access points'
@@ -136,10 +158,10 @@ export function runRules(m, { rf, primary = DEFAULT_REQ.primary, clientH = CLIEN
   out.push(res('widths', 'Widths favour reuse: 20 MHz on 2.4 and 5 GHz, 40 MHz or less on 6 GHz', wide, 'pass',
     (wide.length ? 'wider channels leave fewer channels to alternate between rooms' : '20 MHz on 2.4 and 5 GHz, 40 MHz on 6 GHz') + ` (design profiles; ${rfLabel}: ${settings.width} MHz on 5 GHz)`, !wideDesign));
 
-  const loud = Object.entries(m.radio || {}).filter(([, p]) => p['5'].tx > 10 || p['6'].tx > 10 || p['5'].tx < 5 || p['2.4'].tx > p['5'].tx - 6).map(([k]) => 'profile:' + k);
+  const loud = Object.entries(m.radio || {}).filter(([, p]) => p['5'].tx > maxTx(p) || p['6'].tx > 10 || p['5'].tx < 5 || p['2.4'].tx > p['5'].tx - 6).map(([k]) => 'profile:' + k);
   const loudDesign = loud.length > 0;
   if (rf && settings.power) for (const [k, p] of Object.entries(m.radio || {})) {
-    if (p['5'].tx + settings.power > 10 || p['5'].tx + settings.power < 5 || p['6'].tx + settings.power > 10) loud.push(`scenario:${k}`);
+    if (p['5'].tx + settings.power > maxTx(p) || p['5'].tx + settings.power < 5 || p['6'].tx + settings.power > 10) loud.push(`scenario:${k}`);
   }
   out.push(res('power', 'Tx power 5 to 10 dBm at 5 and 6 GHz, 2.4 GHz at least 6 dB lower', loud, 'pass',
     (loud.length ? 'loud cells reach second-ring neighbours that share a channel; quiet ones leave holes' : 'within the design targets; tune in the pilot room') + ` (design profiles; ${rfLabel}: ${settings.power} dB power offset)`, !loudDesign));
@@ -185,3 +207,8 @@ export const FAULTS = {
   longrun: { label: 'Mount an AP far from its closet', apply(m) {
     const aps = m.devices.filter((d) => d.type === 'ap'); const a = aps.filter((d) => d.building === 'C')[0] || aps[aps.length - 1]; a.pos = [a.pos[0] - 62, a.pos[1], a.pos[2] + 30]; } },
 };
+// The design with one fault in it, as a copy so that Undo can go back; null when the fault does not apply (the devices or SSID it breaks are not in this design, or it is already broken).
+export function withFault(model, key) {
+  const m = structuredClone(model); try { FAULTS[key].apply(m); } catch { return null; }
+  return JSON.stringify(m) === JSON.stringify(model) ? null : m;
+}

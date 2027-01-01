@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseDxf, toMetres, unitSanity, sniffCad, cleanMtext, DxfError } from '../src/dxf.mjs';
-import { guessLayer, cadWalls, cadRooms, cadTexts, makeFrame, toPx, fromPx } from '../src/cad.mjs';
+import { guessLayer, cadWalls, cadRooms, cadTexts, makeFrame, mainArea, inArea, skippedCurves, noWallsNote, keepRoomEdits, toPx, fromPx } from '../src/cad.mjs';
 import { nameRoomsFromText } from '../src/names.mjs';
-import { sampleDxf } from './fixtures-dxf.mjs';
+import { sampleDxf, tinyDxf } from './fixtures-dxf.mjs';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 const enc = (s) => new TextEncoder().encode(s);
@@ -91,4 +91,78 @@ test('unit sanity: flags a drawing that is implausibly small or large in metres'
   assert.match(unitSanity(prims, 0.0001) ?? '', /only/);
   assert.match(unitSanity(prims, 1) ?? '', /check the units/);
   assert.equal(unitSanity([], 1), null);
+});
+
+const wallLine = (x1, y1, x2, y2, ...more) => [0, 'LINE', 8, 'A-WALL', 10, x1, 20, y1, 11, x2, 21, y2, ...more];
+const WALL = [{ name: 'A-WALL', role: 'wall', include: true }];
+
+test('a drawing with 150,000 points does not run out of stack', () => {
+  const prims = Array.from({ length: 75000 }, (_, i) => ({ pts: [[i % 300, 0], [i % 300, 200]] }));
+  assert.equal(unitSanity(prims, 0.1), null);
+});
+
+test('US survey feet are feet, not inches', () => {
+  const d = parseDxf(tinyDxf(wallLine(0, 0, 500, 0), { insunits: 21 }));
+  near(d.unitM * 500, 152.4003, 1e-3, '500 ft'); assert.match(d.unitSource, /US survey feet/);
+});
+
+test('what is not read is counted and named, with its layer', () => {
+  const d = parseDxf(tinyDxf([...wallLine(0, 0, 5000, 0), 0, 'MLINE', 8, 'A-WALL', 0, 'MLINE', 8, 'A-WALL', 0, 'SPLINE', 8, 'S-WALL', 0, 'ELLIPSE', 8, '0', 0, 'VIEWPORT', 8, '0',
+    0, 'INSERT', 8, 'A-AREA-IDEN', 66, 1, 2, 'TAG', 10, 0, 20, 0, 0, 'ATTRIB', 8, 'A-AREA-IDEN', 1, 'Room 7', 0, 'SEQEND']));
+  const note = d.warnings.find((w) => w.startsWith('Not read'));
+  for (const part of ['2 MLINE on A-WALL', '1 SPLINE on S-WALL', '1 ELLIPSE on 0', '1 ATTRIB']) assert.ok(note?.includes(part), `${part} in: ${note}`);
+  assert.ok(!note.includes('VIEWPORT')); assert.deepEqual(parseDxf(sampleDxf()).warnings, []);
+});
+
+test('arcs on a wall layer are named; door swings are not', () => {
+  const { prims, layers } = model(); assert.equal(skippedCurves(prims, layers), null);
+  assert.match(skippedCurves([...prims, { kind: 'arc', layer: 'A-WALL', pts: [[0, 0], [1, 1]] }], layers), /1 curve on A-WALL/);
+});
+
+test('a file that stops early says so', () => {
+  const warned = (s) => parseDxf(s).warnings.some((w) => /stops early/.test(w));
+  assert.equal(warned(tinyDxf(wallLine(0, 0, 5000, 0), { eof: false })), true); assert.equal(warned(tinyDxf(wallLine(0, 0, 5000, 0))), false);
+});
+
+test('a block mirrored with a negative x scale is mirrored, not turned', () => {
+  const d = parseDxf(tinyDxf([0, 'INSERT', 8, 'A-WALL', 2, 'B', 10, 0, 20, 0, 41, -1], { blocks: [0, 'BLOCK', 2, 'B', 10, 0, 20, 0, ...wallLine(0, 0, 1000, 500), 0, 'ENDBLK'] }));
+  assert.deepEqual(d.prims[0].pts.map((p) => p.map(Math.round)), [[0, 0], [-1000, 500]]);
+});
+
+test('parts seen from behind (extrusion 0, 0, -1) land on the right side', () => {
+  const back = [210, 0, 220, 0, 230, -1], blocks = [0, 'BLOCK', 2, 'B', 10, 0, 20, 0, ...wallLine(0, 0, 1000, 500), 0, 'ENDBLK'], pts = (e) => parseDxf(tinyDxf(e, { blocks })).prims[0].pts.map((p) => p.map((v) => Math.round(v) + 0));
+  assert.deepEqual(pts([0, 'LWPOLYLINE', 8, 'A-WALL', 90, 2, 70, 0, 10, 100, 20, 0, 10, 900, 20, 50, ...back]), [[-100, 0], [-900, 50]]);
+  assert.deepEqual(pts([0, 'INSERT', 8, 'A-WALL', 2, 'B', 10, 200, 20, 0, ...back]), [[-200, 0], [-1200, 500]]);
+  assert.deepEqual(pts(wallLine(100, 0, 900, 50, ...back)), [[100, 0], [900, 50]], 'a LINE is in world coordinates whatever its extrusion');
+});
+
+test('a wall drawn with a width keeps its thickness in a scaled block', () => {
+  const d = parseDxf(tinyDxf([0, 'INSERT', 8, 'A-WALL', 2, 'B', 10, 0, 20, 0, 41, 1000, 42, 1000], { blocks: [0, 'BLOCK', 2, 'B', 10, 0, 20, 0, 0, 'LWPOLYLINE', 8, 'A-WALL', 90, 2, 70, 0, 43, 0.2, 10, 0, 20, 0, 10, 5, 20, 0, 0, 'ENDBLK'] }));
+  near(cadWalls(toMetres(d, d.unitM), WALL)[0].thicknessM, 0.2, 1e-9, 'thickness in m');
+});
+
+test('the printed sheet is not part of the building, unless it is all there is', () => {
+  const border = wallLine(0, 0, 420, 0, 67, 1), d = parseDxf(tinyDxf([...wallLine(0, 0, 5000, 0), ...border]));
+  assert.equal(d.prims.length, 1); assert.match(d.warnings.join(), /1 item of the printed sheet/); assert.equal(parseDxf(tinyDxf(border)).prims.length, 1);
+});
+
+test('one point far away does not shrink the plan; a building in several parts stays whole', () => {
+  const at = (x, n = 12) => Array.from({ length: n }, (_, i) => ({ kind: 'line', layer: 'A-WALL', pts: [[x + i * 3, 5e6], [x + i * 3, 5e6 + 20]] })), far = { kind: 'line', layer: 'DEFPOINTS', pts: [[0, 0], [0, 1]] };
+  const keep = (prims) => inArea(prims, mainArea(prims, WALL));
+  assert.ok(makeFrame([...at(4e5), far]).res > 1000, 'the whole extent: 1 px is over a kilometre');
+  assert.equal(keep([...at(4e5), far]).length, 12); assert.equal(makeFrame(keep([...at(4e5), far])).res, 0.02);
+  assert.equal(keep([...at(4e5), { ...far, layer: 'A-WALL' }]).length, 12, 'also when the point is on the wall layer');
+  assert.equal(keep([...at(4e5), ...at(4e5 + 2000)]).length, 24, 'two halves of a campus, 2 km apart');
+  const mm = at(4e5).map((p) => ({ ...p, pts: p.pts.map(([x, y]) => [x * 1000, y * 1000]) })); assert.equal(keep(mm).length, 12, 'millimetres read as metres');
+});
+
+test('rebuilt rooms keep typed names and chosen types, not the names a drawing gave', () => {
+  const box = (x) => [[x, 0], [x + 10, 0], [x + 10, 10], [x, 10]], L = [[30, 0], [60, 0], [60, 4], [34, 4], [34, 30], [30, 30]];
+  const old = [{ name: 'Band', nameSource: 'user', archetype: 'auditorium', polygon: box(0) }, { name: 'From text', nameSource: 'cad-text', archetype: 'other', polygon: box(10) }, { name: 'Corridor', nameSource: 'user', archetype: 'corridor', polygon: L }];
+  const now = [box(0.5), box(10), L, box(90)].map((polygon, i) => ({ name: `Room ${i + 1}`, archetype: 'other', polygon }));
+  assert.deepEqual(keepRoomEdits(now, old).map((r) => [r.name, r.archetype]), [['Band', 'auditorium'], ['Room 2', 'other'], ['Corridor', 'corridor'], ['Room 4', 'other']]);
+});
+
+test('no walls found: each kind of file gets a next step', () => {
+  assert.match(noWallsNote('dxf'), /No walls were found.*role of the layer/); assert.match(noWallsNote('ifc'), /another storey/); assert.match(noWallsNote('pdf'), /ink threshold/);
 });

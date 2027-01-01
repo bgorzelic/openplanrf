@@ -1,0 +1,406 @@
+{
+ "rooms": 83,
+ "walls": 109,
+ "devices": {
+  "access-switch": 8,
+  "ap": 72,
+  "cloud": 1,
+  "core-switch": 2,
+  "firewall": 3,
+  "gateway": 1,
+  "isp": 3,
+  "pdu": 1
+ },
+ "links": {
+  "cable": 72,
+  "fiber": 19,
+  "ha": 1,
+  "mgmt": 3,
+  "vpn": 1,
+  "wan": 4
+ },
+ "coverage": [
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "bands": {
+    "5": {
+     "primary": 99.7,
+     "secondary": 96,
+     "snr": 100,
+     "cochannel": 100,
+     "all": 95.7,
+     "locate": 35.5
+    },
+    "6": {
+     "primary": 98.5,
+     "secondary": 88.2,
+     "snr": 97.8,
+     "cochannel": 100,
+     "all": 86.7,
+     "locate": 35.5
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 100,
+     "snr": 100,
+     "cochannel": 28.5,
+     "all": 28.5,
+     "locate": 35.5
+    }
+   }
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "bands": {
+    "5": {
+     "primary": 99.7,
+     "secondary": 98.2,
+     "snr": 100,
+     "cochannel": 92.1,
+     "all": 90,
+     "locate": 35.5
+    },
+    "6": {
+     "primary": 98.5,
+     "secondary": 95.6,
+     "snr": 97.8,
+     "cochannel": 100,
+     "all": 94,
+     "locate": 35.5
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 100,
+     "snr": 100,
+     "cochannel": 11.6,
+     "all": 11.6,
+     "locate": 35.5
+    }
+   }
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 3,
+   "bands": {
+    "5": {
+     "primary": 99.7,
+     "secondary": 98.2,
+     "snr": 100,
+     "cochannel": 100,
+     "all": 97.9,
+     "locate": 35.5
+    },
+    "6": {
+     "primary": 98.5,
+     "secondary": 95.6,
+     "snr": 97.8,
+     "cochannel": 100,
+     "all": 94,
+     "locate": 35.5
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 100,
+     "snr": 100,
+     "cochannel": 17.7,
+     "all": 17.7,
+     "locate": 35.5
+    }
+   }
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 1,
+   "bands": {
+    "5": {
+     "primary": 97.1,
+     "secondary": 86,
+     "snr": 98.9,
+     "cochannel": 100,
+     "all": 85,
+     "locate": 48.2
+    },
+    "6": {
+     "primary": 93.8,
+     "secondary": 79.2,
+     "snr": 91.8,
+     "cochannel": 100,
+     "all": 77.3,
+     "locate": 46.4
+    },
+    "2.4": {
+     "primary": 99.9,
+     "secondary": 94,
+     "snr": 100,
+     "cochannel": 37.7,
+     "all": 31.6,
+     "locate": 50.3
+    }
+   }
+  },
+  {
+   "campus": "N",
+   "building": "B",
+   "floor": 2,
+   "bands": {
+    "5": {
+     "primary": 99.7,
+     "secondary": 98.3,
+     "snr": 100,
+     "cochannel": 100,
+     "all": 98.1,
+     "locate": 35.5
+    },
+    "6": {
+     "primary": 98.5,
+     "secondary": 96.1,
+     "snr": 97.8,
+     "cochannel": 100,
+     "all": 94.6,
+     "locate": 35.5
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 100,
+     "snr": 100,
+     "cochannel": 35.5,
+     "all": 35.5,
+     "locate": 35.5
+    }
+   }
+  },
+  {
+   "campus": "N",
+   "building": "C",
+   "floor": 1,
+   "bands": {
+    "5": {
+     "primary": 99.6,
+     "secondary": 90.9,
+     "snr": 100,
+     "cochannel": 100,
+     "all": 90.8,
+     "locate": 64.6
+    },
+    "6": {
+     "primary": 98.7,
+     "secondary": 82.6,
+     "snr": 94.7,
+     "cochannel": 100,
+     "all": 78.9,
+     "locate": 64.6
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 98,
+     "snr": 100,
+     "cochannel": 23.7,
+     "all": 22.2,
+     "locate": 64.6
+    }
+   }
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 1,
+   "bands": {
+    "5": {
+     "primary": 99.6,
+     "secondary": 94.9,
+     "snr": 100,
+     "cochannel": 100,
+     "all": 94.6,
+     "locate": 33.7
+    },
+    "6": {
+     "primary": 98.1,
+     "secondary": 85.1,
+     "snr": 97.2,
+     "cochannel": 100,
+     "all": 83.2,
+     "locate": 33.7
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 100,
+     "snr": 100,
+     "cochannel": 50.5,
+     "all": 50.5,
+     "locate": 33.7
+    }
+   }
+  },
+  {
+   "campus": "S",
+   "building": "D",
+   "floor": 2,
+   "bands": {
+    "5": {
+     "primary": 99.6,
+     "secondary": 97.7,
+     "snr": 100,
+     "cochannel": 100,
+     "all": 97.4,
+     "locate": 33.7
+    },
+    "6": {
+     "primary": 98.1,
+     "secondary": 94.4,
+     "snr": 97.2,
+     "cochannel": 100,
+     "all": 92.5,
+     "locate": 33.7
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 100,
+     "snr": 100,
+     "cochannel": 47.9,
+     "all": 47.9,
+     "locate": 33.7
+    }
+   }
+  }
+ ],
+ "channels5": {
+  "36": 12,
+  "40": 2,
+  "44": 13,
+  "48": 4,
+  "149": 12,
+  "153": 2,
+  "157": 13,
+  "161": 1,
+  "165": 13
+ },
+ "radio": {
+  "ok": 50,
+  "warn": 18,
+  "fail": 4,
+  "medianSinrDb": 31.7
+ },
+ "accessPoints": {
+  "N-A1-AP-01": "A101 @ 4, 5.5 m, ch 165, edge -58.7 dBm",
+  "N-A1-AP-02": "A102 @ 12, 5.5 m, ch 36, edge -58.7 dBm",
+  "N-A1-AP-03": "A103 @ 20, 5.5 m, ch 157, edge -58.7 dBm",
+  "N-A1-AP-04": "A104 @ 28, 5.5 m, ch 44, edge -58.7 dBm",
+  "N-A1-AP-05": "A111 @ 4, 13.5 m, ch 157, edge -58.7 dBm",
+  "N-A1-AP-06": "A112 @ 12, 13.5 m, ch 149, edge -58.7 dBm",
+  "N-A1-AP-07": "A113 @ 20, 13.5 m, ch 165, edge -58.7 dBm",
+  "N-A1-AP-08": "A114 @ 28, 13.5 m, ch 36, edge -58.7 dBm",
+  "N-A1-AP-09": "A1 corridor @ 35.5, 10.4 m, ch 149, edge -80.4 dBm",
+  "N-A2-AP-10": "A201 @ 4, 5.5 m, ch 157, edge -58.7 dBm",
+  "N-A2-AP-11": "A202 @ 12, 5.5 m, ch 44, edge -58.7 dBm",
+  "N-A2-AP-12": "A203 @ 20, 5.5 m, ch 149, edge -58.7 dBm",
+  "N-A2-AP-13": "A204 @ 28, 5.5 m, ch 36, edge -58.7 dBm",
+  "N-A2-AP-14": "A211 @ 4, 13.5 m, ch 165, edge -58.7 dBm",
+  "N-A2-AP-15": "A212 @ 12, 13.5 m, ch 36, edge -58.7 dBm",
+  "N-A2-AP-16": "A213 @ 20, 13.5 m, ch 157, edge -58.7 dBm",
+  "N-A2-AP-17": "A214 @ 28, 13.5 m, ch 44, edge -58.7 dBm",
+  "N-A2-AP-18": "A2 corridor @ 35.5, 10.4 m, ch 165, edge -80.4 dBm",
+  "N-A3-AP-19": "A301 @ 4, 5.5 m, ch 165, edge -58.7 dBm",
+  "N-A3-AP-20": "A302 @ 12, 5.5 m, ch 36, edge -58.7 dBm",
+  "N-A3-AP-21": "A303 @ 20, 5.5 m, ch 157, edge -58.7 dBm",
+  "N-A3-AP-22": "A304 @ 28, 5.5 m, ch 44, edge -58.7 dBm",
+  "N-A3-AP-23": "A311 @ 4, 13.5 m, ch 157, edge -58.7 dBm",
+  "N-A3-AP-24": "A312 @ 12, 13.5 m, ch 149, edge -58.7 dBm",
+  "N-A3-AP-25": "A313 @ 20, 13.5 m, ch 165, edge -58.7 dBm",
+  "N-A3-AP-26": "A314 @ 28, 13.5 m, ch 36, edge -58.7 dBm",
+  "N-A3-AP-27": "A3 corridor @ 35.5, 10.4 m, ch 149, edge -80.4 dBm",
+  "N-B1-AP-28": "Cafeteria @ 48.7, 4 m, ch 44, edge -56.8 dBm",
+  "N-B1-AP-29": "Cafeteria @ 54, 4 m, ch 36, edge -57.2 dBm",
+  "N-B1-AP-30": "Cafeteria @ 59.3, 4 m, ch 149, edge -56.8 dBm",
+  "N-B1-AP-31": "Library @ 64.7, 4 m, ch 157, edge -56.8 dBm",
+  "N-B1-AP-32": "Library @ 70, 4 m, ch 165, edge -57.2 dBm",
+  "N-B1-AP-33": "Library @ 75.3, 4 m, ch 48, edge -56.8 dBm",
+  "N-B1-AP-34": "Admin @ 50, 15 m, ch 157, edge -56.5 dBm",
+  "N-B1-AP-35": "Front office @ 58, 15 m, ch 48, edge -56.5 dBm",
+  "N-B1-AP-36": "Nurse @ 66, 15 m, ch 44, edge -56.5 dBm",
+  "N-B1-AP-37": "B1 corridor @ 81.5, 10.4 m, ch 36, edge -80.4 dBm",
+  "N-B2-AP-38": "B201 @ 50, 5.5 m, ch 157, edge -58.7 dBm",
+  "N-B2-AP-39": "B202 @ 58, 5.5 m, ch 165, edge -58.7 dBm",
+  "N-B2-AP-40": "B203 @ 66, 5.5 m, ch 44, edge -58.7 dBm",
+  "N-B2-AP-41": "B204 @ 74, 5.5 m, ch 149, edge -58.7 dBm",
+  "N-B2-AP-42": "B211 @ 50, 13.5 m, ch 44, edge -58.7 dBm",
+  "N-B2-AP-43": "B212 @ 58, 13.5 m, ch 149, edge -58.7 dBm",
+  "N-B2-AP-44": "B213 @ 66, 13.5 m, ch 157, edge -58.7 dBm",
+  "N-B2-AP-45": "B214 @ 74, 13.5 m, ch 36, edge -58.7 dBm",
+  "N-B2-AP-46": "B2 corridor @ 81.5, 10.4 m, ch 165, edge -80.4 dBm",
+  "N-C1-AP-47": "Gym @ 6, 38.8 m, ch 153, edge -65.8 dBm",
+  "N-C1-AP-48": "Gym @ 18, 38.8 m, ch 149, edge -65.8 dBm",
+  "N-C1-AP-49": "Gym @ 6, 48.3 m, ch 40, edge -65.8 dBm",
+  "N-C1-AP-50": "Gym @ 18, 48.3 m, ch 157, edge -65.8 dBm",
+  "N-C1-AP-51": "Auditorium @ 24.6, 37.2 m, ch 44, edge -63.4 dBm",
+  "N-C1-AP-52": "Auditorium @ 24.6, 43.5 m, ch 36, edge -66.1 dBm",
+  "N-C1-AP-53": "Auditorium @ 24.6, 49.8 m, ch 165, edge -66 dBm",
+  "N-C1-AP-54": "Auditorium @ 39.4, 38.8 m, ch 40, edge -64.2 dBm",
+  "N-C1-AP-55": "Auditorium @ 39.4, 48.3 m, ch 161, edge -66.7 dBm",
+  "N-C1-AP-56": "Auditorium @ 32, 38.8 m, ch 48, edge -65.4 dBm",
+  "N-C1-AP-57": "Event lobby @ 13, 55 m, ch 48, edge -67.3 dBm",
+  "N-C1-AP-58": "Event restrooms @ 31, 55 m, ch 153, edge -56.1 dBm",
+  "S-D1-AP-59": "D101 @ 154, 25.5 m, ch 165, edge -58.7 dBm",
+  "S-D1-AP-60": "D102 @ 162, 25.5 m, ch 149, edge -58.7 dBm",
+  "S-D1-AP-61": "D103 @ 170, 25.5 m, ch 44, edge -58.7 dBm",
+  "S-D1-AP-62": "D111 @ 154, 33.5 m, ch 44, edge -58.7 dBm",
+  "S-D1-AP-63": "D112 @ 162, 33.5 m, ch 157, edge -58.7 dBm",
+  "S-D1-AP-64": "D113 @ 170, 33.5 m, ch 36, edge -58.7 dBm",
+  "S-D1-AP-65": "D1 corridor @ 177.5, 30.4 m, ch 165, edge -77 dBm",
+  "S-D2-AP-66": "D201 @ 154, 25.5 m, ch 44, edge -58.7 dBm",
+  "S-D2-AP-67": "D202 @ 162, 25.5 m, ch 36, edge -58.7 dBm",
+  "S-D2-AP-68": "D203 @ 170, 25.5 m, ch 157, edge -58.7 dBm",
+  "S-D2-AP-69": "D211 @ 154, 33.5 m, ch 149, edge -58.7 dBm",
+  "S-D2-AP-70": "D212 @ 162, 33.5 m, ch 165, edge -58.7 dBm",
+  "S-D2-AP-71": "D213 @ 170, 33.5 m, ch 44, edge -58.7 dBm",
+  "S-D2-AP-72": "D2 corridor @ 177.5, 30.4 m, ch 149, edge -77 dBm"
+ },
+ "checks": {
+  "poe": "pass",
+  "ports": "pass",
+  "portclash": "pass",
+  "cable": "pass",
+  "uplinks": "pass",
+  "ha": "pass",
+  "reuse": "pass",
+  "coverage": "pass",
+  "ip": "pass",
+  "ssid6": "pass",
+  "isolation": "pass",
+  "radius": "pass",
+  "widths": "pass",
+  "power": "pass",
+  "casting": "pass",
+  "vlans": "pass",
+  "names": "pass",
+  "ztp": "pass",
+  "accept": "info"
+ },
+ "bom": {
+  "ap:REF-AP": "72 each",
+  "switch:REF-ACCESS-24": "8 each",
+  "switch:REF-CORE-48": "2 each",
+  "uplink:fiber": "19 link",
+  "cable:runs": "72 run",
+  "cable:metres": "2058 m",
+  "cable:longest": "60 m",
+  "poe:N-A1-SW-01": "270 W",
+  "poe:N-A2-SW-01": "270 W",
+  "poe:N-A3-SW-01": "270 W",
+  "poe:N-B1-SW-01": "300 W",
+  "poe:N-B2-SW-01": "270 W",
+  "poe:N-C1-SW-01": "360 W",
+  "poe:S-D1-SW-01": "210 W",
+  "poe:S-D2-SW-01": "210 W",
+  "other:cloud:Dashboard (cloud)": "1 each",
+  "other:firewall:REF-FW": "3 each",
+  "other:gateway:REF-5G": "1 each",
+  "other:isp:circuit": "3 each",
+  "other:pdu:PDU": "1 each"
+ }
+}

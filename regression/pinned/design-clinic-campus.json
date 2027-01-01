@@ -1,0 +1,139 @@
+{
+ "rooms": 44,
+ "walls": 48,
+ "devices": {
+  "access-switch": 4,
+  "ap": 34,
+  "core-switch": 2,
+  "firewall": 1,
+  "isp": 1
+ },
+ "links": {
+  "cable": 34,
+  "fiber": 10,
+  "wan": 1
+ },
+ "coverage": [
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "bands": {
+    "5": {
+     "primary": 99.9,
+     "secondary": 97.7,
+     "snr": 100,
+     "cochannel": 99.6,
+     "all": 97.3,
+     "locate": 34.3
+    },
+    "6": {
+     "primary": 98.8,
+     "secondary": 95.1,
+     "snr": 96.8,
+     "cochannel": 100,
+     "all": 92.2,
+     "locate": 34.1
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 99.2,
+     "snr": 100,
+     "cochannel": 5.3,
+     "all": 4.5,
+     "locate": 34.8
+    }
+   }
+  }
+ ],
+ "channels5": {
+  "36": 4,
+  "40": 3,
+  "44": 6,
+  "48": 3,
+  "149": 6,
+  "153": 3,
+  "157": 4,
+  "161": 3,
+  "165": 2
+ },
+ "radio": {
+  "ok": 34,
+  "warn": 0,
+  "fail": 0,
+  "medianSinrDb": 38.9
+ },
+ "accessPoints": {
+  "N-A1-AP-01": "Procedure 1 @ 35, 20.5 m, ch 149, edge -52.7 dBm",
+  "N-A1-AP-02": "Procedure 2 @ 41, 20.5 m, ch 165, edge -52.7 dBm",
+  "N-A1-AP-03": "Ambulance entry @ 45.5, 20.5 m, ch 36, edge -50.3 dBm",
+  "N-A1-AP-04": "North corridor @ 16, 24.2 m, ch 149, edge -66.2 dBm",
+  "N-A1-AP-05": "North corridor @ 40, 24.2 m, ch 157, edge -66.2 dBm",
+  "N-A1-AP-06": "Lab @ 7.5, 27.9 m, ch 153, edge -53.6 dBm",
+  "N-A1-AP-07": "Nurse station @ 21, 27.9 m, ch 44, edge -58.3 dBm",
+  "N-A1-AP-08": "Provider workroom @ 38.5, 27.9 m, ch 149, edge -55.5 dBm",
+  "N-A1-AP-09": "South corridor @ 16, 31.6 m, ch 36, edge -66.2 dBm",
+  "N-A1-AP-10": "South corridor @ 40, 31.6 m, ch 44, edge -66.2 dBm",
+  "N-A1-AP-11": "Check-in hall @ 26.3, 35.3 m, ch 157, edge -50.1 dBm",
+  "N-A1-AP-12": "X-ray @ 35.5, 35.3 m, ch 40, edge -53.6 dBm",
+  "N-A1-AP-13": "Pharmacy @ 9.5, 42.9 m, ch 44, edge -59.9 dBm",
+  "N-A1-AP-14": "Billing @ 18.5, 40.3 m, ch 48, edge -53.6 dBm",
+  "N-A1-AP-15": "Reception @ 32, 39.4 m, ch 40, edge -63.9 dBm",
+  "N-A1-AP-16": "Waiting room @ 36, 44.5 m, ch 44, edge -61 dBm",
+  "N-A1-AP-17": "Waiting room @ 27, 44.5 m, ch 149, edge -59.4 dBm",
+  "N-A1-AP-18": "Community room @ 47, 42.9 m, ch 157, edge -59.3 dBm",
+  "N-A1-AP-19": "Healing garden @ 19, 18 m, ch 157, edge -60.3 dBm",
+  "N-A1-AP-20": "Healing garden @ 34, 16 m, ch 40, edge -57.6 dBm",
+  "N-A1-AP-21": "Ambulance bay @ 44, 18 m, ch 48, edge -58.2 dBm",
+  "N-A1-AP-22": "Patient drop-off @ 35, 48 m, ch 153, edge -59.6 dBm",
+  "N-A1-AP-23": "Patient drop-off @ 14, 50 m, ch 149, edge -56.1 dBm",
+  "N-A1-AP-24": "Visitor parking @ 54, 33 m, ch 161, edge -66.5 dBm",
+  "N-A1-AP-25": "Visitor parking @ 89, 5 m, ch 44, edge -65.7 dBm",
+  "N-A1-AP-26": "Staff lounge @ 49.5, 20.5 m, ch 44, edge -51.8 dBm",
+  "N-A1-AP-27": "Ultrasound @ 44.5, 35.3 m, ch 36, edge -51.8 dBm",
+  "N-A1-AP-28": "Consult room @ 29.8, 35.3 m, ch 36, edge -51.4 dBm",
+  "N-A1-AP-29": "Medication room @ 13, 27.9 m, ch 165, edge -51 dBm",
+  "N-A1-AP-30": "Exam 6 @ 23.3, 20.5 m, ch 153, edge -50.6 dBm",
+  "N-A1-AP-31": "Exam 12 @ 16.3, 35.3 m, ch 161, edge -50.6 dBm",
+  "N-A1-AP-32": "North corridor @ 7.4, 24.2 m, ch 161, edge -54.9 dBm",
+  "N-A1-AP-33": "South corridor @ 49.6, 31.6 m, ch 149, edge -54.9 dBm",
+  "N-A1-AP-34": "South corridor @ 7.4, 31.6 m, ch 48, edge -54.9 dBm"
+ },
+ "checks": {
+  "poe": "pass",
+  "ports": "pass",
+  "portclash": "pass",
+  "cable": "pass",
+  "uplinks": "pass",
+  "ha": "pass",
+  "reuse": "pass",
+  "coverage": "pass",
+  "ip": "pass",
+  "ssid6": "pass",
+  "isolation": "pass",
+  "radius": "pass",
+  "widths": "pass",
+  "power": "pass",
+  "casting": "pass",
+  "vlans": "pass",
+  "names": "pass",
+  "ztp": "pass",
+  "accept": "info"
+ },
+ "bom": {
+  "ap:REF-AP": "27 each",
+  "ap:REF-AP-OUTDOOR": "7 each",
+  "switch:REF-ACCESS-24": "4 each",
+  "switch:REF-CORE-48": "2 each",
+  "uplink:fiber": "10 link",
+  "cable:runs": "34 run",
+  "cable:metres": "1151 m",
+  "cable:longest": "75 m",
+  "poe:N-A1-SW-01": "540 W",
+  "poe:N-A1-SW-02": "270 W",
+  "poe:N-A1-SW-03": "0 W",
+  "poe:N-A2-SW-01": "210 W",
+  "other:firewall:REF-FW": "1 each",
+  "other:isp:circuit": "1 each"
+ }
+}

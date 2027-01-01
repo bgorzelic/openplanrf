@@ -36,7 +36,7 @@ function byBandTable(a) {
   const bands = Object.entries(a?.summary?.byBand || {}).sort(([x], [y]) => Number(x) - Number(y));
   return table(['Band', 'Points', 'Measured ≥ threshold', 'Model ≥ threshold', 'Pass-rate agreement'], bands.map(([b, v]) => [
     `<b>${esc(b)} GHz</b>`, String(v.samples), rateBar(v.measuredPassRate, 'Measured pass rate'), rateBar(v.predictedPassRate, 'Modelled pass rate'),
-    v.samples ? pct(1 - Math.abs((v.measuredPassRate ?? 0) - (v.predictedPassRate ?? 0))) : '—',
+    pct(v.agreementRate),
   ]));
 }
 
@@ -76,7 +76,7 @@ function filteredAnalysis(input, band, zone) {
   const errors = samples.map((s) => s.errorDb), abs = errors.map(Math.abs).sort((x, y) => x - y), n = errors.length;
   const groups = (key) => Object.fromEntries([...new Set(samples.map((s) => String(s[key] ?? 'Unknown')))].sort().map((name) => {
     const xs = samples.filter((s) => String(s[key] ?? 'Unknown') === name), es = xs.map((s) => s.errorDb), ae = es.map(Math.abs).sort((x, y) => x - y);
-    return [name, { n: xs.length, samples: xs.length, rmse: Math.sqrt(es.reduce((sum, e) => sum + e * e, 0) / xs.length), bias: es.reduce((sum, e) => sum + e, 0) / xs.length, within5: es.filter((e) => Math.abs(e) <= 5).length / xs.length, p90: ae[Math.min(ae.length - 1, Math.floor(.9 * ae.length))], measuredAtOrAbove: xs.filter((s) => s.measuredPass).length, predictedAtOrAbove: xs.filter((s) => s.predictedPass).length, measuredPassRate: xs.filter((s) => s.measuredPass).length / xs.length, predictedPassRate: xs.filter((s) => s.predictedPass).length / xs.length }];
+    return [name, { n: xs.length, samples: xs.length, rmse: Math.sqrt(es.reduce((sum, e) => sum + e * e, 0) / xs.length), bias: es.reduce((sum, e) => sum + e, 0) / xs.length, within5: es.filter((e) => Math.abs(e) <= 5).length / xs.length, p90: ae[Math.min(ae.length - 1, Math.floor(.9 * ae.length))], measuredAtOrAbove: xs.filter((s) => s.measuredPass).length, predictedAtOrAbove: xs.filter((s) => s.predictedPass).length, agreementRate: xs.filter((s) => s.measuredPass === s.predictedPass).length / xs.length, measuredPassRate: xs.filter((s) => s.measuredPass).length / xs.length, predictedPassRate: xs.filter((s) => s.predictedPass).length / xs.length }];
   }));
   const measuredAtOrAbove = samples.filter((s) => s.measuredPass).length, predictedAtOrAbove = samples.filter((s) => s.predictedPass).length;
   return { ...input, samples, summary: { ...input.summary, n, rmse: n ? Math.sqrt(errors.reduce((sum, e) => sum + e * e, 0) / n) : null, mae: n ? abs.reduce((sum, e) => sum + e, 0) / n : null, bias: n ? errors.reduce((sum, e) => sum + e, 0) / n : null, within5: n ? errors.filter((e) => Math.abs(e) <= 5).length / n : null, p90: n ? abs[Math.min(abs.length - 1, Math.floor(.9 * n))] : null, measuredAtOrAbove, predictedAtOrAbove, passRateAgreement: n ? 1 - samples.filter((s) => s.measuredPass !== s.predictedPass).length / n : null, byBand: groups('band'), byZone: groups('zone') } };
@@ -86,8 +86,8 @@ function dataQuality(a) {
   const rejected = a?.rejected || [], skipped = a?.skipped || [], p = a?.provenance || {};
   const notes = (a?.warnings || []).map((x) => `<li>${esc(x)}</li>`).join('');
   return `<div class="os-quality-grid">
-    <div><span class="os-label">Source rows</span><b>${p.inputRows ?? (a?.samples?.length || 0) + rejected.length}</b></div>
-    <div><span class="os-label">Accepted</span><b class="os-good">${p.acceptedRows ?? a?.samples?.length ?? 0}</b></div>
+    <div><span class="os-label">Source rows</span><b>${esc(p.inputRows ?? (a?.samples?.length || 0) + rejected.length)}</b></div>
+    <div><span class="os-label">Accepted</span><b class="os-good">${esc(p.acceptedRows ?? a?.samples?.length ?? 0)}</b></div>
     <div><span class="os-label">Rejected</span><b class="os-warn">${rejected.length}</b></div>
     <div><span class="os-label">Not compared</span><b>${skipped.length}</b></div>
   </div>

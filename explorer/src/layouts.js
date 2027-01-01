@@ -1,9 +1,10 @@
 // Building layouts for the project templates and the bundled sample sites. Plan metres: x to the right, z down the sheet.
-// Every site in this file is invented. None is a real building, a customer's floor plan or a recommendation; client counts are assumptions.
-// The famous buildings, whose rooms are real and whose networks are invented, are in landmarks.js.
+// Every site in this file is invented, except the ballpark: traced from public-domain drawings (see ballpark() below), with an invented network. None is a customer's
+// floor plan or a recommendation; client counts are assumptions. The famous buildings, whose rooms are real and whose networks are invented, are in landmarks.js.
 //
 // A layout returns { rooms, doors, it, closets, name }. rooms: floor, name, archetype, x, z, w, d plus
 //   clients   assumed devices, when the room type's default does not fit
+//   seating   sloped rows of seats (engine/src/seating.mjs)
 //   h         room height when it is not the building's floor height
 //   fixture   what stands in the room, when building.js would not guess it from the type and name
 //   open      rooms with the same tag have no wall between them
@@ -12,8 +13,12 @@
 //   porch     a roofed place with no outer wall, such as a veranda; the wall is between it and the rooms behind
 // doors: entrances and dock doors by position (building.js adds the ordinary room doors). it: [x, z] of the main IT room on each floor.
 // closets: every place floor 1 has network switches, when one is not enough for the cable runs; [x, z, floor] names one on another floor.
-// look: dressing for the 3D view only (helipad, signs). No calculation reads it.
+//   diamond   where home plate and the foul lines are (ballpark.js)
+// look: dressing for the 3D view only (helipad, signs, a roof over the stands, light towers). No calculation reads it.
+// dfs: the design uses the 5 GHz channels with radar rules too; stands need them, nine channels are too few for that many antennas in view of each other.
+// standTx: transmit power of the antennas over the stands at 5 GHz, dBm, where the usual one is too much.
 // aps: access points a designer adds on a floor ({ floor, room, x, z }) after the automatic first pass, where the prediction shows a gap.
+import { ROW_M, seatsIn } from '../../engine/src/seating.mjs';
 import { iolaniPalace, independenceHall, whiteHouse } from './landmarks.js';
 const R = (floor, name, archetype, x, z, w, d, o = {}) => ({ floor, name, archetype, x, z, w, d, ...o });
 const pad = (n) => String(n).padStart(2, '0');
@@ -23,6 +28,18 @@ const row = (f, prefix, arch, n, x0, z, w, d, first = 1, o = {}) => Array.from({
 const core = (f, x, w, c0, c1, z1, z0 = 0) => [R(f, `Stairs ${f}`, 'stair', x, z0, w, c0 - z0), R(f, `IT room ${f}`, 'mechanical', x, c1, w / 2, z1 - c1), R(f, `Restrooms ${f}`, 'restroom', x + w / 2, c1, w / 2, z1 - c1)];
 const each = (n, fn) => Array.from({ length: n }, (_, i) => fn(i + 1)).flat();
 const shift = (rooms, dx, dz) => rooms.map((r) => ({ ...r, x: r.x + dx, z: r.z + dz }));
+// A ring of eight stands round a pitch: four straight ones and four across the corners. front: the rectangle [x0, z0, x1, z1] inside the front rows, its corners
+// cut off by `cut` metres. The stands meet on the line that halves each corner, so a row keeps its height all the way round.
+const SIDES = ['North-west', 'North', 'North-east', 'East', 'South-east', 'South', 'South-west', 'West'];
+function ringOf([x0, z0, x1, z1], cut, D) { // eight four-cornered pieces D metres deep; the first two corners of each are its front edge
+  const k = D * Math.tan(Math.PI / 8), n = ([x, z]) => [+x.toFixed(3), +z.toFixed(3)];
+  const inner = [[x0, z0 + cut], [x0 + cut, z0], [x1 - cut, z0], [x1, z0 + cut], [x1, z1 - cut], [x1 - cut, z1], [x0 + cut, z1], [x0, z1 - cut]], outer = [[-D, -k], [-k, -D], [k, -D], [D, -k], [D, k], [k, D], [-k, D], [-D, k]].map(([dx, dz], i) => [inner[i][0] + dx, inner[i][1] + dz]);
+  return inner.map((_, i) => { const j = (i + 1) % 8; return [inner[i], inner[j], outer[j], outer[i]].map(n); });
+}
+function standRing(f, front, cut, { rows, rowM = ROW_M, riseM, firstM, online, tier = '' }) {
+  return ringOf(front, cut, rows * rowM).map((p, i) => { const name = SIDES[i], xs = p.map((q) => q[0]), zs = p.map((q) => q[1]), x = Math.min(...xs), z = Math.min(...zs);
+    const r = R(f, `${name} ${tier}stand`, 'stadium', x, z, Math.max(...xs) - x, Math.max(...zs) - z, { polygon: p, h: firstM + rows * riseM + 2.5, fixture: 'stands', seating: { front: [p[0], p[1]], firstM, rowM, riseM, seats: 0, online } }); r.seating.seats = seatsIn({ ...r, box: [x, 0, z, r.w, r.h, r.d] }); return r; });
+}
 const move = (at, dx, dz) => [at[0] + dx, at[1] + dz];
 
 // ---------- the three sample sites ----------
@@ -115,6 +132,63 @@ function hospitalCampus(floors) {
   };
 }
 
+// ---------- a real ballpark ----------
+// Rickwood Field, Birmingham, Alabama, opened in 1910, as measured and drawn in 1993: Historic American Buildings Survey AL-897, 22 sheets by the Birmingham
+// District Recording Project, National Park Service. Works of the US government, in the public domain:
+// https://commons.wikimedia.org/wiki/Category:Rickwood_Field, accessed 2026-12-26.
+// Plan: traced from sheet 2 (site plan, 1:360) at 4.724 pixels to the metre, which puts the foul lines within 1% of 325 and 332 ft; corners are good to about
+// half a metre. Heights: sheets 20 to 22 (sections). Row depth and step are scaled from them and rounded, so a seat may be 0.3 m off.
+// Simplified: the entry building is squared off and one storey, and the rooms and ramps under the seats, the dugouts and the press box are left out.
+// INVENTED: every access point, switch, network room and the share of seats online. Nothing here describes the ballpark's own network.
+function ballpark() {
+  const f = 1, P = ([x, y]) => [+((x - 700) / 4.724).toFixed(2), +((y - 550) / 4.724).toFixed(2)], on = (a, b, t) => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])], online = 0.25;
+  const poly = (name, arch, p, o = {}) => { const xs = p.map((q) => q[0]), zs = p.map((q) => q[1]), x = Math.min(...xs), z = Math.min(...zs); return R(f, name, arch, x, z, +(Math.max(...xs) - x).toFixed(2), +(Math.max(...zs) - z).toFixed(2), { polygon: p, ...o }); };
+  const rect = (name, arch, x0, z0, x1, z1, o) => { const [a, b] = [P([x0, z0]), P([x1, z1])]; return R(f, name, arch, a[0], a[1], +(b[0] - a[0]).toFixed(2), +(b[1] - a[1]).toFixed(2), o); };
+  const stand = (name, p, seating, h) => { const r = poly(name, 'stadium', p.map((q) => q.map((v) => +v.toFixed(2))), { h, fixture: 'stands' }); r.seating = { front: [r.polygon[0], r.polygon[1]], ...seating, seats: 0, online }; r.seating.seats = seatsIn({ ...r, box: [r.x, 0, r.z, r.w, r.h, r.d] }); return r; };
+  // The roof's two edges, from the left field end round home plate to right field. The grandstand is what lies under it.
+  const front = [[1233, 787], [1074, 712], [919, 695], [890, 717], [871, 873], [905, 1045], [930, 1290], [955, 1311], [1040, 1311]].map(P), back = [[1270, 707], [1110, 632], [894, 603], [810, 669], [788, 887], [820, 1057], [847, 1335], [922, 1400], [1040, 1400]].map(P), eaveM = 8.65, ridgeM = 10.5, hang = 8.3;
+  // Grandstand: a 3.1 m walk 1.85 m up, 15 rows, and a deck 6.2 m up behind them.
+  const upper = ['Third base pavilion', 'Third base grandstand', 'Home plate grandstand', 'First base grandstand', 'First base pavilion', 'Right field line pavilion', 'Right field corner', 'Right field pavilion'].map((n, i) => stand(n, [front[i], front[i + 1], back[i + 1], back[i]], { firstM: 1.85, aisleM: 3.1, rowM: 0.87, riseM: 0.27, rows: 15, mountM: +(hang - 1.85 - 15 * 0.27).toFixed(2) }, eaveM));
+  // Box seats in front of it, in the open: eight rows round home plate, five along the lines, their last row level with the walk.
+  const boxes = [['Third base outer boxes', [1223, 809], [1064, 734], front[1], front[0], 5], ['Third base boxes', [1055, 744], [948, 731], front[2], P([1059, 710.4]), 8], ['Home plate boxes', [948, 731], [921, 751], front[3], front[2], 8], ['First base boxes', [921, 751], [908, 857], P([873.3, 854]), front[3], 8], ['First base outer boxes', [895, 868], [929, 1040], front[5], front[4], 5], ['Right field line boxes', [929, 1042], [951, 1288], front[6], front[5], 5]]
+    .map(([n, a, b, c, d, rows]) => stand(n, [P(a), P(b), c, d], { firstM: +(1.85 - (rows - 1) * 0.25).toFixed(2), rowM: 0.88, riseM: 0.25, rows, mountM: +(hang - 1.85).toFixed(2) }, 4));
+  const it = P([775.5, 741]), low = { h: 3 };
+  return {
+    name: 'Rickwood Field (1910), as drawn in 1993', dfs: true, it, closets: [it, ...[[1140, 680], [1484, 752], [835, 1010], [935, 1365]].map(P)], // the others are cabinets: under the back of the stands, where the deck is 6 m up, and in the shed
+    rooms: [...upper, ...boxes,
+      poly('Playing field', 'field', [[1223, 809], [1461, 846], [1486, 1005], [1475, 1120], [1450, 1203], [1336, 1296], [1040, 1314], [1040, 1311], [955, 1311], [930, 1290], [951, 1288], [929, 1042], [929, 1040], [895, 868], [871, 873], [873.3, 854], [908, 857], [921, 751], [948, 731], [1055, 744], [1059, 710.4], [1074, 712], [1064, 734]].map(P), { clients: 0, fixture: 'diamond', diamond: { home: P([1007, 836]), left: P([1467, 877]), right: P([963, 1310]) } }),
+      rect('Team shop', 'retail', 742, 564, 768, 590, { ...low, clients: 20 }), rect('Ticket office', 'office', 768, 564, 818, 590, low), rect('Club office', 'office', 742, 590, 768, 640, low),
+      poly('Entrance court', 'plaza', [[768, 590], [818, 590], [838, 575], [874, 618], [810, 668], [786, 667], [786, 650], [768, 650], [768, 640]].map(P), { clients: 40 }),
+      rect('Restaurant', 'cafeteria', 725, 650, 786, 725, { h: 4, hall: true, clients: 80 }), rect('Kitchen', 'other', 725, 725, 765, 757, { h: 4 }), rect('IT room (invented)', 'mechanical', 765, 725, 786, 757, { h: 4 }),
+      rect('Batting practice shed', 'gym', 1367, 745, 1490, 824, { h: 5, clients: 15, fixture: 'none' }), rect('Workshop', 'other', 1180, 1352, 1250, 1400, { h: 4, clients: 4, fixture: 'bench' }),
+      poly('Parking', 'parking', [[1160, 565], [1580, 570], [1580, 738], [1340, 738], [1275, 700], [1122, 632]].map(P), { clients: 0 })],
+    doors: [{ at: P([755, 564]), w: 1.8 }, { at: P([800, 590]), w: 1.8 }, { at: P([768, 625]), w: 1.2 }, { at: P([725, 690]), w: 1.8 }, { at: P([1430, 745]), w: 3, kind: 'roll' }, { at: P([1210, 1352]), w: 3, kind: 'roll' }],
+    look: { roof: { front, back, eaveM, ridgeM }, fence: { h: 3, line: [[1223, 809], [1461, 846], [1486, 1005], [1475, 1120], [1450, 1203], [1336, 1296], [1040, 1314]].map(P) }, // the 3 m is an assumption; drawing only
+       lights: [...[[1095, 700, 1.9], [1213, 757, 1.9], [893, 890, 0], [928, 1030, 0], [945, 1220, 0]].map(([x, z, face]) => ({ at: P([x, z]), base: eaveM, top: 24.6, face })), ...[[1512, 853, 2.8], [1473, 1198, 3.8], [1236, 1322, 4.5]].map(([x, z, face]) => ({ at: P([x, z]), base: 0, top: 24.6, face }))] },
+  };
+}
+
+// A big stadium, invented: about 60,000 seats in two tiers round a 105 x 68 m pitch, with an open walkway between them and a building on the west side.
+// The walkway has no access points of its own: whoever stands there is counted in a seat, and masts there would be heard by half the stadium.
+// Every size is an assumption but the row depth and seat width (FIFA's least, seating.mjs). The upper tier stands behind the walkway, not over it, because
+// rooms on one floor cannot overlap; a real one would be closer in.
+function bigStadium() {
+  const f = 1, X = 100, Z = 70, pitch = [X, Z, X + 111.2, Z + 71.2], out = ([a, b, c, d], cut, m) => [[a - m, b - m, c + m, d + m], cut + m * (1 - Math.tan(Math.PI / 8))], online = 0.25;
+  const LOW = 36 * ROW_M, WALK = 7, [walkIn, walkCut] = out(pitch, 3, LOW), [upIn, upCut] = out(pitch, 3, LOW + WALK), UP = 24 * ROW_M, [[ox0, oz0, ox1, oz1]] = out(pitch, 3, LOW + WALK + UP);
+  const walk = ringOf(walkIn, walkCut, WALK).map((p, i) => { const xs = p.map((q) => q[0]), zs = p.map((q) => q[1]), x = Math.min(...xs), z = Math.min(...zs); return R(f, `${SIDES[i]} walkway`, 'plaza', x, z, Math.max(...xs) - x, Math.max(...zs) - z, { polygon: p, clients: 0, fixture: 'none' }); });
+  const [px0, pz0, px1, pz1] = pitch, wx = +(ox0 - 34).toFixed(2), wz = (oz0 + oz1) / 2 - 60, low = { h: 5 };
+  const along = (p, k) => [p[2][0] + (p[3][0] - p[2][0]) * k, p[2][1] + (p[3][1] - p[2][1]) * k], ring = ringOf(upIn, upCut, UP).flatMap((p) => (Math.hypot(p[2][0] - p[3][0], p[2][1] - p[3][1]) > 70 ? [0.22, 0.78] : [0.5]).map((k) => along(p, k))), inner = ringOf(walkIn, walkCut, WALK).map((p) => [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2]);
+  const eaves = (D) => { const r = ringOf(upIn, upCut, D).map((p) => p[3]); return [...r, r[0]]; }, corner = [[ox0 + 6, oz0 + 6], [ox1 - 6, oz0 + 6], [ox1 - 6, oz1 - 6], [ox0 + 6, oz1 - 6]], mid = [(ox0 + ox1) / 2, (oz0 + oz1) / 2];
+  return { look: { roof: { front: eaves(3), back: eaves(UP + 2), eaveM: 36, ridgeM: 38.5, postM: 14, rows: [0.97] }, lights: corner.map((at) => ({ at, base: 0, top: 54, face: Math.atan2(mid[1] - at[1], mid[0] - at[0]) })) }, // drawing only, as the sizes of the roof and towers are
+    dfs: true, standTx: 8, it: [wx + 3, wz + 3], closets: [[wx + 3, wz + 3], ...ring, ...inner], // cabinets under the back of both tiers, two on a long side so no run nears 90 m
+    aps: [{ room: 'Store', x: wx + 25, z: wz + 4 }, { room: 'IT room', x: wx + 3, z: wz + 5 }],
+    rooms: [...standRing(f, pitch, 3, { rows: 36, riseM: 0.35, firstM: 1, online, tier: 'lower ' }), ...walk, ...standRing(f, upIn, upCut, { rows: 24, riseM: 0.55, firstM: 15, online, tier: 'upper ' }),
+      R(f, 'Pitch', 'field', px0, pz0, 111.2, 71.2, { clients: 0, polygon: [[px0, pz0 + 3], [px0 + 3, pz0], [px1 - 3, pz0], [px1, pz0 + 3], [px1, pz1 - 3], [px1 - 3, pz1], [px0 + 3, pz1], [px0, pz1 - 3]] }),
+      R(f, 'IT room', 'mechanical', wx, wz, 6, 8, low), R(f, 'Control room', 'office', wx + 6, wz, 14, 8, low), R(f, 'Store', 'storage', wx + 20, wz, 10, 8, low), R(f, 'West hall', 'concourse', wx + 18, wz + 8, 12, 112, { ...low, clients: 500, fixture: 'benches' }),
+      ...Array.from({ length: 7 }, (_, i) => R(f, i % 2 ? `Shop ${(i + 1) / 2}` : `Food hall ${i / 2 + 1}`, i % 2 ? 'retail' : 'cafeteria', wx, wz + 8 + i * 16, 18, 16, { ...low, clients: i % 2 ? 40 : 150 }))],
+    doors: [...[24, 64, 104].map((d) => ({ at: [wx + 30, wz + d], w: 6 })), { at: [wx + 13, wz], w: 1.8 }] };
+}
+
 // ---------- building templates ----------
 const T = {
   school: (n) => ({ aps: each(n, (floor) => [{ floor, room: `Corridor ${floor}`, x: 35, z: 9.8 }]), it: [32.6, 13.5], doors: [{ at: [0, 9.5], w: 1.8 }, { at: [38, 9.5], w: 1.8 }], rooms: each(n, (f) => [
@@ -129,10 +203,12 @@ const T = {
     R(f, `High bay ${f}`, 'warehouse', 0, 7, 36, 24), R(f, `Office corridor ${f}`, 'corridor', 0, 5, 36, 2, { h: 3.6 }),
     ...Array.from({ length: 3 }, (_, c) => R(f, `Office ${f}0${c + 1}`, 'office', c * 9, 0, 9, 5, { h: 3.6 })), R(f, `Restrooms ${f}`, 'restroom', 27, 0, 6, 5, { h: 3.6 }), R(f, `IT room ${f}`, 'mechanical', 33, 0, 3, 5, { h: 3.6 })]) }),
 
-  stadium: () => { const f = 1; return { closets: [[4, 2], [82, 10], [158, 2], [2, 68], [161, 68], [2, 126], [82, 126], [161, 126]], aps: [{ room: 'Stairs NW', x: 8, z: 5 }, { room: 'Stairs NE', x: 156, z: 5 }], rooms: [
+  stadium: () => { const f = 1; return { dfs: true, closets: [[4, 2], [82, 10], [158, 2], [2, 68], [161, 68], [2, 126], [82, 126], [161, 126]], aps: [{ room: 'Stairs NW', x: 8, z: 5 }, { room: 'Stairs NE', x: 156, z: 5 }], rooms: [
     ...Array.from({ length: 8 }, (_, i) => R(f, `Suite ${i + 1}`, 'office', 12 + i * 17.5, 0, 17.5, 8, { fixture: 'seating' })), R(f, 'Stairs NW', 'stair', 0, 0, 12, 8), R(f, 'Stairs NE', 'stair', 152, 0, 12, 8),
     R(f, 'North concourse', 'concourse', 0, 8, 164, 10, { clients: 600, fixture: 'benches' }), R(f, 'West concourse', 'concourse', 0, 18, 12, 100, { clients: 350, fixture: 'benches' }), R(f, 'East concourse', 'concourse', 152, 18, 12, 100, { clients: 350, fixture: 'benches' }), R(f, 'South concourse', 'concourse', 0, 118, 164, 10, { clients: 600, fixture: 'benches' }),
-    R(f, 'Bowl', 'stadium', 12, 18, 140, 100, { clients: 3000 }), ...Array.from({ length: 6 }, (_, i) => R(f, `Concession ${i + 1}`, 'cafeteria', i * (164 / 6), 128, 164 / 6, 12, { clients: 150 }))],
+    // Pitch 105 x 68 m; 18 rows of 0.8 m (FIFA's least depth). The 0.4 m step, the 1 m first row and a quarter of the seats online are assumptions.
+    ...standRing(f, [26.4, 32.4, 137.6, 103.6], 3, { rows: 18, riseM: 0.4, firstM: 1, online: 0.25 }),
+    R(f, 'Pitch', 'field', 26.4, 32.4, 111.2, 71.2, { clients: 0, polygon: [[26.4, 35.4], [29.4, 32.4], [134.6, 32.4], [137.6, 35.4], [137.6, 100.6], [134.6, 103.6], [29.4, 103.6], [26.4, 100.6]] }), ...Array.from({ length: 6 }, (_, i) => R(f, `Concession ${i + 1}`, 'cafeteria', i * (164 / 6), 128, 164 / 6, 12, { clients: 150 }))],
     doors: [...[40, 82, 124].map((x) => ({ at: [x, 18], w: 5, kind: 'open' })), ...[40, 82, 124].map((x) => ({ at: [x, 118], w: 5, kind: 'open' })), { at: [0, 68], w: 6 }, { at: [164, 68], w: 6 }] }; },
 
   'high-rise': (n) => ({ doors: [{ at: [28, 40], w: 3 }], rooms: each(n, (f) => { const o = { open: 'plate' }; return [
@@ -168,7 +244,7 @@ const T = {
     R(f, `Server hall ${f}A`, 'server_hall', 0, 0, 60, 30), R(f, `Server hall ${f}B`, 'server_hall', 0, 34, 60, 30), R(f, `Aisle ${f}`, 'corridor', 0, 30, 60, 4), R(f, `NOC ${f}`, 'office', 60, 0, 20, 20), R(f, `Security lobby ${f}`, 'corridor', 60, 20, 20, 14, { fixture: 'counter' }), R(f, `Loading dock ${f}`, 'storage', 60, 34, 20, 30)]) }),
 
   blank: (n) => ({ rooms: each(n, (f) => R(f, `Level ${f}`, 'other', 0, 0, 24, 16)) }),
-  'school-grounds': schoolCampus, 'distribution-yard': yard, 'clinic-campus': clinic, 'hospital-campus': hospitalCampus,
+  'school-grounds': schoolCampus, 'distribution-yard': yard, 'clinic-campus': clinic, 'hospital-campus': hospitalCampus, ballpark, 'big-stadium': bigStadium,
   'iolani-palace': iolaniPalace, 'independence-hall': independenceHall, 'white-house': whiteHouse,
 };
 

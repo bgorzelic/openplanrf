@@ -18,6 +18,8 @@ export const P2040 = {
 };
 // Measured-style figures for whole partitions at 5 GHz (iBwave blog, K. Burroughs, 2018-08-15; one vendor source, thickness not stated)
 export const EMPIRICAL_5GHZ = { drywallPartition: 10.1, limeBrick: 7.8, heavyConcrete: 44.8, chipBoard: 0.84 };
+// Closest P.2040 material for each measured partition: how its loss changes with frequency, where only the 5 GHz figure was measured.
+export const EMPIRICAL_ANALOG = { drywallPartition: 'plasterboard', limeBrick: 'brick', heavyConcrete: 'concrete', chipBoard: 'chipboard' };
 
 const cx = (re, im = 0) => ({ re, im });
 const add = (x, y) => cx(x.re + y.re, x.im + y.im), sub = (x, y) => cx(x.re - y.re, x.im - y.im);

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { runRules, FAULTS, apsOn, cableLength } from '../src/rules.js';
 import { DEFAULT_RF } from '../../engine/src/rf.mjs';
+import { buildModel, scenarioPlan, SCENARIOS } from '../src/projects.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = () => JSON.parse(readFileSync(join(root, 'model.json'), 'utf8'));
@@ -97,4 +98,16 @@ test('radar check: only when DFS channels are allowed, passes when every AP has 
   assert.equal(find(demo, {}), undefined); assert.equal(find(demo, { dfs: true, width: 40 }).status, 'pass');
   const eu = structuredClone(demo); eu.site = { region: 'EU' }; for (const d of eu.devices) if (d.type === 'ap') d.outdoor = true; // outdoors in Europe every full-power channel has radar rules
   const r = find(eu, { dfs: true, width: 40 }); assert.notEqual(r.status, 'pass'); assert.equal(r.offenders.length, eu.devices.filter((d) => d.type === 'ap').length);
+});
+test('the US power check: no scenario design sends more than its channel allows, and one dB more in the ballpark is named', () => {
+  const check = (m, o) => runRules(m, { rf: { ...DEFAULT_RF, ...o } }).find((r) => r.id === 'us-power');
+  for (const sc of SCENARIOS) { const r = check(buildModel(scenarioPlan(sc.id, sc.floors))); assert.ok(!r || r.status === 'pass', `${sc.id}: ${r?.detail}`); if (['stadium', 'big-stadium', 'ballpark'].includes(sc.id)) assert.ok(r, `${sc.id} is checked`); }
+  const m = buildModel(scenarioPlan('ballpark', 1)), r = check(m, { power: 1 }); assert.equal(r.status, 'fail'); assert.ok(r.offenders.length); assert.match(r.detail, /sends 14 dBm into 17 dBi on channel \d+, limit 13 dBm.*47 CFR 15\.407.*not a compliance test/);
+  assert.equal(check({ ...m, site: { ...m.site, region: 'EU' } }, { power: 1 }), undefined, 'no US limit is applied elsewhere'); assert.equal(check(load()), undefined, 'silent when no antenna or power comes near the limit');
+});
+
+test('a fault is put in a copy: the design it came from is untouched, and one that does not apply is null', async () => {
+  const { createProject } = await import('../src/projects.js'), { FAULTS, withFault } = await import('../src/rules.js'), m = createProject({ name: 'x', scenario: 'office', floors: 1 }).model, was = JSON.stringify(m), off = [];
+  for (const k of Object.keys(FAULTS)) { const broken = withFault(m, k); assert.equal(JSON.stringify(m), was, k); if (!broken) off.push(k); }
+  assert.deepEqual(off, ['uplink', 'subnet', 'ssidIso', 'noRoleIso']); assert.equal(withFault(withFault(m, 'loudTx'), 'loudTx'), null, 'already in the design');
 });

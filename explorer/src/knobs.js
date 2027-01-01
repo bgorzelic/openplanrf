@@ -28,13 +28,13 @@ export const KNOBS = [
   K({
     id: 'primary', group: 'coverage', label: 'Primary signal requirement', control: 'Checks · Requirements, Plan view',
     default: '-67 dBm', range: 'dBm threshold', kind: 'design', affects: 'both', tab: 'chk',
-    source: 'Design requirement stated in the Checks step and the report.',
+    source: 'Design requirement stated in the Checks step and the report. The Voice handsets target sets -65 dBm, from two makers\u2019 voice guides.',
     effect: 'A cell passes only when the best-server 5 GHz level is at or above this. The Plan view colours by it and the refine step adds APs where it is missed.',
     watch: 'The number is a model prediction. Without calibration it is a target, not a measurement.',
   }),
   K({
     id: 'clientH', group: 'coverage', label: 'Receiver height', control: 'Plan view (every layer), 3D page', default: '1 m above the floor', range: '0.3–3.5 m, step 0.1', kind: 'what-if', affects: 'testing', tab: 'chk',
-    source: 'Assumption: a laptop or tablet on a desk. Raise it for ceiling-mounted sensors, a mezzanine or stadium seating.',
+    source: 'Assumption: a laptop or tablet on a desk. Raise it for ceiling-mounted sensors, a mezzanine.',
     effect: 'Height of the predicted client above its own floor, for the coverage map, the 3D drape and the report. With 3D paths it also moves where a path from another floor meets the slab.',
     watch: 'The engine\u2019s per-AP client points (capacity and edge checks) stay at 1 m; only the coverage grid moves.',
   }),
@@ -69,8 +69,8 @@ export const KNOBS = [
 
   // ---------- auto-placement ----------
   K({
-    id: 'clientsPerAp', group: 'placement', label: 'Clients per AP', control: 'Design · Auto-place APs', default: '70', range: '10–200, step 5', kind: 'design', affects: 'design', tab: 'des',
-    source: 'Assumption: high-density sizing. A published high-density guide plans about 50 per AP.',
+    id: 'clientsPerAp', group: 'placement', label: 'Clients per AP', control: 'Design · Auto-place APs', default: '50', range: '10–200, step 5', kind: 'design', affects: 'design', tab: 'des',
+    source: 'A published high-density guide: about 25 clients per radio, 50 per AP (https://documentation.meraki.com/MR/Deployment_Guides/High_Density_Wi-Fi_Deployments, accessed 2026-12-26).',
     effect: 'Divides each room archetype’s client demand into APs. Lower is more conservative and adds APs.',
     watch: 'It is a planning ratio, not a measured association count. Change it and the AP count changes; the checks then re-run against the new design.',
   }),
@@ -217,6 +217,12 @@ export const KNOBS = [
     source: 'Assumption for a typical client radio.',
     effect: 'Sets the uplink budget. A low-power client can fail uplink while the downlink heatmap looks fine.',
     watch: 'The heatmap is downlink. Read the uplink result in RF what-if, not from the plan colours.',
+  }),
+  K({
+    id: 'crowd', group: 'client', label: 'People in the stands', control: 'RF · Crowd (sites with stands)', default: 'full', range: 'full, half full, empty', kind: 'model', affects: 'testing', tab: 'rf',
+    source: '7.2 dB for a full stand: median measured at 5 GHz in the Japan National Stadium, December 2019 (Sasaki et al., NTT, IEICE 2020). Assumption: the same figure on 2.4 and 6 GHz, and half of it for half a crowd.',
+    effect: 'Lowers the signal of every phone in a stand. It is saved with the design.',
+    watch: 'The spread between places was wide (5.5 dB standard deviation) and is not modelled, so expect weaker seats than the map shows. Survey an empty stadium against Empty, not Full.',
   }),
   K({
     id: 'nss', group: 'client', label: 'Client streams', control: 'RF · Clients', default: '2', range: '1 / 2', kind: 'what-if', affects: 'testing', tab: 'rf',

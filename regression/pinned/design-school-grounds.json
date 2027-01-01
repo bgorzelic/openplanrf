@@ -1,0 +1,201 @@
+{
+ "rooms": 45,
+ "walls": 60,
+ "devices": {
+  "access-switch": 7,
+  "ap": 61,
+  "core-switch": 2,
+  "firewall": 1,
+  "isp": 1
+ },
+ "links": {
+  "cable": 61,
+  "fiber": 16,
+  "wan": 1
+ },
+ "coverage": [
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "bands": {
+    "5": {
+     "primary": 99.8,
+     "secondary": 96.6,
+     "snr": 99.9,
+     "cochannel": 99.4,
+     "all": 95.9,
+     "locate": 33.5
+    },
+    "6": {
+     "primary": 98.9,
+     "secondary": 95.2,
+     "snr": 98.1,
+     "cochannel": 100,
+     "all": 93.7,
+     "locate": 32.9
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 98,
+     "snr": 100,
+     "cochannel": 19.2,
+     "all": 17.6,
+     "locate": 34.1
+    }
+   }
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "bands": {
+    "5": {
+     "primary": 97.3,
+     "secondary": 98.2,
+     "snr": 99.8,
+     "cochannel": 98.8,
+     "all": 95,
+     "locate": 52.6
+    },
+    "6": {
+     "primary": 95.6,
+     "secondary": 95.7,
+     "snr": 94.7,
+     "cochannel": 100,
+     "all": 94,
+     "locate": 51.2
+    },
+    "2.4": {
+     "primary": 99.3,
+     "secondary": 100,
+     "snr": 100,
+     "cochannel": 3.4,
+     "all": 3.4,
+     "locate": 56.2
+    }
+   }
+  }
+ ],
+ "channels5": {
+  "36": 9,
+  "40": 8,
+  "44": 6,
+  "48": 7,
+  "149": 8,
+  "153": 3,
+  "157": 10,
+  "161": 1,
+  "165": 9
+ },
+ "radio": {
+  "ok": 51,
+  "warn": 8,
+  "fail": 2,
+  "medianSinrDb": 30.8
+ },
+ "accessPoints": {
+  "N-A1-AP-01": "Classroom 101 @ 8, 8 m, ch 165, edge -56.5 dBm",
+  "N-A1-AP-02": "Classroom 102 @ 16, 8 m, ch 157, edge -56.5 dBm",
+  "N-A1-AP-03": "Classroom 103 @ 24, 8 m, ch 36, edge -56.5 dBm",
+  "N-A1-AP-04": "Classroom 104 @ 32, 8 m, ch 44, edge -56.5 dBm",
+  "N-A1-AP-05": "Classroom 105 @ 40, 8 m, ch 149, edge -56.5 dBm",
+  "N-A1-AP-06": "Classroom 106 @ 48, 8 m, ch 157, edge -56.5 dBm",
+  "N-A1-AP-07": "Science lab @ 60, 8 m, ch 48, edge -62.2 dBm",
+  "N-A1-AP-08": "Corridor 1 @ 14.7, 13.5 m, ch 48, edge -64.7 dBm",
+  "N-A1-AP-09": "Corridor 1 @ 36, 13.5 m, ch 40, edge -65.1 dBm",
+  "N-A1-AP-10": "Corridor 1 @ 57.3, 13.5 m, ch 149, edge -64.7 dBm",
+  "N-A1-AP-11": "Main office @ 9, 19 m, ch 36, edge -58 dBm",
+  "N-A1-AP-12": "Nurse @ 16.5, 19 m, ch 44, edge -54.6 dBm",
+  "N-A1-AP-13": "Entrance lobby @ 23.5, 19 m, ch 149, edge -57.3 dBm",
+  "N-A1-AP-14": "Library @ 39, 19 m, ch 153, edge -60 dBm",
+  "N-A1-AP-15": "Library @ 32, 19 m, ch 157, edge -58.5 dBm",
+  "N-A1-AP-16": "Staff room 1 @ 63, 19 m, ch 40, edge -58 dBm",
+  "N-A1-AP-17": "Cafeteria @ 79.2, 11.3 m, ch 36, edge -61.9 dBm",
+  "N-A1-AP-18": "Cafeteria @ 73, 7.8 m, ch 153, edge -61.2 dBm",
+  "N-A1-AP-19": "Cafeteria @ 72.7, 13.6 m, ch 165, edge -59.1 dBm",
+  "N-A1-AP-20": "Cafeteria @ 84.3, 10 m, ch 44, edge -62.7 dBm",
+  "N-A1-AP-21": "Kitchen @ 93, 10.5 m, ch 157, edge -61 dBm",
+  "N-A1-AP-22": "Gym lobby @ 83, 18.5 m, ch 149, edge -69.1 dBm",
+  "N-A1-AP-23": "Gym @ 83.6, 34.4 m, ch 153, edge -65.1 dBm",
+  "N-A1-AP-24": "Gym @ 73.5, 25.5 m, ch 157, edge -65.7 dBm",
+  "N-A1-AP-25": "Gym @ 74, 34.5 m, ch 40, edge -66 dBm",
+  "N-A1-AP-26": "Gym @ 92, 25.5 m, ch 165, edge -66 dBm",
+  "N-A1-AP-27": "Gym @ 92.5, 34.5 m, ch 161, edge -65.7 dBm",
+  "N-A1-AP-28": "Gym @ 82.4, 25.4 m, ch 48, edge -65 dBm",
+  "N-A1-AP-29": "Field house @ 112, 51 m, ch 165, edge -58.6 dBm",
+  "N-A1-AP-30": "Concessions @ 151, 51 m, ch 165, edge -56.9 dBm",
+  "N-A1-AP-31": "Main courtyard @ 47, 23 m, ch 165, edge -62.7 dBm",
+  "N-A1-AP-32": "Main courtyard @ 4, 25 m, ch 40, edge -62.6 dBm",
+  "N-A1-AP-33": "Visitor parking @ 68, 42 m, ch 36, edge -64.8 dBm",
+  "N-A1-AP-34": "Visitor parking @ 5, 57 m, ch 157, edge -65 dBm",
+  "N-A1-AP-35": "Basketball court @ 85, 42 m, ch 44, edge -61.2 dBm",
+  "N-A1-AP-36": "Practice field @ 106, 4 m, ch 157, edge -55 dBm",
+  "N-A1-AP-37": "Practice field @ 136, 4 m, ch 36, edge -56.3 dBm",
+  "N-A1-AP-38": "Practice field @ 166, 4 m, ch 40, edge -54.7 dBm",
+  "N-A1-AP-39": "Practice field @ 170, 30 m, ch 165, edge -55.2 dBm",
+  "N-A1-AP-40": "Practice field @ 155, 46 m, ch 165, edge -55.6 dBm",
+  "N-A1-AP-41": "Practice field @ 125, 46 m, ch 149, edge -55.9 dBm",
+  "N-A1-AP-42": "Practice field @ 106, 35 m, ch 48, edge -55.3 dBm",
+  "N-A1-AP-43": "Corridor 1 @ 48.6, 13.5 m, ch 36, edge -58.9 dBm",
+  "N-A1-AP-44": "Gym lobby @ 96.6, 18.5 m, ch 40, edge -58.9 dBm",
+  "N-A1-AP-45": "Locker room B @ 101, 32 m, ch 36, edge -61.7 dBm",
+  "N-A2-AP-46": "Classroom 201 @ 5.3, 5.3 m, ch 48, edge -63 dBm",
+  "N-A2-AP-47": "Classroom 202 @ 13.3, 5.3 m, ch 36, edge -63 dBm",
+  "N-A2-AP-48": "Classroom 203 @ 21.3, 5.3 m, ch 149, edge -63 dBm",
+  "N-A2-AP-49": "Classroom 204 @ 29.3, 5.3 m, ch 40, edge -63 dBm",
+  "N-A2-AP-50": "Classroom 205 @ 37.3, 5.3 m, ch 157, edge -63 dBm",
+  "N-A2-AP-51": "Classroom 206 @ 45.3, 5.3 m, ch 44, edge -63 dBm",
+  "N-A2-AP-52": "Art studio 2 @ 53.3, 5.3 m, ch 40, edge -70 dBm",
+  "N-A2-AP-53": "Corridor 2 @ 14.7, 13.5 m, ch 165, edge -64.7 dBm",
+  "N-A2-AP-54": "Corridor 2 @ 36, 13.5 m, ch 48, edge -65.1 dBm",
+  "N-A2-AP-55": "Corridor 2 @ 57.3, 13.5 m, ch 157, edge -64.7 dBm",
+  "N-A2-AP-56": "Classroom 207 @ 5.3, 16.3 m, ch 149, edge -63 dBm",
+  "N-A2-AP-57": "Classroom 208 @ 13.3, 16.3 m, ch 157, edge -63 dBm",
+  "N-A2-AP-58": "Classroom 209 @ 26.8, 16.3 m, ch 44, edge -63 dBm",
+  "N-A2-AP-59": "Classroom 210 @ 29.3, 16.3 m, ch 36, edge -63 dBm",
+  "N-A2-AP-60": "Classroom 211 @ 42.8, 16.3 m, ch 149, edge -63 dBm",
+  "N-A2-AP-61": "Staff room 2 @ 63, 19 m, ch 48, edge -58 dBm"
+ },
+ "checks": {
+  "poe": "pass",
+  "ports": "pass",
+  "portclash": "pass",
+  "cable": "pass",
+  "uplinks": "pass",
+  "ha": "pass",
+  "us-power": "pass",
+  "reuse": "pass",
+  "coverage": "pass",
+  "ip": "pass",
+  "ssid6": "pass",
+  "isolation": "pass",
+  "radius": "pass",
+  "widths": "pass",
+  "power": "pass",
+  "casting": "pass",
+  "vlans": "pass",
+  "names": "pass",
+  "ztp": "pass",
+  "accept": "info"
+ },
+ "bom": {
+  "ap:REF-AP": "49 each",
+  "ap:REF-AP-OUTDOOR": "12 each",
+  "switch:REF-ACCESS-24": "7 each",
+  "switch:REF-CORE-48": "2 each",
+  "uplink:fiber": "16 link",
+  "cable:runs": "61 run",
+  "cable:metres": "1773 m",
+  "cable:longest": "76 m",
+  "poe:N-A1-SW-01": "540 W",
+  "poe:N-A1-SW-02": "0 W",
+  "poe:N-A1-SW-03": "180 W",
+  "poe:N-A1-SW-04": "210 W",
+  "poe:N-A1-SW-05": "150 W",
+  "poe:N-A2-SW-01": "480 W",
+  "poe:N-A2-SW-02": "270 W",
+  "other:firewall:REF-FW": "1 each",
+  "other:isp:circuit": "1 each"
+ }
+}

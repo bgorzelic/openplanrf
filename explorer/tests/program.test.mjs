@@ -65,3 +65,11 @@ test('draftProject carries the rooms with or without a model, and leaves templat
   const fetchImpl = async () => ({ ok: true, status: 200, body: { async *[Symbol.asyncIterator]() { yield new TextEncoder().encode(sse); } } });
   const m = await draftProject({ brief: 'Oak school, twelve teaching spaces', settings: { endpoint: 'localhost:1', model: 'm' }, scenarios: SCENARIOS, fetchImpl }); assert.equal(m.source, 'model'); assert.deepEqual(short(m.draft.program), ['12 classroom']);
 });
+
+test('written numbers are read whole, rooms ruled out are not drawn, and a vague number is asked for', () => {
+  for (const [t, want] of [['twenty-five offices and 2 meeting rooms', ['2 meeting', '25 office']], ['thirteen offices', ['13 office']], ['a hundred and two offices', ['102 office']], ['two dozen offices, a dozen labs', ['12 lab', '24 office']], ['12 two-person offices', ['12 office']],
+    ['a school with no gym and 12 classrooms', ['12 classroom']], ['12 classrooms, without a gym or a library, and a cafeteria', ['1 cafeteria', '12 classroom']], ["a clinic that doesn't have a lobby, 6 exam rooms", ['6 exam']], ['no more than 12 offices', ['12 office']], ['12 classrooms with no windows and a gym', ['1 gym', '12 classroom']]]) assert.deepEqual(short(parseProgram(t)), want, t);
+  assert.match(parseProgram('one hundred classrooms').notes.join(), /^100 rooms were described/); assert.match(parseProgram('two hundred offices').notes.join(), /^200 rooms/);
+  const p = parseProgram('dozens of offices and 3 labs'); assert.deepEqual(short(p), ['3 lab']); assert.match(p.notes.join(), /No number was given for offices/); assert.equal(parseProgram('2 million offices'), null);
+  assert.deepEqual(short(groundProgram({ floors: 1, rooms: [{ type: 'office', count: 25 }, { type: 'office', count: 5 }, { type: 'gym', count: 1 }] }, 'twenty-five desks, no gym')), ['25 office']);
+});

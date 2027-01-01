@@ -2,13 +2,14 @@
 // names in the project convention, closets, cabling, reuse groups, zero-touch configs; plus a diff against the current design.
 // The multi-floor channel plan (engine/src/channelplan.mjs) becomes per-floor rows, a CSV, a design comparison and reuse groups.
 // Pure: runs in the browser and in Node. Placement x,y are plan metres = room box x and z (world frame); device pos is [x, mount height, z].
-import { placeAps, refine } from '../../engine/src/placement.mjs';
+import { DEFAULTS as PLACE, placeAps, refine } from '../../engine/src/placement.mjs';
 import { planAllBands } from '../../engine/src/channelplan.mjs';
 import { apLevels, assignChannels, DEFAULT_RF, CCA } from '../../engine/src/rf.mjs';
-import { LIMITS } from './rules.js';
+import { LIMITS, poeDraw } from './rules.js';
 import { heatmap, floorsOf } from './heatmap.js';
+import { csvCell } from './bom.js';
 
-export const AUTO_DEFAULTS = { clientsPerAp: 70, corridorSpacingM: 25, stagger: true, refine: false, rounds: 6 };
+export const AUTO_DEFAULTS = { clientsPerAp: PLACE.clientsPerAp, corridorSpacingM: 25, stagger: true, refine: false, rounds: 6 };
 export const CH_DEFAULTS = { width5: 20, dfs: false, width6: 40, share24: 1 / 3 };
 const LARGE = ['gym', 'auditorium', 'cafeteria', 'library']; // the large_room radio profile, as in spec.py
 const AP_W = 30; // PoE+ worst case per AP, as rules.js budgets it
@@ -23,7 +24,7 @@ const mountY = (model, a) => { const r = roomOf(model, a), b = model.campuses[a.
 // Placement output (one building) -> bare AP devices in the world frame
 const toBare = (model, a, campus, building) => {
   const outdoor = Boolean(a.outdoor), d = { type: 'ap', model: outdoor ? 'REF-AP-OUTDOOR' : 'REF-AP', campus, building, floor: a.floor, room: a.room,
-    archetype: a.room ? a.archetype : 'gap', outdoor, ...(a.mount ? { mount: a.mount } : {}), ...(a.antenna ? { antenna: structuredClone(a.antenna) } : {}), why: a.why };
+    archetype: a.room ? a.archetype : 'gap', outdoor, ...(a.mount ? { mount: a.mount } : {}), ...(a.antenna ? { antenna: structuredClone(a.antenna) } : {}), why: a.why, ...(a.mount === 'stand' && model.radio?.stand ? { ztp: { radio_profile: 'stand' } } : {}) };
   d.pos = outdoor ? [a.x, a.z, a.y] : [a.x, mountY(model, d), a.y];
   return d;
 };
@@ -40,7 +41,10 @@ export function coverageFor(model, campus, building, s = DEFAULT_RF, req = -67) 
 }
 
 // DSATUR on the RF engine's contention graph: the reuse rule's own test (either AP hears the other at or above carrier sense)
+// Antennas aimed down at a stand hardly hear each other, so that rule alone would put them all on one channel while their crowds hear every one of them.
+// A design with stands takes its groups from the channel planner instead: it weighs how strongly each pair couples and spreads them over the channels.
 export function reuseGroups(aps, model) {
+  if (aps.some((a) => a.mount === 'stand')) { const ch = planAllBands({ ...model, devices: aps }, CH_DEFAULTS).aps.map((a) => a.ch5), used = [...new Set(ch)].sort((x, y) => x - y); return ch.map((c) => groupName(used.indexOf(c))); }
   const lvl = apLevels(aps, DEFAULT_RF, model), adj = aps.map((a, i) => new Set(aps.map((_, j) => j).filter((j) => j !== i && a.campus === aps[j].campus && Math.max(lvl[i][j], lvl[j][i]) >= CCA))), col = new Array(aps.length).fill(-1);
   for (let n = 0; n < aps.length; n++) { let p = -1, ps = -1, pd = -1; aps.forEach((_, i) => { if (col[i] >= 0) return; const sat = new Set([...adj[i]].filter((j) => col[j] >= 0).map((j) => col[j])).size; if (sat > ps || (sat === ps && adj[i].size > pd)) { p = i; ps = sat; pd = adj[i].size; } });
     const used = new Set([...adj[p]].map((j) => col[j])); let c = 0; while (used.has(c)) c++; col[p] = c; }
@@ -61,13 +65,17 @@ export function propose(model, o = {}, s = DEFAULT_RF, req = -67) {
   }
   const order = (d) => [d.campus, d.building, String(d.floor).padStart(3, '0')].join('|'); bare.sort((a, b) => order(a).localeCompare(order(b)));
   bare.forEach((d, i) => (d.id = `${d.campus}-${d.building}${d.floor}-AP-${String(i + 1).padStart(2, '0')}`));
-  // closets: the access switch in the same building with the shortest run that still has ports, PoE and run length inside the rules.js limits
+  // closets: the access switch in the same building with the shortest run that still has ports, PoE and run length inside the rules.js limits.
+  // Cameras, NVRs and sensors stay where they are, so their ports and power are already taken.
   const sws = model.devices.filter((d) => d.type === 'access-switch'), load = new Map(sws.map((s) => [s.id, 0])), links = [];
+  const gone = new Set(model.devices.filter((d) => d.type === 'ap').map((d) => d.id)), kept = { ...model, links: model.links.filter((l) => !gone.has(l.a)) };
+  const held = new Map(sws.map((s) => [s.id, { runs: kept.links.filter((l) => l.kind === 'cable' && l.b === s.id).length, watts: poeDraw(kept, s), ports: new Set(model.devices.filter((d) => d.type !== 'ap' && d.closet === s.id && d.port != null).map((d) => d.port)) }]));
   for (const d of bare) {
     const fit = sws.filter((w) => w.campus === d.campus && w.building === d.building).map((w) => ({ w, len: cable(d, w) })).sort((x, y) => x.len - y.len)
-      .find(({ w, len }) => { const n = load.get(w.id) + 1, x = w.extra_poe_ports || 0; return n + x <= (w.ports || 0) - LIMITS.spareMin && (n + x) * AP_W <= (w.watts_budget || 0) * LIMITS.poePct && len <= LIMITS.cableMax; });
+      .find(({ w, len }) => { const n = load.get(w.id) + 1, h = held.get(w.id); return n + h.runs + (w.extra_poe_ports || 0) <= (w.ports || 0) - LIMITS.spareMin && h.watts + n * AP_W <= (w.watts_budget || 0) * LIMITS.poePct && len <= LIMITS.cableMax; });
     if (!fit) { Object.assign(d, { closet: null, port: null, unassigned: true }); continue; }
-    load.set(fit.w.id, load.get(fit.w.id) + 1); Object.assign(d, { closet: fit.w.id, port: load.get(fit.w.id) }); links.push({ a: d.id, b: fit.w.id, kind: 'cable' });
+    const taken = held.get(fit.w.id).ports; let port = 1; while (taken.has(port)) port++; taken.add(port);
+    load.set(fit.w.id, load.get(fit.w.id) + 1); Object.assign(d, { closet: fit.w.id, port }); links.push({ a: d.id, b: fit.w.id, kind: 'cable' });
   }
   const groups = reuseGroups(bare, model);
   // serials continue after the highest mock serial; management IPs come from the building's VLAN 99 subnet, skipping taken hosts
@@ -75,13 +83,13 @@ export function propose(model, o = {}, s = DEFAULT_RF, req = -67) {
   const taken = new Set(others.map((d) => d.mgmt_ip).filter(Boolean)), ip = (d) => { const sub = model.subnets.find((x) => x.campus === d.campus && x.building === d.building && x.vlan === 99); if (!sub) return null; const pre = sub.cidr.split('.').slice(0, 3).join('.'); for (let k = 10; k < 255; k++) if (!taken.has(`${pre}.${k}`)) { taken.add(`${pre}.${k}`); return `${pre}.${k}`; } return null; };
   const ssids = model.ssids.map((x) => x.name);
   bare.forEach((d, i) => {
-    const prof = d.outdoor ? 'outdoor' : LARGE.includes(d.archetype) ? 'large_room' : 'classroom', b = model.campuses[d.campus].buildings[d.building];
+    const prof = d.ztp?.radio_profile ?? (d.outdoor ? 'outdoor' : LARGE.includes(d.archetype) ? 'large_room' : 'classroom'), b = model.campuses[d.campus].buildings[d.building];
     Object.assign(d, { watts: AP_W, group: groups[i], mgmt_ip: ip(d), serial: `SN-MOCK-${String(sn + i + 1).padStart(4, '0')}`, state: 'draft' });
     d.ztp = { kind: 'access-point', label: d.id, model: d.model, network: model.campuses[d.campus].name, serial: d.serial, location: { building: b.name, floor: d.floor, room: d.room, xyz_m: d.pos.map((v) => Math.round(v * 10) / 10), ...(d.mount ? { mount: d.mount } : {}) },
       uplink: { switch: d.closet, port: d.port, poe: '802.3at' }, radio_profile: prof, radio: structuredClone(model.radio?.[prof] ?? {}), reuse_group: d.group, ssids, mgmt_ip: d.mgmt_ip,
       ...(d.antenna ? { antenna: structuredClone(d.antenna) } : {}) };
   });
-  return { aps: bare, links, skipped, summary: { total: bare.length, unassigned: bare.filter((d) => d.unassigned).length, groups: new Set(groups).size, refined, overNames: bare.length > 99, options: o, closets: sws.map((w) => ({ id: w.id, aps: load.get(w.id), max: (w.ports || 0) - LIMITS.spareMin - (w.extra_poe_ports || 0) })) } };
+  return { aps: bare, links, skipped, summary: { total: bare.length, unassigned: bare.filter((d) => d.unassigned).length, groups: new Set(groups).size, refined, overNames: bare.length > 99, options: o, closets: sws.map((w) => ({ id: w.id, aps: load.get(w.id), max: (w.ports || 0) - LIMITS.spareMin - (w.extra_poe_ports || 0) - held.get(w.id).runs })) } };
 }
 
 // Rebuild each access switch's port list from its cable links (the Config tab and the push read it)
@@ -120,7 +128,6 @@ export function planFloors(model, plan) {
   const by = new Map(plan.aps.map((a) => [a.id, a])), aps = model.devices.filter((d) => d.type === 'ap');
   return floorsOf(model).map((f) => ({ ...f, rows: aps.filter((d) => fkey(d) === f.key).map((d) => ({ ...by.get(d.id), id: d.id, room: d.room })) })).filter((f) => f.rows.length);
 }
-const csvCell = (v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 export function planCsv(model, plan) {
   const radar = !!plan.dfs, head = ['building', 'floor', 'AP', 'room', 'ch5', ...(radar ? ['ch5_if_radar'] : []), 'ch6', 'ch24'], aps = new Map(model.devices.filter((d) => d.type === 'ap').map((d) => [d.id, d]));
   return [head.join(','), ...plan.aps.map((a) => [model.campuses[aps.get(a.id)?.campus]?.buildings[a.building]?.name ?? a.building, a.floor, a.id, a.room, a.ch5, ...(radar ? [a.dfs ? a.dfs.safe ?? 'none' : ''] : []), a.ch6, a.ch24 ?? 'off'].map(csvCell).join(','))].join('\n');

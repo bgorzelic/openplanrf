@@ -22,7 +22,8 @@ export function planSvg(model) {
   return `<svg viewBox="${f(x0 - 1)} ${f(z0 - 1)} ${f(x1 - x0 + 2)} ${f(z1 - z0 + 2)}" role="img" aria-label="Floor 1: ${rooms.length} rooms and corridors, ${aps.length} access points">${rooms.map((r) => `<rect x="${f(r.box[0])}" y="${f(r.box[2])}" width="${f(r.box[3])}" height="${f(r.box[5])}"/>`).join('')}${aps.map((d) => `<circle cx="${f(d.pos[0])}" cy="${f(d.pos[2])}" r="${f(Math.max(x1 - x0, z1 - z0) / 90)}"/>`).join('')}</svg>`;
 }
 
-// deps: { baseModel, ls, storage, open(id), openWizard(draft), reload(), nowFn() }
+// deps: { baseModel, ls, storage, open(id), openWizard(draft), reload(), nowFn(), shown }. shown false: a design is open and this screen is hidden until the page
+// loads again, so its result is not worked out (6 of the 14 seconds a 245-AP stadium took to open in a container).
 export function initHero(deps) {
   const root = $('#phero'); if (!root) return;
   const { baseModel, ls, storage, open, openWizard, reload, nowFn } = deps;
@@ -32,7 +33,7 @@ export function initHero(deps) {
   // ---- the figure: the featured project's own result, drawn by the workspace's painter ----
   const fig = $('#hfig'), project = pickHeroProject(readStore(ls));
   const returning = !!project && !project.demo;
-  if (project) {
+  if (project && deps.shown !== false) {
     try {
       const s = heroSummary(resolveModel(project, baseModel)); if (!s) throw new Error('no floor to draw');
       const cap = heroCaption(s, project), cv = $('#hcv'), W = 640, ppm = Math.min(W / (s.res.nx * s.res.cell), 340 / (s.res.nz * s.res.cell)), pad = 14;
@@ -61,7 +62,7 @@ export function initHero(deps) {
   const showRooms = (r) => {
     let p = r.draft.program, built = null, timer = 0; const name = el('input', { type: 'text', id: 'hdname', value: r.draft.name, maxlength: '80', 'aria-label': 'Project name' });
     const list = el('ul', { class: 'phero-rooms' }), pic = el('div', { class: 'phero-plan' }), sum = el('p', { class: 'phero-dr', role: 'status' }), notes = el('p', { class: 'phero-src' });
-    const create = el('button', { type: 'button', class: 'pbtn primary', onclick: () => { clearTimeout(timer); if (!draw()) return; try { saveProjectForOpen(storage, readStore(ls), { ...built, name: name.value.trim() || r.draft.name }); reload(); } catch (e) { say(`Could not build the project: ${e.message}`, true); } } }, 'Create this project');
+    const create = el('button', { type: 'button', class: 'pbtn primary', onclick: () => { clearTimeout(timer); if (!draw()) return; try { saveProjectForOpen(storage, readStore(ls), { ...built, name: name.value.trim() || r.draft.name }, { tab: ss }); reload(); } catch (e) { say(`Could not build the project: ${e.message}`, true); } } }, 'Create this project');
     const draw = () => {
       try {
         const fit = normaliseProgram(p); if (!fit) throw new Error('Give at least one room a count.'); built = createDescribedProject({ name: r.draft.name, program: p, now: nowFn() });
@@ -83,7 +84,7 @@ export function initHero(deps) {
   const showDraft = (r) => {
     if (r.draft.program) { showRooms(r); return; }
     const d = r.draft, sc = SCEN.find((s) => s.id === d.scenario), name = el('input', { type: 'text', id: 'hdname', value: d.name, maxlength: '80', 'aria-label': 'Project name' });
-    const create = el('button', { type: 'button', class: 'pbtn primary', onclick: () => { const nm = name.value.trim() || d.name; try { saveProjectForOpen(storage, readStore(ls), createProject({ name: nm, scenario: d.scenario, floors: d.floors, now: nowFn() }, baseModel)); reload(); } catch (e) { say(`Could not build the project: ${e.message}`, true); } } }, 'Create this project');
+    const create = el('button', { type: 'button', class: 'pbtn primary', onclick: () => { const nm = name.value.trim() || d.name; try { saveProjectForOpen(storage, readStore(ls), createProject({ name: nm, scenario: d.scenario, floors: d.floors, now: nowFn() }, baseModel), { tab: ss }); reload(); } catch (e) { say(`Could not build the project: ${e.message}`, true); } } }, 'Create this project');
     out.replaceChildren(
       el('p', { class: 'phero-src' }, r.source === 'model' ? `Drafted by ${r.model}.` : r.note),
       el('p', { class: 'phero-src' }, 'This picks a starting template, not a design: the layout is synthetic and every prediction is uncalibrated until you import the real plan and calibrate.'),

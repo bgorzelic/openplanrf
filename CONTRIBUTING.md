@@ -24,11 +24,11 @@ For a security problem, follow [SECURITY.md](SECURITY.md) instead.
 
 ## Add a real access point
 
-The planner ships with typical values because nobody has added sourced ones yet. The format is ready; loading a profile into the planner is not built, and is a good project for someone who writes code.
+The planner offers a short list of sourced indoor models, and uses typical values for everything else. More models are welcome, outdoor ones too, though the planner cannot load an outdoor model yet.
 
 1. Find the maker's datasheet and, for antenna gain and power, the FCC filing.
 2. Open a [Vendor profile issue](https://github.com/bgorzelic/openplanrf/issues/new?template=vendor_profile.yml) with each value, its link, the date you read it and the exact words it came from. That is enough.
-3. If you prefer a pull request, add `engine/profiles/<vendor>/<model>.json` in the format of [engine/profiles/SCHEMA.md](engine/profiles/SCHEMA.md). A value you cannot find is `null` with a note, never a guess. `engine/tools/verify-profile.mjs` checks that each quote is in its source.
+3. If you prefer a pull request, add `engine/profiles/<vendor>/<model>.json` in the format of [engine/profiles/SCHEMA.md](engine/profiles/SCHEMA.md). A value you cannot find is `null` with a note, never a guess. `engine/tools/verify-profile.mjs` checks that each quote is in its source. Then add the file to the list in `explorer/src/ap-models.js`.
 
 ## Share survey readings
 
@@ -57,17 +57,16 @@ Today a project lives in one browser, and people pass designs around with **Back
 You need Node.js 22 and Python 3. Rust is only needed for `engine/rf-kernel`.
 
 ```sh
-(cd engine && npm ci && node --test tests/*.test.mjs)
-(cd explorer && npm ci && python3 spec.py && node build.mjs model.json openplan-explorer.html && node --test tests/*.test.mjs)
-(cd importer && npm ci && node --test tests/*.test.mjs && node build.mjs)
-npm ci && npm test        # sign-in gate for the hosted build
+for d in . engine explorer importer; do (cd "$d" && npm ci); done
+node regression/run.mjs             # every test; add an area (engine, importer, planner, survey, saved, gate) to run only that one
+(cd importer && node build.mjs)     # the planner is built by the line above
 ```
 
-If the heat map speed test fails on a slow or busy computer, put `CI=1` in front of the test command. The same tests run on every pull request, along with the browser tests ([tests-e2e/README.md](tests-e2e/README.md)), the Rust checks and a secret scan. `scripts/check.sh` runs most of them in one go; it needs [gitleaks](https://github.com/gitleaks/gitleaks).
+If the heat map speed test fails on a slow or busy computer, put `CI=1` in front of the test command. [regression/README.md](regression/README.md) explains what the suite covers and what to do when a pinned result changes. The same tests run on every pull request, along with the browser tests ([tests-e2e/README.md](tests-e2e/README.md)), the Rust checks and a secret scan. `scripts/check.sh` runs most of them in one go; it needs [gitleaks](https://github.com/gitleaks/gitleaks).
 
 1. For anything bigger than a small fix, open an issue first so we agree on the direction.
 2. Branch from `main` and add or update tests with the change.
-3. Prefer checks against published references over snapshots.
+3. Prefer checks against published references over snapshots. The pinned results in `regression/pinned` only show that an answer moved, not that it is right.
 4. Open a pull request and fill in the checklist.
 
 [AGENTS.md](AGENTS.md) has the short rules for coding agents. Its "one owner per path" rule is about the maintainer's own agents: you can propose a change to any folder. [DECISIONS.md](DECISIONS.md) says why the larger choices were made, and [DESIGN.md](DESIGN.md) covers how the apps look.

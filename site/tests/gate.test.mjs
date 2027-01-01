@@ -7,7 +7,7 @@ import { SignJWT, jwtVerify } from 'jose';
 const TENANT = '00000000-1111-2222-3333-444444444444', KEY = 'k'.repeat(40), enc = new TextEncoder();
 const env = { M365_TENANT_ID: TENANT, M365_CLIENT_ID: 'client-id', M365_CLIENT_SECRET: 'not-a-real-secret', SESSION_SECRET: KEY, ALLOWED_USERS: 'Tester@Example.com, other@example.org' };
 const { default: gate } = await import('../../middleware.js');
-const req = (path, cookie) => new Request(`https://op.example.com${path}`, { headers: cookie ? { cookie } : {} });
+const req = (path, cookie) => new Request(`https://op.example.com${path}`, { headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) } });
 const sign = (claims, seconds = 60) => new SignJWT(claims).setProtectedHeader({ alg: 'HS256' }).setIssuedAt().setExpirationTime(`${seconds}s`).sign(enc.encode(KEY));
 const passes = (res) => res.headers.get('x-middleware-next') === '1';
 const withEnv = (vars, fn) => async () => { const saved = { ...process.env }; Object.assign(process.env, vars); try { await fn(); } finally { process.env = saved; } };
@@ -157,7 +157,7 @@ test('feedback: 401 without a session, 503 without a service key, and a stored r
   assert.equal(init.headers.prefer, 'return=minimal');
   return { ok: true, status: 201, json: async () => ({}) };
 }, async () => {
-  const post = (body, cookie) => gate(new Request('https://op.example.com/api/feedback', { method: 'POST', body: JSON.stringify(body), headers: cookie ? { cookie } : {} }));
+  const post = (body, cookie) => gate(new Request('https://op.example.com/api/feedback', { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) } }));
   assert.equal((await post({ entries: [] })).status, 401);
 
   const saved = process.env.SUPABASE_SERVICE_KEY; process.env.SUPABASE_SERVICE_KEY = '';
@@ -202,7 +202,7 @@ test('feedback denies revoked sessions before any backend write', withEnv(SB, wi
   assert.fail('revoked user reached feedback backend');
 }, async () => {
   const cookie = `op_session=${await sign({ use: 'session', provider: 'microsoft', user: 'revoked@example.com' })}`;
-  const res = await gate(new Request('https://op.example.com/api/feedback', { method: 'POST', headers: { cookie }, body: JSON.stringify({ entries: [{ intent: 'checks' }] }) }));
+  const res = await gate(new Request('https://op.example.com/api/feedback', { method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ entries: [{ intent: 'checks' }] }) }));
   assert.equal(res.status, 401);
 })));
 
@@ -216,7 +216,7 @@ test('provider-specific session policy is consistent on page, identity and feedb
     const cookie = `op_session=${await sign({ use: 'session', provider, user })}`;
     assert.equal(passes(await gate(req('/', cookie))), permitted);
     assert.equal((await gate(req('/auth/me', cookie))).status, permitted ? 200 : 401);
-    const feedback = await gate(new Request('https://op.example.com/api/feedback', { method: 'POST', headers: { cookie }, body: JSON.stringify({ expectedUser: user, entries: [{ intent: 'checks' }] }) }));
+    const feedback = await gate(new Request('https://op.example.com/api/feedback', { method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ expectedUser: user, entries: [{ intent: 'checks' }] }) }));
     assert.equal(feedback.status, permitted ? 200 : 401);
   }
 })));
@@ -232,7 +232,7 @@ test('malformed feedback is rejected without a backend write', withEnv(SB, withF
     { entries: 'invalid' },
     { entries: [{ note: { private: 'unexpected object' } }] },
   ]) {
-    assert.equal((await gate(new Request('https://op.example.com/api/feedback', { method: 'POST', headers: { cookie }, body: JSON.stringify({ ...body, expectedUser: 'sb@example.com' }) }))).status, 400);
+    assert.equal((await gate(new Request('https://op.example.com/api/feedback', { method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ ...body, expectedUser: 'sb@example.com' }) }))).status, 400);
   }
 })));
 
@@ -242,7 +242,7 @@ test('feedback never attributes a stale browser ledger to a different current se
   const cookie = `op_session=${await sign({ use: 'session', provider: 'supabase', user: 'sb@example.com' })}`;
   for (const expectedUser of [undefined, null, 'tester@example.com']) {
     const body = JSON.stringify({ expectedUser, entries: [{ intent: 'checks' }] });
-    const response = await gate(new Request('https://op.example.com/api/feedback', { method: 'POST', headers: { cookie }, body }));
+    const response = await gate(new Request('https://op.example.com/api/feedback', { method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body }));
     assert.equal(response.status, 409);
   }
 })));
@@ -264,7 +264,7 @@ test('an explicitly empty Supabase allow-list revokes every Supabase session', w
   const cookie = `op_session=${await sign({ use: 'session', provider: 'supabase', user: 'tester@example.com' })}`;
   assert.equal((await gate(req('/auth/me', cookie))).status, 401);
   assert.equal((await gate(req('/', cookie))).status, 302);
-  const feedback = await gate(new Request('https://op.example.com/api/feedback', { method: 'POST', headers: { cookie }, body: JSON.stringify({ entries: [{ intent: 'checks' }] }) }));
+  const feedback = await gate(new Request('https://op.example.com/api/feedback', { method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ entries: [{ intent: 'checks' }] }) }));
   assert.equal(feedback.status, 401);
   delete process.env.SUPABASE_ALLOWED_USERS;
   assert.equal((await gate(req('/auth/me', cookie))).status, 200, 'unset list retains documented fallback');
@@ -274,6 +274,17 @@ test('feedback rejects oversized request bodies before sending data', withEnv(SB
   assert.fail('oversized request reached backend');
 }, async () => {
   const cookie = `op_session=${await sign({ use: 'session', provider: 'supabase', user: 'sb@example.com' })}`;
-  const request = new Request('https://op.example.com/api/feedback', { method: 'POST', headers: { cookie }, body: JSON.stringify({ entries: [{ note: 'x'.repeat(1024 * 1024) }] }) });
+  const request = new Request('https://op.example.com/api/feedback', { method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ entries: [{ note: 'x'.repeat(1024 * 1024) }] }) });
   assert.equal((await gate(request)).status, 413);
 })));
+
+test('feedback is refused from another site, and unless it is sent as JSON', withEnv(SB, async () => {
+  const cookie = `op_session=${await sign({ use: 'session', provider: 'supabase', user: 'sb@example.com' })}`, body = JSON.stringify({ expectedUser: 'sb@example.com', entries: [{ intent: 'checks' }] });
+  let writes = 0;
+  const post = async (headers) => { let res; await withFetch(async () => { writes++; return { ok: true, status: 201 }; }, async () => { res = await gate(new Request('https://op.example.com/api/feedback', { method: 'POST', headers: { cookie, ...headers }, body })); })(); return res; };
+  const json = { 'content-type': 'application/json; charset=utf-8' };
+  for (const origin of ['https://evil.test', 'null', 'https://op.example.com.evil.test']) assert.equal((await post({ ...json, origin })).status, 403, origin);
+  for (const type of ['text/plain', 'application/x-www-form-urlencoded', 'application/jsonp']) assert.equal((await post({ 'content-type': type })).status, 415, type);
+  assert.equal(writes, 0);
+  assert.equal((await post({ ...json, origin: 'https://op.example.com' })).status, 200); assert.equal((await post(json)).status, 200); assert.equal(writes, 2);
+}));

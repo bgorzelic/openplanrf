@@ -147,3 +147,29 @@ test('calibrated view distinguishes surveyed floor and band from extrapolation',
   for (const [f, band, height] of [[{ ...floor, campus: 'S' }, '5', 1], [{ ...floor, floor: 2 }, '5', 1], [floor, '6', 1], [floor, '5', 1.5]]) assert.match(calibrationViewLabel(rf, f, band, height), /extrapolated/);
   assert.match(calibrationViewLabel({ calInfo: { stale: true } }, floor, '5'), /stale/);
 });
+
+test('an empty cell is a missing value, never 0, and a file with holes does not bend the fit', () => {
+  const m = load(), ap = m.devices.find((d) => d.type === 'ap').id, H = 'x_m,y_m,floor,band,rssi,ap\n';
+  for (const row of [`4,5,1,5,,${ap}`, `,5,1,5,-60,${ap}`, `4,,1,5,-60,${ap}`, `4,5,1,5, ,${ap}`]) { const r = parseReadings(H + row, m); assert.equal(r.readings.length, 0, row); assert.equal(r.rejected.length, 1, row); }
+  const lines = synthCsv(m, 300, 5).split('\n'), holes = lines.map((l, i) => (i && i % 20 === 0 ? l.split(',').map((c, j) => (j === 4 ? '' : c)).join(',') : l)).join('\n');
+  const { readings, rejected } = parseReadings(holes, m); assert.equal(rejected.length, 15); assert.equal(readings.length, 285);
+  assert.ok(calibrate(m, readings, DEFAULT_RF).heldOut.calibrated.rmse < 4);
+});
+
+test('survey files as spreadsheets and tools write them: quotes, capitals, semicolons, tabs, notes with commas, any line ending', () => {
+  const m = load(), ap = m.devices.find((d) => d.type === 'ap').id, want = [{ x: 4.5, y: 5, floor: 1, band: '2.4', rssi: -61.5, ap }];
+  const files = {
+    plain: `x_m,y_m,floor,band,rssi,ap\n4.5,5,1,2.4,-61.5,${ap}`, 'mark and CRLF': `\uFEFFx_m,y_m,floor,band,rssi,ap\r\n4.5,5,1,2.4,-61.5,${ap}\r\n`, 'CR only': `x_m,y_m,floor,band,rssi,ap\r4.5,5,1,2.4,-61.5,${ap}\r`,
+    quoted: `"x_m","y_m","floor","band","rssi","ap"\n"4.5","5","1","2.4","-61.5","${ap}"`, capitals: `X_M,Y_M,Floor,Band,RSSI,AP\n4.5,5,1,2.4,-61.5,${ap}`, 'empty last column': `x_m,y_m,floor,band,rssi,ap,,\n4.5,5,1,2.4,-61.5,${ap},,`,
+    semicolons: `x_m;y_m;floor;band;rssi;ap\n4,5;5;1;2,4;-61,5;${ap}`, tabs: `x_m\ty_m\tfloor\tband\trssi\tap\n4.5\t5\t1\t2.4\t-61.5\t${ap}`, 'note first': `note,x_m,y_m,floor,band,rssi,ap\n"lobby, ""east""",4.5,5,1,2.4,-61.5,${ap}`,
+    comments: `# from a tool; "with, marks\nx_m,y_m,floor,band,rssi,ap\n"# x_m, y_m: metres"\n4.5,5,1,2.4,-61.5,${ap}`,
+  };
+  for (const [name, csv] of Object.entries(files)) { const r = parseReadings(csv, m); assert.deepEqual(r.rejected, [], name); assert.deepEqual(r.readings.map(({ row, ...x }) => x), want, name); }
+  assert.deepEqual(parseReadings(`x_m,y_m,floor,band,rssi,ap\n# note\n\n4,5,1,5,-61,NOPE`, m).rejected.map((r) => r.row), [4], 'the line in the file');
+});
+
+test('a reading with no floor is on its access point\'s floor, and a floor the building lacks is refused', () => {
+  const m = load(), up = m.devices.find((d) => d.type === 'ap' && d.floor === 2);
+  assert.equal(parseReadings(`x_m,y_m,band,rssi,ap\n4,5,5,-61,${up.id}`, m).readings[0].floor, 2);
+  assert.match(parseReadings(`x_m,y_m,floor,band,rssi,ap\n4,5,9,5,-61,${up.id}`, m).rejected[0].why, /floor "9"/);
+});

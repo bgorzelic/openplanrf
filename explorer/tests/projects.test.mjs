@@ -192,3 +192,19 @@ test('project ids are readable and unique per name and time', () => {
 });
 
 // A first visit used to open the bundled demo straight away. It now lands on the hero (tests/landing.test.mjs: the featured project is the demo on a first visit).
+
+test('each tab keeps its own open project, and a new tab starts with the last one opened', async () => {
+  const { bootProject } = await import('../src/projects.js'), mk = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); }, key: () => null, length: 0 }; };
+  const st = mk(), one = mk(), two = mk(), s = emptyStore(); s.projects = ['p-a', 'p-b'].map((id) => createProject({ id, name: id, scenario: 'office', floors: 1 })); writeStore(st, s);
+  const opens = (tab) => bootProject(st, null, tab).__PROJECT__?.id ?? null;
+  setOpenId(st, 'p-a', one); assert.equal(opens(two), 'p-a'); setOpenId(st, 'p-b', two);
+  assert.equal(opens(one), 'p-a', 'a reload stays on its own project'); assert.equal(opens(two), 'p-b'); assert.equal(opens(mk()), 'p-b');
+  setOpenId(st, null, two); assert.equal(opens(two), null); assert.equal(opens(one), 'p-a');
+  const denied = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('denied'); }, removeItem: () => { throw new Error('denied'); } };
+  setOpenId(st, 'p-a', denied); assert.equal(opens(denied), 'p-a');
+});
+
+test('the message for a workspace that could not start names the cause', async () => {
+  const { openFailure } = await import('../src/projects.js');
+  assert.match(openFailure(new Error('THREE.WebGLRenderer: Error creating WebGL context.'), { name: 'A' }), /no 3D graphics \(WebGL/); assert.match(openFailure(new TypeError('x'), { name: 'Alpha' }), /“Alpha” could not be opened/); assert.match(openFailure(null), /could not start/);
+});

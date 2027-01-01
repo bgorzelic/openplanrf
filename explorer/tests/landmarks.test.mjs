@@ -11,7 +11,7 @@ const REAL = SCENARIOS.filter((s) => s.real), model = (id) => createProject({ na
 const building = (m) => Object.values(Object.values(m.campuses)[0].buildings)[0];
 
 test('the famous buildings keep their own number of floors, whatever is asked for', () => {
-  assert.deepEqual(REAL.map((s) => s.id), ['white-house', 'independence-hall', 'iolani-palace']);
+  assert.deepEqual(REAL.map((s) => s.id), ['white-house', 'independence-hall', 'iolani-palace', 'ballpark']);
   for (const s of REAL) for (const n of [1, 9]) assert.equal(scenarioPlan(s.id, n).floors, s.floors, s.id);
 });
 test('each one says that its Wi-Fi is invented, and its equipment rooms say it too', () => {
@@ -27,7 +27,7 @@ test('inside walls are brick, and a veranda is open to the air with a brick wall
   assert.ok(!isOutdoorRoom(m.rooms.find((r) => r.name === 'Front lanai 2')), 'a veranda counts as part of the building');
 });
 test('every famous building has a drawing of its own, made of finite shapes', () => {
-  for (const s of REAL) {
+  for (const s of REAL.filter((q) => q.id !== 'ballpark')) { // the ballpark is drawn by scene3d.js; ballpark.test.mjs covers it
     const look = building(model(s.id)).look, floors = Array.from({ length: s.floors }, () => ({ shell: new THREE.Group(), cut: new THREE.Group() })), land = new THREE.Group(); assert.ok(isLandmark(look), s.id);
     buildLandmark(floors, 'light', look.landmark, scenarioPlan(s.id, s.floors).floorHeight); buildLand(land, 'light', look.landmark); const box = new THREE.Box3(); let n = 0;
     for (const g of floors) g.shell.traverse((o) => { if (!o.isMesh) return; n++; assert.ok(o.geometry.attributes.position.array.every(Number.isFinite), s.id); if (o.isInstancedMesh) { assert.ok(o.instanceMatrix.array.every(Number.isFinite), s.id); o.computeBoundingBox(); box.union(o.boundingBox); } });

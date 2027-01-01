@@ -1,10 +1,10 @@
 # Knob reference
 
-Every setting that changes the design, the checks or the RF model. Generated from `explorer/src/knobs.js`; a test fails when a default in the code has no entry here, so this file cannot drift.
+Every setting that changes the design, the checks or the RF model. Generated from `explorer/src/knobs.js`; a test fails when a default in the code has no entry here, but it does not compare the values. Check those against the code.
 
 `kind` says what a change does: **what-if** changes a prediction for the current view and is not saved; **design** is a saved decision; **model** is a physical-model assumption; **process** is a rollout or calibration rule.
 
-Settings: 51 in 8 groups.
+Settings: 52 in 8 groups.
 
 ## Contents
 
@@ -12,7 +12,7 @@ Settings: 51 in 8 groups.
 - [Auto-placement](#placement) — 5 settings
 - [Channels and power](#channels) — 7 settings
 - [Propagation and materials](#propagation) — 10 settings
-- [Clients](#client) — 5 settings
+- [Clients](#client) — 6 settings
 - [Interference and noise](#interference) — 4 settings
 - [Calibration](#calibration) — 6 settings
 - [Rollout capacity](#rollout) — 8 settings
@@ -30,7 +30,7 @@ What a pass means. These drive the heatmap verdict and the refine step.
 - **Range:** dBm threshold
 - **Effect:** A cell passes only when the best-server 5 GHz level is at or above this. The Plan view colours by it and the refine step adds APs where it is missed.
 - **Watch:** The number is a model prediction. Without calibration it is a target, not a measurement.
-- **Source:** Design requirement stated in the Checks step and the report.
+- **Source:** Design requirement stated in the Checks step and the report. The Voice handsets target sets -65 dBm, from two makers’ voice guides.
 
 ### Receiver height `clientH`
 
@@ -40,7 +40,7 @@ What a pass means. These drive the heatmap verdict and the refine step.
 - **Range:** 0.3–3.5 m, step 0.1
 - **Effect:** Height of the predicted client above its own floor, for the coverage map, the 3D drape and the report. With 3D paths it also moves where a path from another floor meets the slab.
 - **Watch:** The engine’s per-AP client points (capacity and edge checks) stay at 1 m; only the coverage grid moves.
-- **Source:** Assumption: a laptop or tablet on a desk. Raise it for ceiling-mounted sensors, a mezzanine or stadium seating.
+- **Source:** Assumption: a laptop or tablet on a desk. Raise it for ceiling-mounted sensors, a mezzanine.
 
 ### Secondary signal requirement `secondary`
 
@@ -90,11 +90,11 @@ How the engine decides where an AP goes. A saved design decision.
 
 - **Kind:** design; **affects:** design
 - **Where:** Design · Auto-place APs
-- **Default:** 70
+- **Default:** 50
 - **Range:** 10–200, step 5
 - **Effect:** Divides each room archetype’s client demand into APs. Lower is more conservative and adds APs.
 - **Watch:** It is a planning ratio, not a measured association count. Change it and the AP count changes; the checks then re-run against the new design.
-- **Source:** Assumption: high-density sizing. A published high-density guide plans about 50 per AP.
+- **Source:** A published high-density guide: about 25 clients per radio, 50 per AP (https://documentation.meraki.com/MR/Deployment_Guides/High_Density_Wi-Fi_Deployments, accessed 2026-12-26).
 
 ### Corridor AP spacing `corridorSpacingM`
 
@@ -337,6 +337,16 @@ What is holding the radio. The reference client is not the fastest one in the fl
 - **Effect:** Sets the uplink budget. A low-power client can fail uplink while the downlink heatmap looks fine.
 - **Watch:** The heatmap is downlink. Read the uplink result in RF what-if, not from the plan colours.
 - **Source:** Assumption for a typical client radio.
+
+### People in the stands `crowd`
+
+- **Kind:** model; **affects:** testing
+- **Where:** RF · Crowd (sites with stands)
+- **Default:** full
+- **Range:** full, half full, empty
+- **Effect:** Lowers the signal of every phone in a stand. It is saved with the design.
+- **Watch:** The spread between places was wide (5.5 dB standard deviation) and is not modelled, so expect weaker seats than the map shows. Survey an empty stadium against Empty, not Full.
+- **Source:** 7.2 dB for a full stand: median measured at 5 GHz in the Japan National Stadium, December 2019 (Sasaki et al., NTT, IEICE 2020). Assumption: the same figure on 2.4 and 6 GHz, and half of it for half a crowd.
 
 ### Client streams `nss`
 

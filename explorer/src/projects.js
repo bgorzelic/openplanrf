@@ -25,12 +25,14 @@ export const SCENARIOS = [
   { id: 'distribution-yard', name: 'Distribution yard', blurb: 'Synthetic distribution centre: racking hall, cold store, docks and offices, with a truck yard, vehicle gate and staff parking.', floors: 1 },
   { id: 'clinic-campus', name: 'Community clinic campus', blurb: 'Synthetic clinic: exam rooms, a shielded X-ray room, waiting room and pharmacy, with a patient drop-off, parking and a garden.', floors: 1 },
   { id: 'hospital-campus', name: 'Hospital campus', blurb: 'Synthetic campus: a five-storey ward tower with emergency, imaging and an outpatient clinic on glazed links, a central plant, gardens and visitor parking.', floors: 5, maxFloors: 5 },
-  // Famous buildings (landmarks.js): the rooms follow published plans, everything about the network is invented. fixed: the floor count is the building's own.
+  // Famous buildings (landmarks.js, and the ballpark in layouts.js): the rooms follow published plans, everything about the network is invented. fixed: the floor count is the building's own.
   { id: 'white-house', name: 'The White House', blurb: 'The ground floor and State Floor, set out from published room sizes: approximate, not a survey. Private floors and offices are not modelled. The Wi-Fi is invented.', floors: 2, maxFloors: 2, fixed: true, real: true },
   { id: 'independence-hall', name: 'Independence Hall', blurb: 'Philadelphia, both floors and the stair tower, from the Historic American Buildings Survey. Thick brick walls are the hard part. The Wi-Fi is invented.', floors: 2, maxFloors: 2, fixed: true, real: true },
   { id: 'iolani-palace', name: 'ʻIolani Palace', blurb: 'Honolulu: basement, state rooms, upper floor and verandas, from the 1966 Historic American Buildings Survey sheets. The Wi-Fi is invented.', floors: 3, maxFloors: 3, fixed: true, real: true },
+  { id: 'ballpark', name: 'Historic ballpark', blurb: 'Rickwood Field in Birmingham, Alabama, opened 1910, traced from public-domain survey drawings of 1993. Sloped stands, aimed antennas under the roof, a full house with a quarter of the seats online (assumed). The Wi-Fi is invented.', floors: 1, maxFloors: 1, fixed: true, real: true },
   // Verticals. Room layouts are synthetic and every client count and density is a labelled assumption (engine/src/placement.mjs DEFAULTS), not a measured figure.
-  { id: 'stadium', name: 'Stadium', blurb: 'Open-air seating bowl covered from perimeter poles, a concourse ring, suites and concessions. The bowl load (3,000 assumed clients) is a hard case: expect the RF check to flag it. Directional bowl antennas are not applied yet.', floors: 1, maxFloors: 1 },
+  { id: 'stadium', name: 'Stadium', blurb: 'Eight sloped stands round a football pitch, with aimed antennas above the back rows, a concourse ring, suites and concessions. Predicted for a full house, a quarter of the seats online (assumed).', floors: 1, maxFloors: 1 },
+  { id: 'big-stadium', name: 'Big stadium', blurb: 'An invented bowl of about 60,000 seats in two tiers round a football pitch, with aimed antennas behind each tier. Predicted for a full house, a quarter of the seats online (assumed).', floors: 1, maxFloors: 1, fixed: true },
   { id: 'high-rise', name: 'High-rise office tower', blurb: 'Identical open-plan floors around a central core (no AP in the core), a closet pair per floor.', floors: 20, maxFloors: 40 },
   { id: 'apartment', name: 'Apartment complex', blurb: 'Units either side of a corridor, one AP per unit and along the corridor, amenities on the ground floor.', floors: 5, maxFloors: 12 },
   { id: 'hospital', name: 'Hospital or clinic', blurb: 'Patient rooms either side of a corridor (hallway APs shared by neighbouring rooms), imaging, and an emergency waiting area. Imaging walls are counted as lead-lined at an assumed 30 dB.', floors: 4, maxFloors: 10 },
@@ -41,7 +43,7 @@ export const SCENARIOS = [
   { id: 'blank', name: 'Blank floor', blurb: 'One open room with no access points placed. Auto-place them in Design, or place them by hand.', floors: 1 },
 ];
 
-const floorH = { school: 4, office: 4, warehouse: 6, 'school-grounds': 4, 'distribution-yard': 9, 'clinic-campus': 4, 'hospital-campus': 4, blank: 4, stadium: 8, 'high-rise': 4, apartment: 3.2, hospital: 4, hotel: 3.2, airport: 8, mall: 5, 'data-center': 5, 'white-house': 5.2, 'independence-hall': 6.46, 'iolani-palace': 5.2 };
+const floorH = { school: 4, office: 4, warehouse: 6, 'school-grounds': 4, 'distribution-yard': 9, 'clinic-campus': 4, 'hospital-campus': 4, blank: 4, stadium: 8, ballpark: 4, 'big-stadium': 5, 'high-rise': 4, apartment: 3.2, hospital: 4, hotel: 3.2, airport: 8, mall: 5, 'data-center': 5, 'white-house': 5.2, 'independence-hall': 6.46, 'iolani-palace': 5.2 };
 
 // Synthetic, vendor-neutral network data. The hardware is REF-*; the SSIDs and VLANs are examples.
 const VLANS = [[10, 'Staff'], [20, 'Student'], [30, 'IoT-displays'], [33, 'IoT-printers'], [40, 'Guest'], [99, 'Mgmt']];
@@ -54,6 +56,9 @@ const RADIO = {
   classroom: { '2.4': { width: 20, tx: 2 }, '5': { width: 20, tx: 8 }, '6': { width: 40, tx: 8 } },
   large_room: { '2.4': { width: 20, tx: 0 }, '5': { width: 20, tx: 6 }, '6': { width: 40, tx: 6 } },
 };
+// Aimed antennas over a stand send at 13 dBm, one less than the engine assumes a phone answers with. With a 17 dBi antenna that is 30 dBm EIRP, the US limit on the channels with radar
+// rules (47 CFR 15.407); a 20 dBi one fits only on channels 36 to 48 and 149 to 165, where the limit is 36. The us-power check in rules.js watches it. Other countries allow less. The 2.4 and 6 GHz figures are the classroom's.
+const STAND_RADIO = { aimed: true, ...RADIO.classroom, '5': { width: 20, tx: 13 } };
 const POLICY = {
   roles: ['staff', 'student', 'iot-displays', 'iot-printers', 'guest'],
   allow: [['staff', 'iot-displays', 'casting via per-room discovery gateway'], ['staff', 'iot-printers', 'print server'],
@@ -62,16 +67,17 @@ const POLICY = {
   casting: { gateway: 'per-room', serves: ['staff'] },
 };
 
+// The floors a scenario is built with when this many are asked for.
+export const scenarioFloors = (def, floors) => (def.fixed ? def.floors : Math.max(1, Math.min(def.maxFloors ?? 8, Number.isFinite(+floors) ? Math.round(+floors) : def.floors)));
 export function scenarioPlan(scenario, floors = 1) {
-  const def = SCENARIOS.find((s) => s.id === scenario) || SCENARIOS[0];
-  const n = def.fixed ? def.floors : Math.max(1, Math.min(def.maxFloors ?? 8, Number.isFinite(+floors) ? Math.round(+floors) : def.floors));
+  const def = SCENARIOS.find((s) => s.id === scenario) || SCENARIOS[0], n = scenarioFloors(def, floors);
   const h = floorH[def.id] ?? 4, L = layoutFor(def.id, n);
   // A blank floor starts with no access points: placing them is an explicit step in Design.
   return {
     scenario: def.id, floors: n, floorHeight: h, autoPlace: def.id !== 'blank', refine: !!def.refine,
     campus: { id: 1, name: L.name ? def.name : 'Project site' },
     building: { name: L.name ?? 'Main building', pos: [0, 0], ...(L.look ? { look: L.look } : {}) },
-    dress: def.id !== 'blank', doors: L.doors, it: L.it, closets: L.closets, aps: L.aps, masts: L.masts, masonry: L.masonry,
+    dress: def.id !== 'blank', doors: L.doors, it: L.it, closets: L.closets, aps: L.aps, masts: L.masts, dfs: L.dfs, standTx: L.standTx, masonry: L.masonry,
     rooms: L.rooms,
   };
 }
@@ -98,15 +104,18 @@ export function buildModel(plan) {
       campus: 'N', building: 'A', floor: r.floor, name: r.name, archetype: r.archetype,
       box: r.box ? [...r.box] : [r.x, (r.floor - 1) * fh, r.z, r.w, r.h ?? fh, r.d],
       ...Object.fromEntries(['fixture', 'open', 'shield', 'hall', 'door', 'porch'].filter((k) => r[k] !== undefined).map((k) => [k, r[k]])),
+      ...(r.seating ? { seating: clone(r.seating) } : {}),
       ...(r.polygon ? { polygon: clone(r.polygon) } : {}),
+      ...(r.diamond ? { diamond: clone(r.diamond) } : {}),
       ...(r.rectangular !== undefined ? { rectangular: r.rectangular } : {}),
       ...(r.clients !== undefined ? { clients: r.clients } : {}),
       ...(r.areaM2 !== undefined ? { areaM2: r.areaM2 } : {}),
     })),
     ...(plan.walls?.length ? { walls: plan.walls.map((w) => ({ ...clone(w), campus: w.campus ?? 'N', building: w.building ?? 'A', floor: w.floor ?? 1 })) } : {}),
+    ...(plan.dfs ? { dfs: true } : {}),
     devices: [], links: [],
     vlans: VLANS.map(([id, name]) => ({ id, name })),
-    ssids: clone(SSIDS), subnets: [], radio: clone(RADIO), policy: clone(POLICY),
+    ssids: clone(SSIDS), subnets: [], radio: clone(rooms.some((r) => r.seating) ? { ...RADIO, stand: { ...STAND_RADIO, '5': { ...STAND_RADIO['5'], tx: plan.standTx ?? STAND_RADIO['5'].tx } } } : RADIO), policy: clone(POLICY),
   };
   if (plan.source) model.import = { source: clone(plan.source), notes: [...(plan.importNotes ?? [])] };
   if (plan.dress) dressModel(model, plan.doors, { masonry: plan.masonry }); // walls, doors and room contents, for generated sites only
@@ -128,7 +137,7 @@ export function buildModel(plan) {
 
   // Closets: one per floor mounted on the wall beside the plan, or more where the floor needs them. A pre-pass counts the APs each floor will get
   // (18 usable ports per closet after the six spare ports, plus headroom for refinement) and spreads the closets over the floor's footprint so no run nears 90 m.
-  const pre = placeAps(model.rooms, { clientsPerAp: 70, floorHeightM: fh }), all = [...pre.aps, ...(plan.aps ?? []).map((a) => ({ floor: a.floor ?? 1, x: a.x, y: a.z }))];
+  const pre = placeAps(model.rooms, { floorHeightM: fh }), all = [...pre.aps, ...(plan.aps ?? []).map((a) => ({ floor: a.floor ?? 1, x: a.x, y: a.z }))];
   const perFloor = {}; for (const a of all) perFloor[a.floor] = (perFloor[a.floor] ?? 0) + 1;
   const switches = [];
   for (let f = 1; f <= floors; f++) {
@@ -213,13 +222,41 @@ export function writeStore(storage, store) {
 }
 // A change to the project list starts from what is stored now, not from what this page read earlier: another tab may have written since.
 export function updateStore(storage, change) { const store = readStore(storage); change(store); return writeStore(storage, store); }
-export function getOpenId(storage) { try { return storage.getItem(OPEN_KEY) || null; } catch { return null; } }
-export function setOpenId(storage, id) { if (id) storage.setItem(OPEN_KEY, id); else storage.removeItem(OPEN_KEY); }
+// The open project. `tab` is session storage: each tab remembers its own ('' for the project list), so a reload does not switch to what another tab opened.
+// `storage` holds the last one opened anywhere, which is what a new tab starts with.
+export function getOpenId(storage, tab = null) {
+  try { const mine = tab?.getItem(OPEN_KEY); if (mine != null) return mine || null; } catch { /* session storage denied */ }
+  try { return storage.getItem(OPEN_KEY) || null; } catch { return null; }
+}
+const pinOpenId = (tab, id) => { try { tab?.setItem(OPEN_KEY, id ?? ''); } catch { try { tab.removeItem(OPEN_KEY); } catch { /* session storage denied */ } } };
+export function setOpenId(storage, id, tab = null) { if (id) storage.setItem(OPEN_KEY, id); else storage.removeItem(OPEN_KEY); pinOpenId(tab, id); }
+
+// Storage for the project list screen: a value the browser refuses is kept in memory, so the screen still works. A refused project list counts only while the
+// stored one is unchanged: once another tab has saved, the old list would wipe out that work. `held` keeps every list write off a damaged store that could not be copied.
+export function keepRefused(storage, { held = false } = {}) {
+  const mem = new Map(), stored = (k) => { try { return storage.getItem(k); } catch { return null; } }; let was = null; // was: the stored list at the time a newer one was refused
+  const pending = (k) => { if (k === STORE_KEY && mem.has(k) && stored(k) !== was) mem.delete(k); return mem.has(k); };
+  return {
+    pending, get length() { return storage.length; }, key: (i) => storage.key(i),
+    getItem: (k) => (pending(k) ? mem.get(k) : stored(k)),
+    setItem: (k, v) => {
+      if (!(held && k === STORE_KEY)) try { storage.setItem(k, v); mem.delete(k); return; } catch { /* kept in memory below */ }
+      if (k === STORE_KEY) was = stored(k); mem.set(k, String(v));
+    },
+    removeItem: (k) => { mem.delete(k); try { storage.removeItem(k); } catch { /* storage denied */ } },
+  };
+}
+
+// What the project list says when the workspace could not start. The list itself needs no 3D and no design.
+export function openFailure(error, project = null) {
+  if (/webgl/i.test(error?.message ?? '')) return 'Designs cannot be opened in this browser, because it has no 3D graphics (WebGL is off or not available). Turn WebGL on or use another browser. Your projects are listed here, and you can back them up.';
+  return project ? `“${project.name}” could not be opened. Nothing was changed or deleted. Save it to a file from its card before you try anything else. Your other projects can still be opened.` : 'The design workspace could not start. Your projects are listed here, and you can back them up. Reload the page to try again.';
+}
 
 // What the workspace starts with, as globals app.js reads: the open project, its model, and what Reset returns to (its generated baseline, or the
 // bundled demo). With no project open that is the build's demo campus, with the projects screen on top of it.
-export function bootProject(storage, baseModel) {
-  const id = getOpenId(storage), p = id ? readStore(storage).projects.find((x) => x.id === id) : null;
+export function bootProject(storage, baseModel, tab = null) {
+  const id = getOpenId(storage, tab), p = id ? readStore(storage).projects.find((x) => x.id === id) : null; pinOpenId(tab, p?.id);
   return { __PROJECT__: p ? { id: p.id, name: p.name, demo: !!p.demo, rev: p.modelRev ?? null } : null, __MODEL__: p?.model ?? baseModel, __RESET_MODEL__: p ? p.baseline ?? (p.demo ? baseModel : null) : null };
 }
 
@@ -280,7 +317,7 @@ export function demoProject(baseModel, now = Date.now()) {
 
 // ---------- bundled samples ----------
 // Raise SAMPLE_VERSION when the sample layouts change, so browsers that hold an older copy get the new one.
-export const SAMPLE_VERSION = 2;
+export const SAMPLE_VERSION = 3;
 export const SAMPLES = [
   ['example-school-grounds', 'School athletics campus', 'school-grounds'],
   ['example-distribution-yard', 'Distribution yard', 'distribution-yard'],
@@ -320,7 +357,7 @@ export function upsertProject(store, project) {
   if (i < 0) store.projects.unshift(project); else store.projects[i] = project;
   return store;
 }
-export function saveProjectForOpen(storage, store, project, { allowUnopened = false } = {}) {
+export function saveProjectForOpen(storage, store, project, { allowUnopened = false, tab = null } = {}) {
   upsertProject(store, project);
   let previous, previousOpen, committed = false, saved = false;
   try {
@@ -330,7 +367,7 @@ export function saveProjectForOpen(storage, store, project, { allowUnopened = fa
     saved = readStore(storage).projects.some((p) => p.id === project.id && p.model);
     if (!saved) throw new Error('Project record was not saved');
     setOpenId(storage, project.id);
-    if (saved && getOpenId(storage) === project.id) return store;
+    if (saved && getOpenId(storage) === project.id) { pinOpenId(tab, project.id); return store; }
   } catch { /* report one useful error below */ }
   // A copy's sidecars have already been written. Keep a confirmed project record even if its optional navigation pointer fails.
   if (saved && allowUnopened) return store;

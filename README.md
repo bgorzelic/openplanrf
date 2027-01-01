@@ -20,6 +20,7 @@
 <p align="center">
   <a href="docs/guide/README.md">User guide</a> &nbsp;&nbsp;|&nbsp;&nbsp;
   <a href="https://openplanrf.com">Website</a> &nbsp;&nbsp;|&nbsp;&nbsp;
+  <a href="docs/ACCURACY.md">Accuracy</a> &nbsp;&nbsp;|&nbsp;&nbsp;
   <a href="ROADMAP.md">Roadmap</a> &nbsp;&nbsp;|&nbsp;&nbsp;
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
@@ -56,7 +57,7 @@ New here? [Your first design](docs/guide/first-design.md) walks through all four
 
 ## Why this exists
 
-Wi-Fi planning tools tend to be either free and tied to one vendor's hardware, or neutral and sold by the seat. OpenplanRF is neutral and free, and you can open it up.
+The planners most Wi-Fi engineers use are either free and tied to one vendor's hardware, or neutral and sold by the seat. OpenplanRF is neutral and free, and it shows its work: you can read the math, rerun the accuracy test and see what has not been tested.
 
 - **Your plans stay with you.** The planner works offline. Nothing leaves your machine unless you use a feature that goes online, such as address search or a model server you connect.
 - **Any vendor.** Design first, choose hardware later.
@@ -78,15 +79,15 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md). [ROADMAP.md](ROADMAP.md) lists wh
 ## Honest limits
 
 - This is an early release. Expect rough edges.
-- Treat absolute dBm values as estimates until you calibrate. Compare designs with each other before then.
-- The access points included are typical values, not real products. No sourced vendor profile is in the repository yet.
+- Treat absolute dBm values as estimates until you calibrate. On the one real floor we have checked, the default settings were off by 10 to 15 dB. [How accurate are the predictions?](docs/ACCURACY.md)
+- A new design uses a reference access point with typical values. Eleven real indoor models can be chosen instead, each figure with its source. The prediction takes their peak antenna gain in every direction, so it flatters a real antenna.
 - Channel tables follow US rules. Radar (DFS) rules cover the US and Europe.
 - Wall detection on pictures makes mistakes, and every detected wall starts as drywall. Check it.
 - A predicted design does not replace a validation survey.
 
 ## Other ways to run it
 
-**PDF, DXF and IFC drawings.** [Download the importer](https://github.com/bgorzelic/openplanrf/releases/latest/download/openplanrf-importer.html) (17 MB). It traces the walls and saves its own project file. The planner cannot open that file yet.
+**PDF, DXF and IFC drawings.** [Download the importer](https://github.com/bgorzelic/openplanrf/releases/latest/download/openplanrf-importer.html) (18 MB). It traces the walls and saves its own project file. The planner cannot open that file yet.
 
 **From source.** You need Git, Node.js 22 and Python 3.
 
@@ -107,7 +108,7 @@ cd importer && npm ci && node build.mjs              # writes plan-import.html
 
 **With a language model.** Ask answers questions about the open design without one. You can connect any OpenAI-compatible server if you want; by default it looks for one on your own computer.
 
-**Checksums and licenses** for the downloads are on the [release page](https://github.com/bgorzelic/openplanrf/releases/latest). We test in Chrome.
+**Checksums and licenses** for the downloads are on the [release page](https://github.com/bgorzelic/openplanrf/releases/latest). [What changed in each version](CHANGELOG.md), and [what is tested and what is not](docs/TESTED.md).
 
 ## How the numbers are made
 
@@ -121,7 +122,7 @@ cd importer && npm ci && node build.mjs              # writes plan-import.html
 | Data rates and sensitivity | IEEE 802.11 tables (`engine/src/phy.mjs`) |
 | Interference sources | Each cited or labelled as an assumption (`engine/src/interferers.mjs`) |
 
-Every setting is listed in [docs/KNOBS.md](docs/KNOBS.md).
+Every setting is listed in [docs/KNOBS.md](docs/KNOBS.md). The [accuracy bench](engine/bench/README.md) scores all of it against readings from a real building.
 
 ## Find your way around the code
 

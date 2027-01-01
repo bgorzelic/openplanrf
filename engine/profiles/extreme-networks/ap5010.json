@@ -1,0 +1,198 @@
+{
+  "schema": "openplan-wlan/vendor-profile",
+  "version": 1,
+  "kind": "ap",
+  "vendor": "Extreme Networks",
+  "model": "AP5010",
+  "family": "AP5010",
+  "hardwareVersion": {
+    "value": null,
+    "source": null,
+    "note": "The source names no hardware version."
+  },
+  "skus": [
+    {
+      "value": "AP5010-WW",
+      "source": "ig",
+      "quote": "AP5010-WW"
+    }
+  ],
+  "generation": "Wi-Fi 6E",
+  "placement": "indoor",
+  "antenna": {
+    "type": {
+      "value": null,
+      "source": null,
+      "note": "The installation guide gives gains only."
+    },
+    "pattern": {
+      "value": null,
+      "source": null,
+      "note": "No pattern file with an open licence was found. Open your own file from the maker instead."
+    }
+  },
+  "radios": [
+    {
+      "band": "2.4",
+      "streams": {
+        "value": 4,
+        "source": "ig",
+        "quote": "| 2.4G RF | 18dBm, 4x4"
+      },
+      "maxWidthMHz": {
+        "value": null,
+        "source": null,
+        "note": "Not read word for word from the source."
+      },
+      "maxTxDbm": {
+        "value": 18,
+        "source": "ig",
+        "quote": "| 2.4G RF | 18dBm, 4x4",
+        "note": "full 802.3bt or 802.3at profile; the guide does not say per chain or total"
+      },
+      "antennaGainDbi": {
+        "value": 4.2,
+        "source": "ig",
+        "quote": "Mode 1 | 2G, 4.2dBi | 5G, 6dBi | 6G, 5.2dBi | 4.2dBi",
+        "note": "operating mode 1"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "5",
+      "streams": {
+        "value": 4,
+        "source": "ig",
+        "quote": "| 5G RF | 18dBm, 4x4"
+      },
+      "maxWidthMHz": {
+        "value": null,
+        "source": null,
+        "note": "Not read word for word from the source."
+      },
+      "maxTxDbm": {
+        "value": 18,
+        "source": "ig",
+        "quote": "| 5G RF | 18dBm, 4x4",
+        "note": "full 802.3bt or 802.3at profile; the guide does not say per chain or total"
+      },
+      "antennaGainDbi": {
+        "value": 6,
+        "source": "ig",
+        "quote": "Mode 1 | 2G, 4.2dBi | 5G, 6dBi | 6G, 5.2dBi | 4.2dBi",
+        "note": "operating mode 1"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "6",
+      "streams": {
+        "value": 4,
+        "source": "ig",
+        "quote": "| 6G RF | 18dBm, 4x4"
+      },
+      "maxWidthMHz": {
+        "value": 160,
+        "source": "ds",
+        "quote": "HE20/HE40/HE80/HE160 support for 6 GHz"
+      },
+      "maxTxDbm": {
+        "value": 18,
+        "source": "ig",
+        "quote": "| 6G RF | 18dBm, 4x4",
+        "note": "full 802.3bt or 802.3at profile; the guide does not say per chain or total"
+      },
+      "antennaGainDbi": {
+        "value": 5.2,
+        "source": "ig",
+        "quote": "Mode 1 | 2G, 4.2dBi | 5G, 6dBi | 6G, 5.2dBi | 4.2dBi",
+        "note": "operating mode 1"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    }
+  ],
+  "sixGhz": {
+    "lowPowerIndoor": {
+      "value": null,
+      "source": null,
+      "note": "Not stated in the text read."
+    },
+    "standardPowerAfc": {
+      "value": null,
+      "source": null,
+      "note": "Not stated in the text read."
+    }
+  },
+  "ethernet": [
+    {
+      "value": "ETH0 is 5/2.5/1GE/100 with PoE",
+      "source": "ig",
+      "quote": "ETH0 is 5/2.5/1GE/100 with Power over Ethernet (PoE)"
+    },
+    {
+      "value": "ETH1 is 2.5/1GE/100",
+      "source": "ig",
+      "quote": "ETH1 is 2.5/1GE/100"
+    }
+  ],
+  "power": {
+    "maxDrawW": {
+      "value": 25.5,
+      "source": "ig",
+      "quote": "Power Draw: Typical: 21.0 W; Max: 25.5 W",
+      "note": "on 802.3at, without PoE output or USB"
+    },
+    "poeIn": {
+      "value": "802.3bt PoE",
+      "source": "ig",
+      "quote": "802.3bt PoE capable"
+    },
+    "reducedModeOn": {
+      "value": null,
+      "source": null,
+      "note": "The guide lists eight power profiles; not summarised here."
+    }
+  },
+  "bom": {
+    "mountKit": {
+      "value": "AH-ACC-BKT-AX-TB",
+      "source": "ig",
+      "quote": "Mounting bracket for prelude T-bar ceiling installation (part number AH-ACC-BKT-AX-TB)",
+      "note": "included"
+    },
+    "licence": {
+      "value": null,
+      "source": null,
+      "note": "Not read from the source."
+    }
+  },
+  "sources": [
+    {
+      "id": "ig",
+      "title": "AP5010 Installation Guide",
+      "url": "https://documentation.extremenetworks.com/wireless/AP_Guides/AP5010/downloads/AP5010_InstallationGuide.pdf",
+      "accessed": "2027-01-01",
+      "checkedBy": "script"
+    },
+    {
+      "id": "ds",
+      "title": "AP5010 datasheet (copy on a reseller's site)",
+      "url": "https://cdn.blueally.com/netsolutionstore/datasheets/ap5010-ww.pdf",
+      "accessed": "2027-01-01",
+      "checkedBy": "eye"
+    }
+  ],
+  "notes": []
+}

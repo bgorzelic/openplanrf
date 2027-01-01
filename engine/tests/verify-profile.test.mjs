@@ -46,3 +46,10 @@ test('null values are reported empty, and the sources list is not walked', () =>
   const draft = { sixGhz: { afc: { value: null, source: null } }, sources: [{ value: 1, source: 's1' }] };
   assert.deepEqual(verifyProfile(draft, sources), [['sixGhz.afc', 'empty', '']]);
 });
+
+test('a yes or no value is confirmed by its quote being in a source, because the words true and false never are', () => {
+  const draft = { sixGhz: { lowPowerIndoor: v(true, 's2', 'Power consumption') } };
+  assert.deepEqual(verifyProfile(draft, sources), [['sixGhz.lowPowerIndoor', 'verified', 'true (quote found; a person must read it)']]);
+  assert.equal(draft.sixGhz.lowPowerIndoor.value, true);
+  assert.equal(verifyProfile({ sixGhz: { lowPowerIndoor: v(true, 's2', 'not in there') } }, sources)[0][1], 'REJECTED');
+});

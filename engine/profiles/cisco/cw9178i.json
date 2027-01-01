@@ -1,0 +1,181 @@
+{
+  "schema": "openplan-wlan/vendor-profile",
+  "version": 1,
+  "kind": "ap",
+  "vendor": "Cisco",
+  "model": "CW9178I",
+  "family": "Cisco Wireless 9178 Series",
+  "hardwareVersion": {
+    "value": null,
+    "source": null,
+    "note": "The source names no hardware version."
+  },
+  "skus": [],
+  "generation": "Wi-Fi 7",
+  "placement": "indoor",
+  "antenna": {
+    "type": {
+      "value": "internal omnidirectional",
+      "source": "ds",
+      "quote": "internal antenna, omnidirectional in azimuth"
+    },
+    "pattern": {
+      "value": null,
+      "source": null,
+      "note": "No pattern file with an open licence was found. Open your own file from the maker instead."
+    }
+  },
+  "radios": [
+    {
+      "band": "2.4",
+      "streams": {
+        "value": 4,
+        "source": "ds",
+        "quote": "4x4 uplink/downlink MU-MIMO with four spatial streams (2.4 and 6 GHz)"
+      },
+      "maxWidthMHz": {
+        "value": 20,
+        "source": "ds",
+        "quote": "20-MHz channels (2.4 GHz)"
+      },
+      "maxTxDbm": {
+        "value": 23,
+        "source": "ds",
+        "quote": "**2.4 GHz**<br> <br>● 23 dBm (200 mW)",
+        "note": "highest power setting; the datasheet does not say per chain or total, conducted or EIRP; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 4,
+        "source": "ds",
+        "quote": "2.4 GHz: Peak gain 4 dBi, internal antenna, omnidirectional in azimuth",
+        "note": "peak gain"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "5",
+      "streams": {
+        "value": 4,
+        "source": "ds",
+        "quote": "4x4 + 4x4 uplink/downlink MU-MIMO with 4 spatial streams each (5 GHz)",
+        "note": "two 5 GHz radios in quad radio mode; the planner models one"
+      },
+      "maxWidthMHz": {
+        "value": 160,
+        "source": "ds",
+        "quote": "20-, 40-, 80-, and 160-MHz channels (5 GHz)"
+      },
+      "maxTxDbm": {
+        "value": 23,
+        "source": "ds",
+        "quote": "**5 GHz**<br> <br>● 23 dBm (200 mW)",
+        "note": "highest power setting; the datasheet does not say per chain or total, conducted or EIRP; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 5,
+        "source": "ds",
+        "quote": "5 GHz: Peak gain 5 dBi, internal antenna, omnidirectional in azimuth",
+        "note": "peak gain"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "6",
+      "streams": {
+        "value": 4,
+        "source": "ds",
+        "quote": "4x4 uplink/downlink MU-MIMO with four spatial streams (2.4 and 6 GHz)"
+      },
+      "maxWidthMHz": {
+        "value": 320,
+        "source": "ds",
+        "quote": "20-, 40-, 80-, 160- and 320-MHz channels (6 GHz)"
+      },
+      "maxTxDbm": {
+        "value": 23,
+        "source": "ds",
+        "quote": "**6 GHz**<br> <br>● 23 dBm (200 mW)",
+        "note": "highest power setting; the datasheet does not say per chain or total, conducted or EIRP; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 6,
+        "source": "ds",
+        "quote": "6 GHz: Peak gain 6 dBi, internal antenna, omnidirectional in azimuth",
+        "note": "peak gain"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    }
+  ],
+  "sixGhz": {
+    "lowPowerIndoor": {
+      "value": null,
+      "source": null,
+      "note": "Not stated in the text read."
+    },
+    "standardPowerAfc": {
+      "value": null,
+      "source": null,
+      "note": "Not stated in the text read."
+    }
+  },
+  "ethernet": [
+    {
+      "value": "2x 100M/1000M/2.5G/5G/10G Multigigabit Ethernet (RJ-45)",
+      "source": "ds",
+      "quote": "2x 100M/1000M/2.5G/5G/10G Multigigabit Ethernet (RJ-45)"
+    }
+  ],
+  "power": {
+    "maxDrawW": {
+      "value": 47,
+      "source": "ds",
+      "quote": "802.3bt (Class 6) (UPOE) | 4x4 | 4x4(LB) + 4x4(HB) | 4x4 | 2x 10G | Y (9W) | 47W",
+      "note": "includes 9 W for USB"
+    },
+    "poeIn": {
+      "value": "802.3bt (Class 6) (UPOE)",
+      "source": "ds",
+      "quote": "802.3bt (Class 6) (UPOE)"
+    },
+    "reducedModeOn": {
+      "value": "802.3at (PoE+) (Quad Radio mode): 2x2",
+      "source": "ds",
+      "quote": "802.3at (PoE+) (Quad Radio mode) | 2x2",
+      "note": "fewer streams on PoE+"
+    }
+  },
+  "bom": {
+    "mountKit": {
+      "value": null,
+      "source": null,
+      "note": "Not read from the source."
+    },
+    "licence": {
+      "value": "Cisco Wireless Essentials or Advantage",
+      "source": "ds",
+      "quote": "Cisco Wireless Essentials or Advantage"
+    }
+  },
+  "sources": [
+    {
+      "id": "ds",
+      "title": "Cisco Wireless 9178 Series Access Points Data Sheet",
+      "url": "https://www.cisco.com/c/en/us/products/collateral/wireless/catalyst-9100ax-access-points/wireless-9178-series-access-point-ds.html",
+      "accessed": "2027-01-01",
+      "checkedBy": "script"
+    }
+  ],
+  "notes": []
+}

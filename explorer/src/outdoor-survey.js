@@ -1,36 +1,12 @@
 // Outdoor survey ingestion and measured-vs-modelled analysis. This module does not fit or apply
 // calibration parameters; outdoor observations stay separate from the indoor calibration path.
 import { DEFAULT_RF, OUTDOOR_ARCHETYPES, apTxDbm, AP_GAIN, pathGeometry, pathLossDb, pointInRoom, attachWalls } from '../../engine/src/rf.mjs';
+import { readSurveyCsv, numberIn, floorIn } from './survey-csv.js';
 
 export const OUTDOOR_SIGNAL_REQUIREMENT_DBM = -67;
 export const OUTDOOR_SURVEY_COLUMNS = ['x_m', 'y_m', 'band', 'rssi', 'ap'];
 const BANDS = new Set(['2.4', '5', '6']);
 const DEFAULT_CLIENT_HEIGHT_M = 1; // assumed handset height above local ground
-
-function parseCsv(text) {
-  const rows = [];
-  let row = [], cell = '', quoted = false;
-  const src = String(text ?? '').replace(/^\uFEFF/, '');
-  for (let i = 0; i < src.length; i++) {
-    const c = src[i];
-    if (quoted) {
-      if (c === '"' && src[i + 1] === '"') { cell += '"'; i++; }
-      else if (c === '"') quoted = false;
-      else cell += c;
-    } else if (c === '"' && cell === '') quoted = true;
-    else if (c === ',') { row.push(cell.trim()); cell = ''; }
-    else if (c === '\n' || c === '\r') {
-      if (c === '\r' && src[i + 1] === '\n') i++;
-      row.push(cell.trim());
-      if (row.some((v) => v !== '')) rows.push(row);
-      row = []; cell = '';
-    } else cell += c;
-  }
-  if (quoted) throw new Error('the CSV has an unclosed quoted field');
-  row.push(cell.trim());
-  if (row.some((v) => v !== '')) rows.push(row);
-  return rows.filter((r) => !(r.length === 1 && r[0].startsWith('#')));
-}
 
 const isOutdoorRoom = (room) => OUTDOOR_ARCHETYPES.has(String(room?.archetype ?? '').toLowerCase());
 const roomMatches = (room, ap, floor) => (room.floor ?? 1) === floor && (room.campus == null || room.campus === ap.campus)
@@ -75,29 +51,25 @@ function groupedMetrics(samples, keyOf) {
 
 /** Parse a local-coordinate outdoor survey CSV. Per-row problems are returned in `rejected`. */
 export function parseOutdoorSurveyCsv(text, model) {
-  const rows = parseCsv(text);
-  if (!rows.length) throw new Error('the outdoor survey CSV is empty');
-  const headers = rows.shift().map((h) => h.trim().toLowerCase());
-  for (const name of OUTDOOR_SURVEY_COLUMNS) if (!headers.includes(name)) throw new Error(`outdoor survey CSV needs a "${name}" column`);
-  if (new Set(headers).size !== headers.length) throw new Error('the CSV has duplicate column names');
+  const { headers, rows } = readSurveyCsv(text, OUTDOOR_SURVEY_COLUMNS, 'outdoor survey CSV');
   const aps = new Map((model.devices || []).filter((d) => d.type === 'ap').flatMap((d) => [[String(d.id), d], ...(d.name ? [[String(d.name), d]] : [])]));
   const readings = [], rejected = [];
-  rows.forEach((cells, i) => {
-    const rowNumber = i + 2, values = Object.fromEntries(headers.map((h, j) => [h, cells[j] ?? '']));
-    const ap = aps.get(values.ap), x = Number(values.x_m), y = Number(values.y_m), floor = values.floor === '' ? 1 : Number(values.floor);
-    const rssi = Number(values.rssi), band = values.band, heightM = values.height_m === '' || values.height_m == null ? DEFAULT_CLIENT_HEIGHT_M : Number(values.height_m);
+  rows.forEach(({ line: rowNumber, values }) => {
+    const ap = aps.get(values.ap), x = numberIn(values.x_m), y = numberIn(values.y_m), floor = ap ? floorIn(values.floor, ap, model.rooms) : null;
+    const rssi = numberIn(values.rssi), band = values.band, heightM = values.height_m === '' || values.height_m == null ? DEFAULT_CLIENT_HEIGHT_M : Number(values.height_m);
     const latPresent = values.latitude != null && values.latitude !== '', lonPresent = values.longitude != null && values.longitude !== '';
     const latitude = latPresent ? Number(values.latitude) : null, longitude = lonPresent ? Number(values.longitude) : null;
     const why = !ap ? `AP "${values.ap}" is not in this design`
       : !BANDS.has(band) ? `band "${band}" must be 2.4, 5 or 6`
       : !Number.isFinite(rssi) || rssi > 0 || rssi < -110 ? `rssi "${values.rssi}" is not a plausible dBm value`
-      : !Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(floor) || floor < 1 ? 'position or floor is not valid'
+      : !Number.isFinite(x) || !Number.isFinite(y) ? 'position is missing or not a number'
+      : floor == null ? `floor "${values.floor}" is not in the building of ${values.ap}`
       : !Number.isFinite(heightM) || heightM < 0.2 || heightM > 10 ? 'height_m must be between 0.2 and 10 metres'
       : latPresent !== lonPresent || (latPresent && (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180)) ? 'latitude and longitude must be a valid coordinate pair'
       : null;
     if (why) { rejected.push({ row: rowNumber, why }); return; }
     const home = roomAt(model, ap, floor, x, y);
-    const insideIndoor = (model.rooms || []).some((r) => roomMatches({ ...r, archetype: 'indoor' }, ap, floor) && r.box && pointInRoom(r, x, y));
+    const insideIndoor = (model.rooms || []).some((r) => (r.floor ?? 1) === floor && (r.campus == null || r.campus === ap.campus) && !isOutdoorRoom(r) && r.box && pointInRoom(r, x, y));
     if (insideIndoor && !home) { rejected.push({ row: rowNumber, why: 'position is inside a modeled indoor room, not an outdoor area' }); return; }
     readings.push({
       row: rowNumber, x, y, floor, band, rssi, ap: ap.id,
@@ -163,6 +135,7 @@ export function analyzeOutdoorSurvey(model, parsed, rf = DEFAULT_RF, options = {
   const bandCoverage = Object.fromEntries([...new Set(samples.map((s) => s.band))].sort((a, b) => Number(a) - Number(b)).map((band) => {
     const xs = samples.filter((s) => s.band === band);
     return [band, { samples: xs.length, measuredAtOrAbove: passCount(xs, 'measuredPass'), predictedAtOrAbove: passCount(xs, 'predictedPass'),
+      agreementRate: xs.length ? xs.filter((s) => s.measuredPass === s.predictedPass).length / xs.length : null,
       measuredPassRate: xs.length ? passCount(xs, 'measuredPass') / xs.length : null, predictedPassRate: xs.length ? passCount(xs, 'predictedPass') / xs.length : null }];
   }));
   const disagreement = samples.filter((s) => s.measuredPass !== s.predictedPass).length;

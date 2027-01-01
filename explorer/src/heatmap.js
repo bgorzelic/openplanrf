@@ -2,7 +2,7 @@
 // (FSPL at 1 m + 30 log10 d), wall loss per room-box wall crossed, floor loss per floor, each AP's own Tx and the reference AP gain. Channels and duty come
 // from rfReport rows (5 GHz; 6 GHz when the fleet is on). 2.4 GHz and fleet-off 6 GHz use plans made here (see ASSUMPTIONS). Pure: runs in Node.
 // Signal offsets mirror rfReport: the 'client signal' offset moves the signals a client hears; interferers and carrier sense use the raw model.
-import { rfReport, OUTDOOR_ARCHETYPES, DEFAULT_RF, CCA, EXT_CHANNELS, POOLS, FLEET_CLASSES, apLevels, pathGeometry, apart, pathLossDb, AP_GAIN, LINK_MARGIN_DB, CLIENT_HEIGHT_M, channelRelation, rejectionDb, apTxDbm, attachWalls, pointInRoom } from '../../engine/src/rf.mjs';
+import { clientPoint, rfReport, OUTDOOR_ARCHETYPES, idleArea, DEFAULT_RF, CCA, EXT_CHANNELS, POOLS, FLEET_CLASSES, apLevels, pathGeometry, apart, pathLossDb, AP_GAIN, LINK_MARGIN_DB, CLIENT_HEIGHT_M, channelRelation, rejectionDb, apTxDbm, attachWalls, pointInRoom } from '../../engine/src/rf.mjs';
 import { thermalNoiseDbm, mcsForSinr, phyRateMbps } from '../../engine/src/phy.mjs';
 import { planChannels, channelsFor } from '../../engine/src/channels.mjs';
 import { hasPattern } from '../../engine/src/antenna.mjs';
@@ -19,18 +19,30 @@ export const DEFAULT_REQ = { primary: -67, secondary: -70, snr: 25, maxCochannel
 export const DEFAULT_IOT = { band: '2.4', txDbm: 14, reqDbm: -70 }; // 14 dBm = the laptop figure already used for FLEET_TX; -70 dBm is a placeholder requirement, set it from the device datasheet
 // SSID view: the bands an SSID is offered on, and which APs carry it (an AP's own `ztp.ssids` list; an AP without one carries nothing). null when the model has no SSID data.
 export const ssidChoices = (model) => ((model.ssids?.length && model.devices.some((d) => d.type === 'ap' && Array.isArray(d.ztp?.ssids))) ? model.ssids.map((x) => ({ name: x.name, bands: x.bands.filter((b) => BANDS.includes(b)) })) : null);
+// Asset tracking: a tag can be placed where access points on its own floor hear it from around it. Published rule (a location design guide, read 2026-12-26,
+// https://www3-realm.cisco.com/en/US/docs/solutions/Enterprise/Mobility/wifich5.html): heard at -75 dBm or better by three or more, with one within
+// 70 ft in at least three of the four quadrants around the point. The tag's transmit power (tagTxDbm) is an ASSUMPTION; take it from its datasheet.
+// It is a view option like the IoT class, not in DEFAULT_HM: nothing in the report uses it, so it must not move the design fingerprint.
+export const LOCATE = { heardDbm: -75, rangeM: 21.3, directions: 3 };
+// Cell size of a floor's map when the caller names none: 1 m, or 2 m where floor area x access points would keep a person waiting (a 245-AP stadium: 20 s at 1 m).
+const VIEW_LIMIT = 5e6;
+export function viewCell(model, f) {
+  const on = (x) => x.campus === f.campus && x.building === f.building && x.floor === f.floor, area = (model.rooms || []).filter(on).reduce((n, r) => n + r.box[3] * r.box[5], 0);
+  return area * model.devices.filter((d) => d.type === 'ap').length > VIEW_LIMIT ? 2 : 1;
+}
+const cellsText = (o, m) => { if (o.cell || !m) return `${o.cell ?? 1} m`; const c = [...new Set(floorsOf(m).map((f) => viewCell(m, f)))].sort(); return `${c.join(' or ') || 1} m`; };
 export const DEFAULT_HM = { cell: 1, clientH: CLIENT_HEIGHT_M, heardDbm: -75, coDbm: CCA, req: DEFAULT_REQ };
 // m (optional): the model, so the text names what this model actually uses (drawn walls, outdoor areas, foliage, directional antennas)
 import { calibrationLabel } from './calibration.js';
 export const ASSUMPTIONS = (s = DEFAULT_RF, o = DEFAULT_HM, m = null) => {
   const nw = m?.walls?.length ?? 0, out = (m?.rooms ?? []).some((r) => OUTDOOR_ARCHETYPES.has(String(r.archetype || '').toLowerCase())), nf = m?.foliage?.length ?? 0;
-  const dir = (m?.devices ?? []).some((d) => hasPattern(d.antenna)), src = m ? activeSources(m) : [];
+  const own = (m?.devices ?? []).filter((d) => d.type === 'ap' && d.gains && !hasPattern(d.antenna)).length, dir = (m?.devices ?? []).some((d) => hasPattern(d.antenna)), src = m ? activeSources(m) : [];
   return [
   ...(s.calInfo ? [calibrationLabel(s)] : []),
-  `Indoor path model: FSPL at 1 m + 30 log10(d), ${nw ? `${nw} drawn wall segments with per-material, per-band loss (ITU-R P.2040 scaling)` : `${s.wallDb} dB per room-box wall crossed`}, ${s.floorDb} dB per floor; ${s.paths === '3d' ? 'between floors the straight 3D path is split at each slab and every floor counts the walls it crosses (3D paths)' : 'between floors the plan path is split at its midpoint (plan paths)'}; ${dir ? 'APs with an antenna pattern use it (3GPP TR 38.901 parametric, or the cuts from a pattern file), the rest omni' : 'omni antennas'}, reference AP gain 4.7 / 5.3 / 5.3 dBi (2.4 / 5 / 6 GHz, typical values).`,
+  `Indoor path model: FSPL at 1 m + 30 log10(d), ${nw ? `${nw} drawn wall segments with per-material, per-band loss (ITU-R P.2040 scaling)` : `${s.wallDb} dB per room-box wall crossed`}, ${s.floorDb} dB per floor; ${s.paths === '3d' ? 'between floors the straight 3D path is split at each slab and every floor counts the walls it crosses (3D paths)' : 'between floors the plan path is split at its midpoint (plan paths)'}; ${dir ? 'APs with an antenna pattern use it (3GPP TR 38.901 parametric, or the cuts from a pattern file), the rest omni' : 'omni antennas'}, reference AP gain 4.7 / 5.3 / 5.3 dBi (2.4 / 5 / 6 GHz, typical values)${own ? `; ${own} access ${own === 1 ? "point uses its model's" : "points use their model's"} published peak gain instead, the same in every direction` : ''}.`,
   ...(out ? [`Outdoor areas: ITU-R P.1411 site-general (${s.outdoorEnv ?? 'suburban'}), past a building the easier of the way over or round it (P.526 knife edge) and P.1411's own blocked-path figure; outdoor to indoor adds P.2109 building entry loss (${s.buildingType ?? 'traditional'}, median), or the walls crossed inside when they add up to more${nf ? `; ${nf} foliage areas add ITU-R P.833 vegetation loss` : ''}.`] : []),
   ...(src.length ? [`Interference sources switched on: ${src.map((x) => x.name).join(', ')}. Each adds its power times its share of the time on the channel; levels and activity are assumptions, not measurements.`] : []),
-  `Client at ${o.clientH ?? 1} m above the floor, ${o.cell ?? 1} m cells; only cells inside a ${out ? 'room or outdoor area' : 'room outline'} are modelled.`,
+  `Client at ${o.clientH ?? 1} m above the floor, ${cellsText(o, m)} cells; only cells inside a ${out ? 'room or outdoor area' : 'room outline'} are modelled.`,
   'Noise: thermal at the channel width, NF 7 dB plus the noise-rise knob. SINR: same- and adjacent-channel APs other than the best server, weighted by their modelled duty; adjacent channels after 802.11 rejection.',
   '5 GHz channels and duty from the RF engine. 6 GHz: the engine\'s plan (fleet on) or the same planner run here. 2.4 GHz: a 1/6/11 plan made here; 2.4 and fleet-off 6 GHz reuse each AP\'s 5 GHz duty as a proxy.',
   ...(m?.import?.notes?.map((n) => `Imported plan: ${n}`) ?? []),
@@ -54,7 +66,7 @@ const GEO = new WeakMap(), KEEP_COLUMNS = 8; // moved APs leave old columns behi
 function floorGeometry(model, f, aps, cell, clientH, paths = 'plan', siteGround = 0) {
   attachWalls(model); // index wall segments and foliage before any geometry is cached
   const rooms = model.rooms || [], margin = siteGround > 0 && f.floor === 1 ? Math.ceil(siteGround / cell) * cell : 0;
-  const sig = `${cell}|${clientH}|${paths}|${margin}|${rooms.length}|${(model.walls || []).length}|${(model.foliage || []).length}`;
+  const sig = `${cell}|${clientH}|${paths}|${margin}|${rooms.length}|${(model.walls || []).length}|${(model.foliage || []).length}|${model.crowd ?? 1}`;
   let byFloor = GEO.get(rooms); if (!byFloor) GEO.set(rooms, (byFloor = new Map())); // by the rooms, not the model: an edit that keeps the building keeps the columns
   const key = `${floorKey(f)}|${margin}`; let G = byFloor.get(key);
   if (G?.sig !== sig || G.walls !== model.walls || G.foliage !== model.foliage) {
@@ -65,11 +77,11 @@ function floorGeometry(model, f, aps, cell, clientH, paths = 'plan', siteGround 
     for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) {
       const c = k * nx + i, x = x0 + (i + 0.5) * cell, z = z0 + (k + 0.5) * cell; let ri = mine.findIndex((r) => !r.ground && pointInRoom(r, x, z)); if (ri < 0 && ground >= 0 && !other.some((r) => pointInRoom(r, x, z))) ri = ground;
       room[c] = ri; if (ri < 0) continue;
-      pts[c] = { pos: [x, mine[ri].box[1] + clientH, z], floor: f.floor, campus: f.campus, room: mine[ri].name, ...(ri === ground ? { outdoor: true } : {}) };
+      pts[c] = { ...clientPoint(model, mine[ri], x, z, clientH), ...(ri === ground ? { outdoor: true } : {}) };
     }
     G = { sig, walls: model.walls, foliage: model.foliage, x0, z0, x1, z1, nx, nz, nc, cell, y: y0, rooms: mine, room, pts, columns: new Map() }; byFloor.set(key, G);
   }
-  const column = (a) => { const k = `${a.id}:${a.pos}:${a.floor}:${a.campus}:${a.room}:${a.outdoor}:${a.antenna ? JSON.stringify(a.antenna) : ''}`; let g = G.columns.get(k); if (g) G.columns.delete(k); else { g = new Array(G.nc); for (let c = 0; c < G.nc; c++) if (G.pts[c]) g[c] = pathGeometry(G.pts[c], a, rooms, paths); } G.columns.set(k, g); return g; };
+  const column = (a) => { const k = `${a.id}:${a.pos}:${a.floor}:${a.campus}:${a.room}:${a.outdoor}:${a.antenna || a.gains ? JSON.stringify([a.antenna, a.gains]) : ''}`; let g = G.columns.get(k); if (g) G.columns.delete(k); else { g = new Array(G.nc); for (let c = 0; c < G.nc; c++) if (G.pts[c]) g[c] = pathGeometry(G.pts[c], a, rooms, paths); } G.columns.set(k, g); return g; };
   const sources = activeSources(model).filter((x) => x.pos && x.kind !== 'radar' && !apart(x, f)), geo = aps.map(column), srcGeo = sources.map(column);
   for (const k of G.columns.keys()) { if (G.columns.size <= aps.length + sources.length + KEEP_COLUMNS) break; G.columns.delete(k); }
   const { columns, pts, walls, foliage, ...out } = G; return { ...out, geo, sources, srcGeo };
@@ -102,7 +114,7 @@ function rateClass(s, band, width) {
 // f: { campus, building, floor }. o: DEFAULT_HM keys plus bands, report (an rfReport result for s; computed if absent), channels ({ band: Map id->ch }) to override.
 const onFloor = (x, f) => x.campus === f.campus && x.building === f.building && x.floor === f.floor;
 export function heatmap(model, s = DEFAULT_RF, f, o = {}) {
-  s = { ...DEFAULT_RF, ...s }; o = { ...DEFAULT_HM, ...o, req: { ...DEFAULT_REQ, ...(o.req || {}) } };
+  s = { ...DEFAULT_RF, ...s }; o = { tagTxDbm: DEFAULT_IOT.txDbm, ...DEFAULT_HM, ...o, cell: o.cell ?? viewCell(model, f), req: { ...DEFAULT_REQ, ...(o.req || {}) } };
   const aps = model.devices.filter((d) => d.type === 'ap'), rooms = model.rooms || [], G = floorGeometry(model, f, aps, o.cell, o.clientH, s.paths, o.siteGround), report = o.report || rfReport(model, s);
   const off = s.rssi - DEFAULT_RF.rssi, n = aps.length, nc = G.nc, bands = {};
   const sel = o.ssid ? (model.ssids || []).find((x) => x.name === o.ssid) : null; if (o.ssid && !sel) throw new Error(`unknown SSID "${o.ssid}"`);
@@ -112,7 +124,7 @@ export function heatmap(model, s = DEFAULT_RF, f, o = {}) {
     const iotHere = !!o.iot && o.iot.band === band;
     const width = WIDTH(band, s), plan = bandPlan(model, s, aps, report, band, rooms), ov = o.channels?.[band];
     const ch = ov ? aps.map((a, j) => (ov.has(a.id) ? ov.get(a.id) : plan.ch[j])) : plan.ch, duty = plan.duty;
-    const eirp = aps.map((a) => apTxDbm(a, model, band) + (s.power || 0) + GAIN_DBI[band]), on = aps.map((_, j) => ch[j] != null);
+    const eirp = aps.map((a) => apTxDbm(a, model, band) + (s.power || 0) + GAIN_DBI[band]), near = aps.map((a) => onFloor(a, f)), on = aps.map((_, j) => ch[j] != null);
     const noise = thermalNoiseDbm(width, 7 + (s.noiseRise || 0)), noiseMw = mw(noise), rc = rateClass(s, band, width);
     const ext = band === '5' && s.ext > -95 ? EXT_CHANNELS[s.extSet].map((c) => ({ ch: c, w: POOLS[40].std.includes(c) || POOLS[40].dfs.includes(c) ? 40 : 20, dbm: s.ext })) : [];
     const rej = new Map(), relOf = (a, b) => { const k = `${a}|${b}`; let v = rej.get(k); if (v == null) rej.set(k, (v = channelRelation(band, a, width, b, width))); return v; };
@@ -121,17 +133,22 @@ export function heatmap(model, s = DEFAULT_RF, f, o = {}) {
     const waits = aps.map((a, j) => new Map(ch[j] == null ? [] : srcAt(ch[j]).map(({ q, h }) => [q, h.co ? deferChance(G.sources[q], G.sources[q].eirpDbm - pathLossDb(pathGeometry(a, G.sources[q], rooms, s.paths), band, s) + h.offsetDb, s.shadowDb) : 0]))); // the chance that each AP hears each source and waits
     const levels = new Float32Array(n * nc).fill(NaN), L = {
       interference: new Float32Array(nc).fill(NaN),
-      primary: new Float32Array(nc).fill(NaN), secondary: new Float32Array(nc).fill(NaN), best: new Int16Array(nc).fill(-1), second: new Int16Array(nc).fill(-1), heard: new Uint8Array(nc),
+      primary: new Float32Array(nc).fill(NaN), secondary: new Float32Array(nc).fill(NaN), best: new Int16Array(nc).fill(-1), second: new Int16Array(nc).fill(-1), heard: new Uint8Array(nc), locate: new Uint8Array(nc),
       ...(iotHere ? { iotUp: new Float32Array(nc).fill(NaN), iotLink: new Float32Array(nc).fill(NaN) } : {}), snr: new Float32Array(nc).fill(NaN), sinr: new Float32Array(nc).fill(NaN), cochannel: new Uint8Array(nc), channel: new Int16Array(nc).fill(-1), rate: new Float32Array(nc).fill(NaN), margin: new Float32Array(nc).fill(NaN), pass: new Uint8Array(nc) };
     for (let c = 0; c < nc; c++) {
       if (G.room[c] < 0) continue;
-      let b1 = -1, b2 = -1, v1 = -Infinity, v2 = -Infinity, heard = 0;
+      let b1 = -1, b2 = -1, v1 = -Infinity, v2 = -Infinity, heard = 0, around = 0; const ax = G.x0 + ((c % G.nx) + 0.5) * G.cell, az = G.z0 + (Math.floor(c / G.nx) + 0.5) * G.cell;
       for (let j = 0; j < n; j++) {
-        const v = eirp[j] - pathLossDb(G.geo[j][c], band, s); levels[j * nc + c] = v; if (!on[j] || !serves[j]) continue; // APs not carrying the SSID still interfere below
+        const v = eirp[j] - pathLossDb(G.geo[j][c], band, s); levels[j * nc + c] = v;
+        if (on[j] && near[j]) { // the tag as this AP hears it: tag Tx + AP receive gain - path loss, as for the IoT uplink. Any SSID: a tag need not join to be heard
+          const dx = aps[j].pos[0] - ax, dz = aps[j].pos[2] - az;
+          if (dx * dx + dz * dz <= LOCATE.rangeM ** 2 && v - eirp[j] + GAIN_DBI[band] + o.tagTxDbm >= LOCATE.heardDbm) around |= 1 << ((dx >= 0 ? 1 : 0) + (dz >= 0 ? 2 : 0));
+        }
+        if (!on[j] || !serves[j]) continue; // APs not carrying the SSID still interfere below
         if (v + off >= o.heardDbm) heard++;
         if (v > v1) { v2 = v1; b2 = b1; v1 = v; b1 = j; } else if (v > v2) { v2 = v; b2 = j; }
       }
-      L.heard[c] = heard; if (b1 < 0) continue;
+      L.heard[c] = heard; L.locate[c] = (around & 1) + ((around >> 1) & 1) + ((around >> 2) & 1) + (around >> 3); if (b1 < 0) continue;
       let I = 0, co = 0; const cb = ch[b1];
       for (let j = 0; j < n; j++) { if (j === b1 || !on[j]) continue; const v = levels[j * nc + c], k = relOf(cb, ch[j]); I += duty[j] * mw(v - rejectionDb(k)); if (k === 0 && v >= o.coDbm) co++; }
       I += extAt(cb); for (const { q, h } of srcAt(cb)) I += h.duty * clash(G.sources[q], waits[b1].get(q)) * mw(G.sources[q].eirpDbm - pathLossDb(G.srcGeo[q][c], band, s) + h.offsetDb);
@@ -141,7 +158,7 @@ export function heatmap(model, s = DEFAULT_RF, f, o = {}) {
       L.rate[c] = mcs >= 0 ? phyRateMbps(mcs, { widthMHz: rc.w, nss: rc.nss, std: rc.std }) : 0;
       L.pass[c] = (p >= o.req.primary ? 1 : 0) | (q >= o.req.secondary ? 2 : 0) | (snr >= o.req.snr ? 4 : 0) | (co <= o.req.maxCochannel ? 8 : 0);
     }
-    const inside = []; for (let c = 0; c < nc; c++) if (G.room[c] >= 0 && !G.rooms[G.room[c]].ground) inside.push(c);
+    const inside = []; for (let c = 0; c < nc; c++) if (G.room[c] >= 0 && !G.rooms[G.room[c]].ground && !idleArea(G.rooms[G.room[c]])) inside.push(c);
     const pct = (bit) => (inside.length ? (100 * inside.filter((c) => (L.pass[c] & bit) === bit).length) / inside.length : 0), med = (arr) => { const v = inside.map((c) => arr[c]).filter(Number.isFinite).sort((x, y) => x - y); return v.length ? v[Math.floor(v.length / 2)] : null; };
     const pctOf = (f) => (inside.length ? (100 * inside.filter(f).length) / inside.length : 0);
     const sourceAirtime = aps.map((a, j) => (ch[j] == null ? 0 : Math.min(1, srcAt(ch[j]).reduce((x, { q, h }) => x + h.duty * waits[j].get(q), 0)))); // the share of time each AP waits for them
@@ -149,7 +166,7 @@ export function heatmap(model, s = DEFAULT_RF, f, o = {}) {
     const iotPct = iotHere ? { reqDbm: o.iot.reqDbm, txDbm: o.iot.txDbm, down: pctOf((c) => L.primary[c] >= o.iot.reqDbm), up: pctOf((c) => L.iotUp[c] >= o.iot.reqDbm), link: pctOf((c) => L.iotLink[c] >= o.iot.reqDbm) } : null;
     bands[band] = { band, width, noise, rateClass: rc, plan: plan.source, ch, duty, inUse, levels, ssid: sel?.name ?? null, serves, sourceAirtime, ...L,
       maxRate: phyRateMbps(11, { widthMHz: rc.w, nss: rc.nss, std: rc.std === 'ac' ? 'ax' : rc.std }),
-      stats: { ...(iotPct ? { iot: iotPct } : {}), cells: inside.length, areaM2: inside.length * o.cell * o.cell, pct: { primary: pct(1), secondary: pct(2), snr: pct(4), cochannel: pct(8), all: pct(15) }, median: { primary: med(L.primary), sinr: med(L.sinr), cochannel: med(L.cochannel) } } };
+      stats: { ...(iotPct ? { iot: iotPct } : {}), cells: inside.length, areaM2: inside.length * o.cell * o.cell, pct: { primary: pct(1), secondary: pct(2), snr: pct(4), cochannel: pct(8), all: pct(15), locate: pctOf((c) => L.locate[c] >= LOCATE.directions) }, median: { primary: med(L.primary), sinr: med(L.sinr), cochannel: med(L.cochannel) } } };
   }
   return { floor: { campus: f.campus, building: f.building, floor: f.floor, key: floorKey(f) }, settings: s, opts: o, ...G, geo: undefined, srcGeo: undefined, sources: G.sources.map((q) => ({ id: q.id, kind: q.kind, name: q.name, x: q.pos[0], z: q.pos[2], here: onFloor({ campus: q.campus, building: q.building ?? f.building, floor: q.floor }, f) })), walls: (model.walls || []).filter((w) => w.boundary && onFloor(w, f)), doors: (model.doors || []).filter((d) => onFloor(d, f)), wired: model.devices.filter(isWired).map((d) => ({ id: d.id, type: d.type, x: d.pos[0], z: d.pos[2], here: d.campus === f.campus && d.building === f.building && d.floor === f.floor })), aps: aps.map((a, j) => ({ id: a.id, j, x: a.pos[0], z: a.pos[2], group: a.group ?? 'A', here: a.campus === f.campus && a.building === f.building && a.floor === f.floor })), bands };
 }
@@ -165,6 +182,7 @@ export const LAYERS = [
   { id: 'primary', name: 'Primary signal (best AP)', unit: 'dBm', kind: 'seq', domain: [-85, -45], req: 'primary' },
   { id: 'secondary', name: 'Secondary signal (2nd best AP)', unit: 'dBm', kind: 'seq', domain: [-85, -45], req: 'secondary' },
   { id: 'heard', name: 'APs heard above threshold', unit: 'APs', kind: 'count', max: 6, knob: 'heardDbm' },
+  { id: 'locate', name: 'Asset tracking (directions with an AP that hears a tag)', unit: 'of 4', kind: 'count', max: 4, req: 'locate' },
   { id: 'snr', name: 'SNR', unit: 'dB', kind: 'seq', domain: [0, 50], req: 'snr' },
   { id: 'sinr', name: 'SINR', unit: 'dB', kind: 'seq', domain: [0, 50] },
   { id: 'cochannel', name: 'Co-channel overlap', unit: 'APs', kind: 'count', max: 5, reverse: true, knob: 'coDbm', req: 'maxCochannel' },
@@ -215,6 +233,7 @@ export function legend(res, band, layerId, look = 'light') {
     return { title, kind: 'scale', css, hatch: K.stepped ? { to: at(0), color: K.hatch } : null, mark: { t: at(0), color: K.line, label: `${req} required` }, ticks, note: `${how} ${reqTxt}`.trim() };
   }
   if (l.kind === 'seq') { const [d0, d1] = domainOf(l, B); return { title, kind: 'ramp', stops: K.ramp, ticks: [0, 0.25, 0.5, 0.75, 1].map((t) => ({ t, label: String(Math.round(d0 + (d1 - d0) * t)) })), note: [l.id === 'rate' ? `Client: ${B.rateClass.label}. Values clamp at the ends.` : `Greener is better. Values clamp at the ends.`, reqTxt].filter(Boolean).join(' ') }; }
+  if (l.id === 'locate') return { title, kind: 'swatch', items: Array.from({ length: 5 }, (_, i) => ({ color: `rgb(${rampAt(look, i / 4)})`, label: String(i) })), note: `Counts the directions (four quarters around each point) with an access point on this floor within ${Math.round(LOCATE.rangeM)} m that hears a ${o.tagTxDbm} dBm tag at ${LOCATE.heardDbm} dBm or better. Requirement ${LOCATE.directions} or more: ${fmtPct(P.locate)} of area. The tag power is an assumption.` };
   if (l.kind === 'count') { const k = l.knob === 'heardDbm' ? `APs at ${o.heardDbm} dBm or better` : `same-channel APs other than the best, heard at ${o.coDbm} dBm or better`; return { title, kind: 'swatch', items: Array.from({ length: l.max + 1 }, (_, i) => ({ color: `rgb(${rampAt(look, l.reverse ? 1 - i / l.max : i / l.max)})`, label: i === l.max ? `${i}+` : String(i) })), note: [`Counts ${k}.`, reqTxt].filter(Boolean).join(' ') }; }
   if (l.kind === 'cat') return { title, kind: 'swatch', items: [...B.inUse.map((x) => ({ ...channelColor(B, x, look), label: `ch ${x}` })), { color: K.hatch, line: true, label: 'same channel meets' }], note: `The number at each AP is its channel; each outlined area is served by one AP. Plan: ${B.plan === 'engine' ? 'from the RF engine' : B.plan}.` };
   return { title, kind: 'swatch', items: [{ color: K.pass, label: 'PASS (solid)' }, { color: K.fail, hatch: K.hatch, label: 'FAIL (hatched)' }], note: `PASS needs all of: primary ${R.primary} dBm, secondary ${R.secondary} dBm, SNR ${R.snr} dB, ${R.maxCochannel} or fewer co-channel APs. ${fmtPct(P.all)} of area passes.` };

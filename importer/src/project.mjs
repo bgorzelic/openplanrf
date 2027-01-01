@@ -43,6 +43,10 @@ const round = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 const isPt = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 const fail = (msg) => { throw new Error(`Project file: ${msg}`); };
 
+// The page list on screen has one entry per page, so a number from a damaged or hostile file must not decide its length.
+const MAX_PAGES = 10000;
+const pageNumber = (v, name) => { const n = v ?? 1; if (!Number.isInteger(n) || n < 1 || n > MAX_PAGES) fail(`source.${name} must be a whole number from 1 to ${MAX_PAGES}`); return n; };
+
 export const roomAreaM2 = (room, mpp) => (mpp ? room.areaPx * mpp * mpp : null);
 
 // state: {source, image:{width,height,rotation,crop,dataUrl}, scale:{metresPerPixel,points,distance,unit}, detection, walls, raster, rooms, exportOptions}
@@ -61,7 +65,18 @@ export function serializeProject(s) {
     rooms: s.rooms.map((r) => ({ id: r.id, name: r.name, archetype: r.archetype, polygon: r.polygon.map((p) => p.slice()), areaPx: r.areaPx, areaM2: mpp ? round(roomAreaM2(r, mpp), 2) : null, ...(r.nameSource ? { nameSource: r.nameSource } : {}) })),
     textLayer: s.textLayer ? s.textLayer.map((t) => ({ str: t.str, x: round(t.x, 1), y: round(t.y, 1) })) : null,
     exportOptions: { campus: 'N', building: 'A', floor: 1, floorHeightM: 4, ...(s.exportOptions ?? {}) },
+    ...(s.cad ? { cad: s.cad } : {}),
   };
+}
+
+// How a drawing was read: {unitM, storey, frame, layers}. Only what re-opening the drawing needs; null when it is missing or makes no sense (the drawing is then read afresh).
+const LAYER_ROLES = ['wall', 'window', 'door', 'room', 'column', 'text', 'other'];
+function parseCad(c) {
+  const f = c?.frame;
+  if (!(c?.unitM > 0) || !f || !(f.res > 0) || ![f.x0, f.y1, f.pad].every(Number.isFinite)) return null;
+  const layers = (Array.isArray(c.layers) ? c.layers : []).filter((l) => l && typeof l.name === 'string' && LAYER_ROLES.includes(l.role));
+  return { unitM: c.unitM, storey: Number.isInteger(c.storey) && c.storey >= 0 ? c.storey : null, frame: { res: f.res, x0: f.x0, y1: f.y1, pad: f.pad },
+    layers: layers.map((l) => ({ name: l.name, role: l.role, include: l.include !== false, material: typeof l.material === 'string' ? l.material : null, materialSource: typeof l.materialSource === 'string' ? l.materialSource : null })) };
 }
 
 export function parseProject(input) {
@@ -96,7 +111,7 @@ export function parseProject(input) {
   }
   return {
     savedAt: o.savedAt ?? null,
-    source: { name: o.source?.name ?? null, kind: o.source?.kind ?? null, page: o.source?.page ?? 1, pageCount: o.source?.pageCount ?? 1, dpi: o.source?.dpi ?? null },
+    source: { name: o.source?.name ?? null, kind: o.source?.kind ?? null, page: pageNumber(o.source?.page, 'page'), pageCount: pageNumber(o.source?.pageCount, 'pageCount'), dpi: o.source?.dpi ?? null },
     image: { width, height, rotation: o.image.rotation ?? 0, crop: o.image.crop ?? null, dataUrl: o.image.dataUrl ?? null },
     scale: {
       metresPerPixel: mpp,
@@ -108,6 +123,7 @@ export function parseProject(input) {
     walls, raster, rooms,
     textLayer: Array.isArray(o.textLayer) ? o.textLayer.filter((t) => t && typeof t.str === 'string' && Number.isFinite(t.x) && Number.isFinite(t.y)).map((t) => ({ str: t.str, x: t.x, y: t.y })) : null,
     exportOptions: { campus: 'N', building: 'A', floor: 1, floorHeightM: 4, ...(o.exportOptions ?? {}) },
+    cad: parseCad(o.cad),
   };
 }
 

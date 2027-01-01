@@ -1,0 +1,200 @@
+{
+  "schema": "openplan-wlan/vendor-profile",
+  "version": 1,
+  "kind": "ap",
+  "vendor": "Juniper",
+  "model": "AP45",
+  "family": "HPE Mist Networking",
+  "hardwareVersion": {
+    "value": null,
+    "source": null,
+    "note": "The source names no hardware version."
+  },
+  "skus": [
+    {
+      "value": "AP45-US",
+      "source": "ds",
+      "quote": "AP45-US"
+    },
+    {
+      "value": "AP45-WW",
+      "source": "ds",
+      "quote": "AP45-WW"
+    }
+  ],
+  "generation": "Wi-Fi 6E",
+  "placement": "indoor",
+  "antenna": {
+    "type": {
+      "value": "Internal omnidirectional",
+      "source": "ds",
+      "quote": "Internal antennas (AP45) | Four 2.4 GHz omnidirectional antennas"
+    },
+    "pattern": {
+      "value": null,
+      "source": null,
+      "note": "No pattern file with an open licence was found. Open your own file from the maker instead."
+    }
+  },
+  "radios": [
+    {
+      "band": "2.4",
+      "streams": {
+        "value": 4,
+        "source": "ds",
+        "quote": "2.4 GHz | 4x4:4 802.11ax"
+      },
+      "maxWidthMHz": {
+        "value": null,
+        "source": null,
+        "note": "Not read from the source."
+      },
+      "maxTxDbm": {
+        "value": null,
+        "source": null,
+        "note": "Not found in the datasheet."
+      },
+      "antennaGainDbi": {
+        "value": 4,
+        "source": "ds",
+        "quote": "Four 2.4 GHz omnidirectional antennas with 4 dBi peak gain",
+        "note": "peak gain; the maker's own gain table says 3 dBi"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "5",
+      "streams": {
+        "value": 4,
+        "source": "ds",
+        "quote": "5 GHz | 4x4:4 802.11ax"
+      },
+      "maxWidthMHz": {
+        "value": null,
+        "source": null,
+        "note": "Not read from the source."
+      },
+      "maxTxDbm": {
+        "value": null,
+        "source": null,
+        "note": "Not found in the datasheet."
+      },
+      "antennaGainDbi": {
+        "value": 6,
+        "source": "ds",
+        "quote": "Four 5 GHz omnidirectional antennas with 6 dBi peak gain",
+        "note": "peak gain; the maker's own gain table says 5 dBi"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "6",
+      "streams": {
+        "value": 4,
+        "source": "ds",
+        "quote": "individual 4x4 HE160"
+      },
+      "maxWidthMHz": {
+        "value": 160,
+        "source": "ds",
+        "quote": "individual 4x4 HE160"
+      },
+      "maxTxDbm": {
+        "value": null,
+        "source": null,
+        "note": "Not found in the datasheet."
+      },
+      "antennaGainDbi": {
+        "value": 6,
+        "source": "ds",
+        "quote": "Four 6 GHz omnidirectional antennas with 6 dBi peak gain",
+        "note": "peak gain; the maker's own gain table says 5 dBi"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    }
+  ],
+  "sixGhz": {
+    "lowPowerIndoor": {
+      "value": null,
+      "source": null,
+      "note": "Not stated in the text read."
+    },
+    "standardPowerAfc": {
+      "value": null,
+      "source": null,
+      "note": "Not stated in the text read."
+    }
+  },
+  "ethernet": [
+    {
+      "value": "Eth0: 100/1000/2500/5000Base-T (802.3bz)",
+      "source": "ds",
+      "quote": "Eth0 | 100/1000/2500/5000Base-T (802.3bz)"
+    },
+    {
+      "value": "Eth1: 10/100/1000Base-T",
+      "source": "ds",
+      "quote": "Eth1 | 10/100/1000Base-T"
+    }
+  ],
+  "power": {
+    "maxDrawW": {
+      "value": null,
+      "source": null,
+      "note": "The datasheet gives PoE classes, not watts."
+    },
+    "poeIn": {
+      "value": "802.3bt",
+      "source": "ds",
+      "quote": "802.3bt: Full function, tri radio 4x4"
+    },
+    "reducedModeOn": {
+      "value": "802.3at: Any two radios 4x4, or 2x2 on 2.4 GHz, 4x4 on 5 GHz, and 2x2 on 6 GHz",
+      "source": "ds",
+      "quote": "802.3at: Any two radios 4x4 or with three data radios – 2x2 on 2.4 GHz, 4x4 on 5 GHz, and 2x2 on 6 GHz"
+    }
+  },
+  "bom": {
+    "mountKit": {
+      "value": "APBR-U2",
+      "source": "ds",
+      "quote": "APBR-U2"
+    },
+    "licence": {
+      "value": null,
+      "source": null,
+      "note": "Not read from the source."
+    }
+  },
+  "sources": [
+    {
+      "id": "ds",
+      "title": "HPE Mist Networking AP45 Access Point datasheet",
+      "url": "https://www.hpe.com/psnow/downloadDoc/HPE%20Mist%20Networking%20AP45%20Access%20Point-a50013796enw.pdf?id=a50013796enw",
+      "accessed": "2027-01-01",
+      "checkedBy": "script"
+    },
+    {
+      "id": "gain",
+      "title": "Mist Access Point Antenna Gains",
+      "url": "https://www.juniper.net/documentation/us/en/software/mist/mist-wireless/topics/ref/mist-antenna-gains.html",
+      "accessed": "2027-01-01",
+      "checkedBy": "script"
+    }
+  ],
+  "notes": [
+    "Two pages from the maker disagree on peak gain: the datasheet says 4, 6 and 6 dBi, the gain table 3, 5 and 5 dBi. The datasheet figure is used."
+  ]
+}

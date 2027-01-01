@@ -8,10 +8,11 @@ import { linkReport, aciRejectionDb } from './phy.mjs';
 import { FSPL1 } from './calibrate.mjs';
 import { CLIENT_RADIOS } from './clients.mjs';
 import { planChannels, centreMHz, channelsFor } from './channels.mjs';
-import { P2040 } from './materials.mjs';
-import { relativeGainDb, hasPattern } from './antenna.mjs';
+import { P2040, EMPIRICAL_ANALOG } from './materials.mjs';
+import { relativeGainDb, hasPattern, antennaFor } from './antenna.mjs';
 import { p1411, p2109, foliageDb, FOLIAGE_AM_DB, blockedLossDb, nuAt1GHz } from './outdoor.mjs';
 import { channelRule, regionOf, riskDb } from './dfs.mjs';
+import { CROWD_DB, crowdShare, groundY, roomClients } from './seating.mjs';
 import { activeSources, onChannel, deferChance, clash, radarHits } from './interferers.mjs';
 
 export const CCA = -82;
@@ -113,6 +114,8 @@ export function pointInRoom(r, x, z) {
   const [x0, , z0, w, , d] = r.box;
   return x >= x0 && x < x0 + w && z >= z0 && z < z0 + d && (!r.polygon || inPoly([x, z], r.polygon));
 }
+// A client h metres above what people stand on at a plan point of a room: its row in a stand, else the floor. `crowd` is the share of seats taken round it.
+export function clientPoint(model, r, x, z, h = CLIENT_H) { const crowd = crowdShare(model, r); return { pos: [x, groundY(r, x, z) + h, z], floor: r.floor, campus: r.campus, room: r.name, ...(crowd ? { crowd } : {}) }; }
 function insideLength(p, q, poly) { // length of segment p-q inside polygon (2D)
   const ts = [0, 1], dx = q[0] - p[0], dy = q[1] - p[1];
   for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], ex = b[0] - a[0], ey = b[1] - a[1], den = dx * ey - dy * ex; if (Math.abs(den) < 1e-12) continue;
@@ -170,6 +173,8 @@ function segmentsCrossed(W, a, b, rooms = [], paths = 'plan') {
 // eq. 7.4-2 also uses outdoor plus indoor distance): ITU-R P.2109 (median by default), or the walls and slabs really crossed inside when they add up to more.
 export const OUTDOOR_ARCHETYPES = new Set(['outdoor', 'courtyard', 'quad', 'field', 'parking', 'plaza', 'playground', 'sports', 'stadium']);
 const OUTIDX = new WeakMap(), TOUCH = 0.05; // metres: boxes closer than this are one building
+// An outdoor area marked as having no devices (a pitch, a car park without Wi-Fi): painted, but left out of coverage figures and checks.
+export const idleArea = (r) => r.clients === 0 && OUTDOOR_ARCHETYPES.has(String(r.archetype || '').toLowerCase());
 export const outdoorAp = (a) => a.outdoor ?? OUTDOOR_ARCHETYPES.has(String(a.archetype || '').toLowerCase());
 function outdoorIndex(rooms) {
   let x = OUTIDX.get(rooms); if (x && x.n === rooms.length) return x; const out = new Map(), blocks = new Map(), all = new Map();
@@ -226,8 +231,13 @@ function entryAt(o, i, B) {
   for (let more = true; more;) { more = false; for (let k = 0; k < n; k++) if (SPAN[2 * k] < t && SPAN[2 * k + 1] >= t - gap) { t = SPAN[2 * k]; more = true; } } return t; // room by room back to the outside wall
 }
 const floorAt = (rooms, campus, y, top) => { const L = levelsOf(rooms); let f = 1; for (let k = 1; k <= top; k++) { const e = L.get(fkey(campus, k)) ?? L.get(fkey(undefined, k)); if (e != null && e <= y + 1e-6) f = k; } return f; };
-const patOf = (rx, tx) => { const t = hasPattern(tx.antenna), r = hasPattern(rx.antenna); return t || r ? { pat: (t ? relativeGainDb(tx.antenna, tx.pos, rx.pos) : 0) + (r ? relativeGainDb(rx.antenna, rx.pos, tx.pos) : 0), peak: t ? tx.antenna.gainDbi : undefined, rxPeak: r ? rx.antenna.gainDbi : undefined } : null; };
-const geo = (a, b, rooms, paths = 'plan') => { const p = patOf(a, b), X = rooms?.length ? outdoorIndex(rooms) : null, oa = X?.any || a.outdoor || b.outdoor ? isOutdoor(a, X || { out: new Map() }) : false, ob = X?.any || a.outdoor || b.outdoor ? isOutdoor(b, X || { out: new Map() }) : false;
+// A device may carry its model's own peak gain per band (gains: { '2.4', '5', '6' } in dBi, from a sourced record). A pattern brings its own gain and wins.
+export const peakGain = (d) => (d.antenna?.byBand ? { ...d.gains, ...Object.fromEntries(Object.entries(d.antenna.byBand).map(([b, a]) => [b, a.gainDbi])) } : hasPattern(d.antenna) ? d.antenna.gainDbi : d.gains); // one figure, a figure per band, or undefined: the reference gain
+export const gainStepDb = (peak, band) => { const g = typeof peak === 'object' ? peak?.[band] : peak; return g == null ? 0 : g - (GAIN[band] ?? 0); }; // dB above the reference gain that every EIRP here starts from
+const towards = (d, to, band) => { const a = antennaFor(d.antenna, band); return hasPattern(a) ? relativeGainDb(a, d.pos, to.pos) : 0; };
+export const patternDb = (g, band) => (typeof g.pat === 'object' ? g.pat?.[band] : g.pat) ?? 0; // one figure for every band, or one per band when an antenna has a file per band
+const patOf = (rx, tx) => { const t = hasPattern(tx.antenna), r = hasPattern(rx.antenna); return t || r || tx.gains || rx.gains ? { pat: tx.antenna?.byBand || rx.antenna?.byBand ? Object.fromEntries(Object.keys(GAIN).map((b) => [b, towards(tx, rx, b) + towards(rx, tx, b)])) : (t ? relativeGainDb(tx.antenna, tx.pos, rx.pos) : 0) + (r ? relativeGainDb(rx.antenna, rx.pos, tx.pos) : 0), peak: peakGain(tx), rxPeak: peakGain(rx) } : null; };
+const geo = (a, b, rooms, paths = 'plan') => { if (apart(a, b)) return { d: dist3(a, b), walls: 0, floors: 0, apart: true }; const p = patOf(a, b), X = rooms?.length ? outdoorIndex(rooms) : null, oa = X?.any || a.outdoor || b.outdoor ? isOutdoor(a, X || { out: new Map() }) : false, ob = X?.any || a.outdoor || b.outdoor ? isOutdoor(b, X || { out: new Map() }) : false;
   if (oa || ob) { const both = oa && ob, o = oa ? a : b, i = oa ? b : a, B = X?.blocks(o.campus ?? i.campus ?? ''), out = { d: dist3(a, b), walls: 0, floors: 0, mode: both ? 'o2o' : 'o2i', los: true };
     if (both) { const nu = obstruction(o.pos, i.pos, B); if (nu != null) { out.los = false; out.nu1 = nu; }
       if (rooms?._walls?.free) out.segs = segmentsCrossed(rooms._walls, a, b).filter((w) => !w.boundary); } // a room-edge wall already counts as part of the building in the way
@@ -235,6 +245,7 @@ const geo = (a, b, rooms, paths = 'plan') => { const p = patOf(a, b), X = rooms?
       const h = Math.hypot(i.pos[0] - o.pos[0], i.pos[2] - o.pos[2]); out.thetaDeg = (Math.atan2(Math.abs(i.pos[1] - o.pos[1]), h) * 180) / Math.PI;
       if (t < 1) { const e = { pos: at(Math.max(0, t - TOUCH / out.d)), campus: i.campus, floor: floorAt(rooms, i.campus, wall[1], i.floor ?? 1) }; // just outside the wall, so that wall counts too
         out.entry = rooms._walls ? { walls: 0, segs: segmentsCrossed(rooms._walls, e, i, rooms, '3d') } : { walls: wallCount(e, i, rooms, '3d') }; out.entry.floors = Math.abs((i.floor ?? 1) - e.floor); } }
+    const crowd = (a.crowd ?? 0) + (b.crowd ?? 0); if (crowd) out.crowd = crowd;
     if (rooms?._foliage) { const fo = foliageCrossed(rooms._foliage, a, b); if (fo.length) out.foliage = fo; } if (p) Object.assign(out, p); return out; }
   const base = rooms?._walls
   ? { d: dist3(a, b), walls: 0, segs: segmentsCrossed(rooms._walls, a, b, rooms, paths), floors: Math.abs((a.floor ?? 1) - (b.floor ?? 1)) }
@@ -246,8 +257,9 @@ const geo = (a, b, rooms, paths = 'plan') => { const p = patOf(a, b), X = rooms?
 // Cross-check: iBwave 2018 measured drywall 5.4 dB at 2.4 vs 10.1 dB at 5 GHz (0.53x). Floors keep one figure for every band.
 const BAND_GHZ = { '2.4': 2.44, '5': 5.5, '6': 6.5 };
 const BANDSCALE = Object.fromEntries(Object.keys(BAND_GHZ).map((b) => [b, Object.fromEntries(Object.keys(P2040).map((k) => [k, (BAND_GHZ[b] / BAND_GHZ['5']) ** P2040[k].d]))]));
-export const wallBandScale = (band, material = 'plasterboard') => BANDSCALE[band][material] ?? BANDSCALE[band].plasterboard;
-export const segmentLossDb = (w, band, s) => w.lossDb?.[band] ?? (w.db5 ?? s.wallDb) * wallBandScale(band, w.material ?? s.wallMaterial);
+export const wallBandScale = (band, material = 'plasterboard') => BANDSCALE[band][EMPIRICAL_ANALOG[material] ?? material] ?? BANDSCALE[band].plasterboard;
+// A wall's own figure for the band wins; a band it has no figure for is scaled from its own 5 GHz one (imported walls have only that when it was measured).
+export const segmentLossDb = (w, band, s) => w.lossDb?.[band] ?? (w.lossDb?.['5'] ?? w.db5 ?? s.wallDb) * wallBandScale(band, w.material ?? s.wallMaterial);
 function segsLossDb(segs, band, s) { // most walls follow the wall-loss setting, so their loss is worked out once
   if (!segs?.length) return 0; const std = s.wallDb * wallBandScale(band, s.wallMaterial); let t = 0;
   for (let i = 0; i < segs.length; i++) { const w = segs[i]; t += w.db5 == null && w.lossDb == null && w.material == null ? std : segmentLossDb(w, band, s); } return t;
@@ -258,29 +270,31 @@ export const wallLossDb = (g, band, s) => s.wallDb * wallBandScale(band, s.wallM
 const entryLossDb = (g, band, s) => Math.max(p2109(BAND_GHZ[band], { type: s.buildingType, p: s.belP, thetaDeg: g.thetaDeg ?? 0 }), g.entry ? (s.wallScale ?? 1) * wallLossDb(g.entry, band, s) + s.floorDb * g.entry.floors : 0);
 const outdoorLossDb = (g, band, s) => (g.los ? p1411(g.d, BAND_GHZ[band]).lossDb : blockedLossDb(g.d, BAND_GHZ[band], g.nu1, { env: s.outdoorEnv })) + (g.mode === 'o2i' ? entryLossDb(g, band, s) : 0) + (g.foliage ? g.foliage.reduce((t, f) => t + foliageDb(f.m, BAND_GHZ[band], f.amDb ?? FOLIAGE_AM_DB[band]), 0) : 0);
 const indoorLossDb = (g, band, s) => FSPL1[band] + 10 * (s.pathN?.[band] ?? 3) * Math.log10(g.d) - (s.levelOff?.[band] ?? 0);
-const plOf = (g, band, s) => { let L = (g.mode ? outdoorLossDb(g, band, s) : indoorLossDb(g, band, s)) + (s.wallScale ?? 1) * wallLossDb(g, band, s) + s.floorDb * g.floors - (g.pat ?? 0);
-  if (g.peak != null) L -= g.peak - (GAIN[band] ?? 0); if (g.rxPeak != null) L -= g.rxPeak - (GAIN[band] ?? 0); return L; };
+const plOf = (g, band, s) => { if (g.apart) return Infinity; const L = (g.mode ? outdoorLossDb(g, band, s) : indoorLossDb(g, band, s)) + (s.wallScale ?? 1) * wallLossDb(g, band, s) + s.floorDb * g.floors - patternDb(g, band) + CROWD_DB * (g.crowd ?? 0);
+  return L - gainStepDb(g.peak, band) - gainStepDb(g.rxPeak, band); };
 // Thin exports for the heatmap grid (src/heatmap.js): the same geometry, loss, gain, Tx and channel relation as this engine. No behaviour change.
 export const pathGeometry = (pt, ap, rooms = [], paths = 'plan') => geo(pt, ap, rooms, paths);
 export const pathLossDb = (g, band, s) => plOf(g, band, s);
 
 // Each AP serves the part of its room nearer to it than to the room's other APs (1 m grid, 0.5 m in from the walls, client at 1 m).
 // typical = the median-distance point of that area, edge = the farthest. Without a room box: 3 m and 6 m from the AP.
-function clientPoints(aps, rooms) {
+// In a stand the nearest antenna overhead may be aimed at other seats, so a seat belongs to the one it is best lit by: distance and pattern together.
+const aimedLoss = (b, c) => { const t = antennaFor(b.antenna, '5'); return 20 * Math.log10(dist3(b, { pos: c })) - (hasPattern(t) ? relativeGainDb(t, b.pos, c) + (t.gainDbi ?? 0) : 0); };
+function clientPoints(aps, rooms, model) {
   const out = new Map();
   for (const a of aps) {
     const r = rooms.find((x) => x.name === a.room && x.campus === a.campus && x.floor === a.floor && (x.building == null || x.building === a.building));
     const pt = (x, z, y) => ({ pos: [x, y, z], floor: a.floor, campus: a.campus, room: a.room });
     if (!r) { const y = a.pos[1] - 2.7; out.set(a.id, { typ: pt(a.pos[0] + 3, a.pos[2], y), edge: pt(a.pos[0] + 6, a.pos[2], y) }); continue; }
-    const [x0, y0, z0, w, , d] = r.box, mates = aps.filter((b) => b.room === a.room && b.campus === a.campus && b.building === a.building && b.floor === a.floor), mine = [];
+    const [x0, , z0, w, , d] = r.box, mates = aps.filter((b) => b.room === a.room && b.campus === a.campus && b.building === a.building && b.floor === a.floor), mine = [];
     for (let x = x0 + 0.5; x < x0 + w; x += 1) for (let z = z0 + 0.5; z < z0 + d; z += 1) {
       if (!pointInRoom(r, x, z)) continue;
-      const h = (b) => Math.hypot(b.pos[0] - x, b.pos[2] - z), own = h(a);
+      const c = r.seating ? [x, groundY(r, x, z) + CLIENT_H, z] : null, h = c ? (b) => aimedLoss(b, c) : (b) => Math.hypot(b.pos[0] - x, b.pos[2] - z), own = h(a);
       if (mates.every((b) => b === a || h(b) > own - 1e-9)) mine.push([own, x, z]);
     }
     if (!mine.length) mine.push([0, a.pos[0], a.pos[2]]);
     mine.sort((u, v) => u[0] - v[0]); const t = mine[Math.floor(mine.length / 2)], e = mine[mine.length - 1];
-    out.set(a.id, { typ: pt(t[1], t[2], y0 + CLIENT_H), edge: pt(e[1], e[2], y0 + CLIENT_H) });
+    out.set(a.id, { typ: clientPoint(model, r, t[1], t[2]), edge: clientPoint(model, r, e[1], e[2]) });
   }
   return out;
 }
@@ -290,7 +304,7 @@ function txOf(a, model, band) { // conducted dBm from the AP's radio profile (mo
   return model?.radio?.[prof]?.[band]?.tx ?? a.ztp?.radio?.[band]?.tx ?? AP_TX;
 }
 
-// Separate campuses are separate sites.
+// Separate campuses are separate sites: nothing is heard from one to another, whatever their plan coordinates say.
 export const apart = (a, b) => a.campus != null && b.campus != null && a.campus !== b.campus;
 // Mean AP-to-AP level matrix: lvl[i][j] = level of AP j heard at AP i (dBm). Used by the planner, the engine and the reuse rule.
 export function apLevels(aps, s = DEFAULT_RF, model = {}, band = '5') {
@@ -301,14 +315,24 @@ export function apLevels(aps, s = DEFAULT_RF, model = {}, band = '5') {
   return aps.map((a, i) => aps.map((b, j) => (i === j || apart(a, b) ? -Infinity : eirp[j] - plOf(geo(a, b, rooms, s.paths), band, s) + (s.linkOffset?.[`${a.id}|${b.id}`] ?? s.linkOffset?.[`${b.id}|${a.id}`] ?? 0))));
 }
 
+// What the crowd under each stand antenna hears of every other access point: out[i][j] = level of AP j at the typical client of AP i, dBm. Antennas aimed down at
+// neighbouring seats are nearly deaf to each other, so apLevels alone calls them strangers while one phone hears both. Rows of all other APs are -Infinity.
+export function crowdLevels(aps, s = DEFAULT_RF, model = {}, band = '5') {
+  if (!aps.some((a) => a.mount === 'stand')) return null;
+  const rooms = model.rooms || [], cp = clientPoints(aps, rooms, model);
+  return aps.map((a, i) => aps.map((b, j) => (i === j || a.mount !== 'stand' || apart(a, b) ? -Infinity : txOf(b, model, band) + (s.power || 0) + GAIN[band] - plOf(geo(cp.get(a.id).typ, b, rooms, s.paths), band, s))));
+}
+
+// model.dfs: the design itself is planned on DFS channels as well (25 of 20 MHz in the US instead of 9), whatever the what-if settings say.
+export const usesDfs = (s, model) => !!(s?.dfs || model?.dfs);
 // 5 GHz plan: the design's reuse groups go to channels by the weighted planner (co-channel coupling first, adjacent channels avoided).
 export function assignChannels(aps, s = DEFAULT_RF, model = {}, lvl = apLevels(aps, s, model)) {
-  const groups = [...new Set(aps.map((a) => a.group ?? 'A'))].sort(), gi = new Map(groups.map((g, i) => [g, i])), W = groups.map(() => groups.map(() => 0));
-  aps.forEach((a, i) => aps.forEach((b, j) => { if (i !== j) W[gi.get(a.group ?? 'A')][gi.get(b.group ?? 'A')] += mw(lvl[i][j]); }));
-  const pool = s.dfs ? [...POOLS[s.width].std, ...POOLS[s.width].dfs] : POOLS[s.width].std;
+  const groups = [...new Set(aps.map((a) => a.group ?? 'A'))].sort(), gi = new Map(groups.map((g, i) => [g, i])), W = groups.map(() => groups.map(() => 0)), crowd = crowdLevels(aps, s, model, '5'); // over seating the groups are weighed as channelplan.mjs weighed them
+  aps.forEach((a, i) => aps.forEach((b, j) => { if (i !== j) W[gi.get(a.group ?? 'A')][gi.get(b.group ?? 'A')] += mw(lvl[i][j]) + (crowd ? mw(crowd[i][j]) : 0); }));
+  const dfs = usesDfs(s, model), pool = dfs ? [...POOLS[s.width].std, ...POOLS[s.width].dfs] : POOLS[s.width].std;
   const { region } = regionOf(model, s.region), out = new Set(aps.filter(outdoorAp).map((a) => a.group ?? 'A')), rule = (g, c) => channelRule(region, c, s.width, { outdoor: out.has(g) }); // one outdoor AP makes its whole group outdoor
-  const plan = planChannels(groups, (i, j) => (i === j ? 0 : W[i][j] + W[j][i]), pool, { band: '5', width: s.width, rejectDb, conflictMw: 2 * mw(CCA),
-    allowed: (g, c) => rule(g, c).allowed, ...(s.dfs ? { riskDb: (g, c) => riskDb(rule(g, c), { outdoor: out.has(g) }) } : {}) });
+  const plan = planChannels(groups, (i, j) => (i === j ? 0 : W[i][j] + W[j][i]), pool, { band: '5', width: s.width, rejectDb, conflictMw: 2 * mw(CCA), settle: crowd ? 500 : 0,
+    allowed: (g, c) => rule(g, c).allowed, ...(dfs ? { riskDb: (g, c) => riskDb(rule(g, c), { outdoor: out.has(g) }) } : {}) });
   return new Map(aps.map((a) => [a.id, plan.channels.get(a.group ?? 'A')]));
 }
 // A radar-free channel for every AP whose channel has radar rules, worked out as if all of them had to leave at once, the worst case: each takes the one
@@ -335,10 +359,10 @@ function sourceLevels(list, aps, cp, s, model, band) {
 const sourceMw = (S, i, band, c, width) => S.reduce((x, e) => { const h = onChannel(e.src, band, c, width); return h ? x + h.duty * mw(e.typ[i] + h.offsetDb) : x; }, 0);
 // s.avoidSources: each AP that gains 3 dB or more by it moves to the channel with the least interference from sources and neighbours together,
 // worst hit first. Neighbours count at the outside-activity setting, since their real airtime is not solved yet.
-function sourceMove(aps, ch, s, lvl, S, pool) {
+function sourceMove(aps, ch, s, lvl, S, pool, region) {
   const moved = new Set(), price = (i, c) => sourceMw(S, i, '5', c, s.width) + mw(-95) + aps.reduce((x, b, j) => (j === i || ch.get(b.id) == null ? x : x + s.duty * mw(lvl[i][j] - rejectDb(relation('5', c, s.width, ch.get(b.id), s.width)))), 0);
   const order = aps.map((_, i) => i).filter((i) => ch.get(aps[i].id) != null).sort((a, b) => sourceMw(S, b, '5', ch.get(aps[b].id), s.width) - sourceMw(S, a, '5', ch.get(aps[a].id), s.width));
-  for (const i of order) { const now = ch.get(aps[i].id); if (!sourceMw(S, i, '5', now, s.width)) continue; let best = now, cost = price(i, now) / 2; for (const c of pool) { const k = price(i, c); if (k < cost) { cost = k; best = c; } } if (best !== now) { ch.set(aps[i].id, best); moved.add(aps[i].id); } }
+  for (const i of order) { const now = ch.get(aps[i].id); if (!sourceMw(S, i, '5', now, s.width)) continue; let best = now, cost = price(i, now) / 2; for (const c of pool) { if (!channelRule(region, c, s.width, { outdoor: outdoorAp(aps[i]) }).allowed) continue; const k = price(i, c); if (k < cost) { cost = k; best = c; } } if (best !== now) { ch.set(aps[i].id, best); moved.add(aps[i].id); } }
   return moved;
 }
 
@@ -386,15 +410,16 @@ export function rfReport(model, s = DEFAULT_RF) {
   attachWalls(model);
   s = { ...DEFAULT_RF, ...s };
   const aps = model.devices.filter((d) => d.type === 'ap'), roomKey = (a) => `${a.campus}|${a.building}|${a.floor}|${a.room}`, per = {}; aps.forEach((a) => (per[roomKey(a)] = (per[roomKey(a)] || 0) + 1));
-  const rooms = model.rooms || [], cp = clientPoints(aps, rooms), off = s.rssi - DEFAULT_RF.rssi, nf = 7 + s.noiseRise, demand = { ...CLIENTS, ...(s.demand || {}) };
+  const rooms = model.rooms || [], cp = clientPoints(aps, rooms, model), off = s.rssi - DEFAULT_RF.rssi, nf = 7 + s.noiseRise, demand = { ...CLIENTS, ...(s.demand || {}) };
   const L5 = bandLevels(aps, cp, s, model, '5'); L5.sigTyp = L5.sigTyp.map((x) => x + off); L5.sigEdge = L5.sigEdge.map((x) => x + off);
-  const chMap = assignChannels(aps, s, model, L5.lvlAp), sources = activeSources(model), S5 = sourceLevels(sources.filter((x) => x.kind !== 'radar'), aps, cp, s, model, '5'), pool5 = s.dfs ? [...POOLS[s.width].std, ...POOLS[s.width].dfs] : POOLS[s.width].std;
-  const away = s.avoidSources && S5.length ? sourceMove(aps, chMap, s, L5.lvlAp, S5, pool5) : new Set(), radars = sources.filter((x) => x.kind === 'radar');
-  const { region } = regionOf(model, s.region), safe = safeChannels(aps, chMap, s, L5.lvlAp, region);
+  const chMap = assignChannels(aps, s, model, L5.lvlAp), sources = activeSources(model), S5 = sourceLevels(sources.filter((x) => x.kind !== 'radar'), aps, cp, s, model, '5'), pool5 = usesDfs(s, model) ? [...POOLS[s.width].std, ...POOLS[s.width].dfs] : POOLS[s.width].std;
+  const { region } = regionOf(model, s.region), away = s.avoidSources && S5.length ? sourceMove(aps, chMap, s, L5.lvlAp, S5, pool5, region) : new Set(), radars = sources.filter((x) => x.kind === 'radar');
+  const safe = safeChannels(aps, chMap, s, L5.lvlAp, region);
   const moved = s.radar ? radarMove(aps, chMap, safe) : radars.length ? radarMove(aps, chMap, safe, radarHits(radars, aps, aps.map((a) => chMap.get(a.id)), s.width, (r, a) => r.eirpDbm - plOf(geo(a, r, rooms, s.paths), '5', s))) : new Set();
   const ch5 = aps.map((a) => chMap.get(a.id)), ext = s.ext > -95 ? EXT_CHANNELS[s.extSet].map((c) => ({ ch: c, w: POOLS[40].std.includes(c) || POOLS[40].dfs.includes(c) ? 40 : 20, dbm: s.ext })) : [];
-  const cl = aps.map((a) => { const [n, mbps] = demand[a.archetype] || [0, 0]; return { n: n / per[roomKey(a)], mbps }; });
-  const fleet = s.fleet ? (() => { const sum = Object.values(s.fleet.shares).reduce((x, y) => x + y, 0) || 1; return FLEET_CLASSES.map((k) => ({ k, sh: (s.fleet.shares[k.id] || 0) / sum })).filter((x) => x.sh > 0); })() : null;
+  const stands = new Map(rooms.filter((r) => r.seating).map((r) => [roomKey({ ...r, room: r.name }), r])); // a stand's devices come from its own seats, any other room's from its type
+  const cl = aps.map((a) => { const [kind, mbps] = demand[a.archetype] || [0, 0], n = roomClients(stands.get(roomKey(a))) ?? kind; return { n: n / per[roomKey(a)], mbps }; });
+  const fleet = s.fleet ? (() => { const sum = Object.values(s.fleet.shares).reduce((x, y) => x + y, 0) || 1; const mix = FLEET_CLASSES.map((k) => ({ k, sh: (s.fleet.shares[k.id] || 0) / sum })).filter((x) => x.sh > 0); return mix.length ? mix : null; })() : null; // every share at 0 is no fleet
   const apTx5 = aps.map((a) => txOf(a, model, '5') + s.power), apTx6 = aps.map((a) => txOf(a, model, '6') + s.power);
   // uplink signal: the downlink signal moved by client Tx minus AP Tx (equal antenna gains assumed); never above the downlink
   const up = (i, tx, apTx) => Math.min(0, tx - apTx[i]);

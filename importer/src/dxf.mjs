@@ -3,8 +3,8 @@
 // TEXT and MTEXT. Output coordinates are converted to metres. Group codes per the AutoCAD DXF Reference.
 
 // $INSUNITS codes -> metres per drawing unit (0 = unitless).
-export const INSUNITS_M = { 1: 0.0254, 2: 0.3048, 3: 1609.344, 4: 0.001, 5: 0.01, 6: 1, 7: 1000, 8: 2.54e-8, 9: 2.54e-5, 10: 0.9144, 11: 1e-10, 12: 1e-9, 13: 1e-6, 14: 0.1, 15: 10, 16: 100 };
-export const INSUNITS_NAME = { 0: 'unitless', 1: 'inches', 2: 'feet', 3: 'miles', 4: 'millimetres', 5: 'centimetres', 6: 'metres', 7: 'kilometres', 10: 'yards', 14: 'decimetres' };
+export const INSUNITS_M = { 1: 0.0254, 2: 0.3048, 3: 1609.344, 4: 0.001, 5: 0.01, 6: 1, 7: 1000, 8: 2.54e-8, 9: 2.54e-5, 10: 0.9144, 11: 1e-10, 12: 1e-9, 13: 1e-6, 14: 0.1, 15: 10, 16: 100, 21: 1200 / 3937, 22: 100 / 3937, 23: 3600 / 3937, 24: (5280 * 1200) / 3937 }; // 21 to 24: US survey foot, inch, yard, mile
+export const INSUNITS_NAME = { 0: 'unitless', 1: 'inches', 2: 'feet', 3: 'miles', 4: 'millimetres', 5: 'centimetres', 6: 'metres', 7: 'kilometres', 10: 'yards', 14: 'decimetres', 21: 'US survey feet', 22: 'US survey inches', 23: 'US survey yards', 24: 'US survey miles' };
 
 export class DxfError extends Error {}
 
@@ -114,6 +114,17 @@ function toPrims(rec, layer, extra = {}) {
     default: return [];
   }
 }
+const READ = new Set(['LINE', 'LWPOLYLINE', 'POLYLINE', 'ARC', 'CIRCLE', 'TEXT', 'MTEXT']);
+const QUIET = new Set(['VIEWPORT', 'ATTDEF', 'SEQEND', 'VERTEX']); // nothing of the plan is lost with these
+// These give 2D points in their own plane. Seen from behind (extrusion 0, 0, -1, which AutoCAD writes for mirrored parts) that plane's x runs the other way.
+const OWN_PLANE = new Set(['LWPOLYLINE', 'POLYLINE', 'ARC', 'CIRCLE', 'TEXT', 'INSERT']);
+const fromBehind = (rec) => OWN_PLANE.has(rec.type) && num(rec, 230, 1) < -0.5;
+const SKIPPED_NAMES = { ATTRIB: 'ATTRIB (text in block tags, often room names)' };
+// "Not read: 2 MLINE on A-WALL, 1 SPLINE on A-WALL, S-WALL": what the drawing holds that the import leaves out.
+function skippedNote(skipped) {
+  const types = [...skipped].sort((a, b) => b[1].n - a[1].n), some = ({ layers }) => `${[...layers].slice(0, 3).join(', ')}${layers.size > 3 ? ` and ${layers.size - 3} more` : ''}`;
+  return `Not read: ${types.map(([t, s]) => `${s.n} ${SKIPPED_NAMES[t] ?? t} on ${some(s)}`).join('; ')}`;
+}
 
 // Collect POLYLINE ... VERTEX ... SEQEND runs into single records.
 function groupPolylines(recs) {
@@ -162,28 +173,41 @@ export function parseDxf(text) {
     }
   }
   // ENTITIES with INSERT expansion. Entities on layer "0" inside a block take the INSERT's layer.
-  const prims = [], warnings = new Set();
-  const emit = (recs, xf, depth, parentLayer) => {
+  const prims = [], warnings = new Set(), skipped = new Map();
+  // k: how much the blocks around an entity enlarge it, for line widths and text heights
+  const emit = (recs, xf, depth, parentLayer, k = 1) => {
     for (const r of recs) {
       if (r.type === 'INSERT') {
         const b = blocks.get(str(r, 2));
         if (!b) { warnings.add(`Block "${str(r, 2)}" is referenced but not defined`); continue; }
         if (depth >= MAX_DEPTH) { warnings.add(`Blocks nested deeper than ${MAX_DEPTH} levels were skipped`); continue; }
         if (num(r, 70, 1) > 1 || num(r, 71, 1) > 1) warnings.add('INSERT arrays (rows/columns) are expanded as a single insert');
-        const sx = num(r, 41, 1), sy = num(r, 42, sx), rot = (num(r, 50) * Math.PI) / 180, ix = num(r, 10), iy = num(r, 20), [bx, by] = b.base;
-        const own = (p) => { const x = (p[0] - bx) * sx, y = (p[1] - by) * sy; return [ix + x * Math.cos(rot) - y * Math.sin(rot), iy + x * Math.sin(rot) + y * Math.cos(rot)]; };
+        const sx = num(r, 41, 1), sy = num(r, 42, 1), rot = (num(r, 50) * Math.PI) / 180, ix = num(r, 10), iy = num(r, 20), [bx, by] = b.base;
+        const side = fromBehind(r) ? -1 : 1, own = (p) => { const x = (p[0] - bx) * sx, y = (p[1] - by) * sy; return [side * (ix + x * Math.cos(rot) - y * Math.sin(rot)), iy + x * Math.sin(rot) + y * Math.cos(rot)]; };
         const insLayer = str(r, 8, '0') === '0' && parentLayer ? parentLayer : str(r, 8, '0');
-        emit(b.recs, (p) => xf(own(p)), depth + 1, insLayer);
+        emit(b.recs, (p) => xf(own(p)), depth + 1, insLayer, k * Math.sqrt(Math.abs(sx * sy)));
         continue;
       }
+      if (!READ.has(r.type) || (r.type === 'POLYLINE' && num(r, 70) & (16 | 64))) {
+        if (QUIET.has(r.type)) continue;
+        const s = skipped.get(r.type) ?? { n: 0, layers: new Set() }, L = str(r, 8, '0'); s.n++; s.layers.add(L === '0' && parentLayer ? parentLayer : L); skipped.set(r.type, s);
+        continue;
+      }
+      const behind = fromBehind(r);
       for (const prim of toPrims(r, null, r)) {
         if (prim.layer === '0' && parentLayer) prim.layer = parentLayer;
-        prim.pts = prim.pts.map(xf);
+        prim.pts = prim.pts.map(behind ? ([x, y]) => xf([-x, y]) : xf);
+        if (prim.width) prim.width *= k; if (prim.height) prim.height *= k;
         prims.push(prim);
       }
     }
   };
-  emit(groupPolylines(records(ps, ...sections.ENTITIES)), (p) => p, 0, null);
+  // Paper space (67 = 1) is the printed sheet, in sheet units: its border and title are not part of the building. A drawing with nothing else keeps it.
+  const entities = groupPolylines(records(ps, ...sections.ENTITIES)), inModel = entities.filter((r) => num(r, 67) !== 1), sheet = entities.filter((r) => num(r, 67) === 1 && !QUIET.has(r.type)).length;
+  emit(inModel.length ? inModel : entities, (p) => p, 0, null);
+  if (inModel.length && sheet) warnings.add(`Left out ${sheet} ${sheet === 1 ? 'item' : 'items'} of the printed sheet (paper space)`);
+  if (skipped.size) warnings.add(skippedNote(skipped));
+  if (!ps.some(([c, v]) => c === 0 && v.trim() === 'EOF')) warnings.add('The file stops early (it has no EOF mark), so part of the drawing may be missing');
   // Layers that only appear on entities still get an entry.
   for (const p of prims) if (!layers.has(p.layer)) layers.set(p.layer, { name: p.layer, colour: 7, on: true, frozen: false });
   return { header, insunits, measurement, unitM, unitSource, layers: [...layers.values()], prims, warnings: [...warnings] };
@@ -192,8 +216,8 @@ export function parseDxf(text) {
 // Scale primitives to metres (widths and text heights too).
 // Sanity check on the drawing's size after unit conversion: a building plan is usually 5 m to 2 km across
 export function unitSanity(prims, unitM) {
-  const xs = [], ys = []; for (const p of prims) for (const [x, y] of p.pts) { xs.push(x * unitM); ys.push(y * unitM); }
-  if (!xs.length) return null; const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const p of prims) for (const [x, y] of p.pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x0 === Infinity) return null; const span = Math.max(x1 - x0, y1 - y0) * unitM;
   return span < 5 ? `The drawing is only ${span.toFixed(2)} m across after unit conversion: the units ($INSUNITS) are probably wrong; choose them by hand.` : span > 2000 ? `The drawing is ${Math.round(span)} m across after unit conversion: check the units ($INSUNITS).` : null;
 }
 export function toMetres(dxf, unitM) {

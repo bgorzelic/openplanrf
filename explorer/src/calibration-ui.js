@@ -22,7 +22,7 @@ const list = (o, unit) => Object.entries(o).sort().map(([k, v]) => `${esc(k)}${u
 
 export function calibrationPaneHtml(s, view = {}) {
   const { res, error, fileName } = view, label = calibrationLabel(s);
-  const head = `<p class="note">Bring readings from any survey tool as one CSV and see how far the model is from them. Everything stays on this computer. Columns: <code>x_m, y_m, floor, band, rssi, ap</code>.</p>
+  const head = `<p class="note">Bring readings from any survey tool as one CSV and see how far the model is from them. Everything stays on this computer. Columns: <code>x_m, y_m, floor, band, rssi, ap</code>. A row with no floor counts as on the access point's floor.</p>
 <div class="dl"><button type="button" class="act" style="width:auto" data-cal-act="choose">Choose CSV</button><input type="file" accept=".csv,text/csv,text/plain" data-cal-file hidden aria-label="Survey readings CSV"><button type="button" class="act" style="width:auto" data-cal-act="template">Download template</button></div>
 <p class="calstate" data-cal-state><b>Now:</b> ${esc(label)}</p>${s.calInfo ? '<button type="button" class="act" style="width:auto" data-cal-act="reset">Remove calibration</button>' : ''}`;
   if (error) return `${head}<p class="bw" role="alert">${esc(error)}</p>`;

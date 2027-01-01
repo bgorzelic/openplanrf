@@ -1,3 +1,4 @@
+import { pointInRoom } from '../../engine/src/rf.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -18,6 +19,11 @@ test('rooms on a floor never overlap, in any template or the demo', () => {
   for (const [id, m] of Object.entries(ground)) for (const [i, a] of m.rooms.entries()) for (const b of m.rooms.slice(i + 1)) {
     if (a.campus !== b.campus || a.floor !== b.floor) continue;
     const [ax, , az, aw, , ad] = a.box, [bx, , bz, bw, , bd] = b.box, w = Math.min(ax + aw, bx + bw) - Math.max(ax, bx), d = Math.min(az + ad, bz + bd) - Math.max(az, bz);
+    if (w >= 0.01 && d >= 0.01 && (a.polygon || b.polygon)) { // slanted rooms: their boxes may overlap, their floors may not
+      const spot = [[-0.005, -0.005], [0.005, -0.005], [0.005, 0.005], [-0.005, 0.005]]; // 1 cm across, so a point on the line two rooms share is not an overlap
+      const x0 = Math.max(ax, bx), z0 = Math.max(az, bz); for (let u = 0.1; u < w; u += 0.5) for (let v = 0.1; v < d; v += 0.5) assert.ok(!spot.every(([i, j]) => pointInRoom(a, x0 + u + i, z0 + v + j) && pointInRoom(b, x0 + u + i, z0 + v + j)), `${id}: ${a.name} and ${b.name} overlap at ${x0 + u}, ${z0 + v}`);
+      continue;
+    }
     assert.ok(w < 0.01 || d < 0.01, `${id}: ${a.name} and ${b.name} overlap by ${w.toFixed(2)} x ${d.toFixed(2)} m`);
   }
 });

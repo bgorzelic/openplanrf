@@ -1,0 +1,75 @@
+{
+ "unitM": 0.001,
+ "storeys": [
+  {
+   "name": "Level 1",
+   "walls": [
+    {
+     "type": "IfcWall",
+     "role": "wall",
+     "a": [
+      3.46,
+      6
+     ],
+     "b": [
+      0,
+      4
+     ],
+     "thicknessM": 0.2,
+     "layers": [
+      "concrete"
+     ]
+    },
+    {
+     "type": "IfcWallStandardCase",
+     "role": "wall",
+     "a": [
+      0,
+      0
+     ],
+     "b": [
+      6,
+      0
+     ],
+     "thicknessM": 0.163,
+     "layers": [
+      "brick",
+      "air",
+      "plasterboard"
+     ]
+    },
+    {
+     "type": "IfcDoor",
+     "role": "door",
+     "a": [
+      1,
+      0
+     ],
+     "b": [
+      1.9,
+      0
+     ],
+     "thicknessM": 0.1,
+     "layers": []
+    },
+    {
+     "type": "IfcWindow",
+     "role": "window",
+     "a": [
+      4,
+      0
+     ],
+     "b": [
+      5.5,
+      0
+     ],
+     "thicknessM": 0.1,
+     "layers": []
+    }
+   ],
+   "spaces": [
+    "Classroom 101"
+   ]
+  }
+ ]
+}

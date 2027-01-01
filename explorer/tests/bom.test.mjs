@@ -126,3 +126,22 @@ test('copy text is tab separated with the same rows', () => {
   assert.equal(lines.length - 1, b.sections.reduce((n, s) => n + s.rows.length, 0));
   assert.ok(lines.every((l) => l.split('\t').length === lines[0].split('\t').length));
 });
+
+test('fractions of a watt are printed to 0.1 W, and the longest run is the same whole metres in the parts list and the check', async () => {
+  const { createProject } = await import('../src/projects.js'), { addWired } = await import('../src/wired.js'), { runRules } = await import('../src/rules.js');
+  let m = createProject({ name: 'o', scenario: 'office', floors: 1, now: 1, id: 'o' }).model; const r = m.rooms[0];
+  for (let i = 0; i < 7; i++) m = addWired(m, { type: 'camera', campus: 'N', building: 'A', floor: 1, x: r.box[0] + 1 + i * 0.3, z: r.box[2] + 1 }).model;
+  const bom = buildBom(m); for (const row of bom.sections.find((s) => s.id === 'power').rows) assert.match(String(row.qty), /^\d+(\.\d)?$/);
+  const yard = createProject({ name: 'y', scenario: 'distribution-yard', floors: 1, now: 1, id: 'y' }).model, longest = buildBom(yard).sections.flatMap((s) => s.rows).find((x) => x.key === 'cable:longest').qty;
+  assert.equal(runRules(yard).find((x) => x.id === 'cable').detail, `longest run: ${longest} m`);
+});
+
+test('the onboarding list and the channel plan quote names and never hold a live formula', async () => {
+  const { createProject } = await import('../src/projects.js'), { onboardingCsv } = await import('../src/bom.js'), { planCsv, channelPlan } = await import('../src/autoplace.js');
+  const m = createProject({ name: 'o', scenario: 'office', floors: 1, now: 1, id: 'o' }).model, aps = m.devices.filter((d) => d.type === 'ap');
+  const names = ['Lab, north', 'The "big" room', '=HYPERLINK("http://x.invalid","open")', '@SUM(A1)'], cells = ['"Lab, north"', '"The ""big"" room"', '"\'=HYPERLINK(""http://x.invalid"",""open"")"', "'@SUM(A1)"];
+  names.forEach((n, i) => { const old = aps[i].room; for (const r of m.rooms) if (r.name === old) r.name = n; for (const d of m.devices) if (d.room === old) d.room = n; });
+  const plan = planCsv(m, channelPlan(m)), list = onboardingCsv(m); assert.equal(list.split('\n')[0], 'label,model,serial,network,building,floor,room,closet,port');
+  for (const c of cells) { assert.ok(list.includes(`,${c},`), `onboarding ${c}`); assert.ok(plan.includes(`,${c},`), `channel plan ${c}`); }
+  assert.equal(list.split('\n').length, 1 + m.devices.filter((d) => d.serial).length);
+});

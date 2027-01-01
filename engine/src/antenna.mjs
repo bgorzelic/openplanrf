@@ -13,18 +13,23 @@ export const PRESETS = {
   'stadium-narrow-20': { type: 'directional', hBeamDeg: 20, vBeamDeg: 20, gainDbi: 20, fbDb: 30, slaDb: 30 },
 };
 
-const deg = (r) => (r * 180) / Math.PI, wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
+const DEG = 180 / Math.PI, deg = (r) => (r * 180) / Math.PI, wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 
 // Does this antenna favour some directions? A plain omni does not, and leaves every prediction as it was.
-export const hasPattern = (ant) => !!ant && (ant.type === 'directional' || ant.vBeamDeg != null || !!ant.cuts);
+export const hasPattern = (ant) => !!ant && (ant.type === 'directional' || ant.vBeamDeg != null || !!ant.cuts || (!!ant.byBand && Object.keys(ant.byBand).length > 0));
+// An antenna is one pattern for every band, or byBand: { '5': pattern, ... } from files measured at one frequency each, aimed together. This gives the
+// pattern of one band with its aim; null where byBand has no file for it, which then counts as even in every direction.
+export const antennaFor = (ant, band) => (!ant?.byBand ? ant : ant.byBand[band] ? { ...ant.byBand[band], azimuthDeg: ant.azimuthDeg ?? 0, tiltDeg: ant.tiltDeg ?? 0 } : null);
 
-// Relative gain (dB, <= 0) of an antenna aimed at azimuthDeg (0 = +x axis, counter-clockwise toward +z) and tiltDeg (positive = down),
-// from the antenna position `from` [x, height, z] toward `to` [x, height, z].
+// Relative gain (dB, <= 0) of an antenna aimed at azimuthDeg (0 = +x axis, toward +z, which is clockwise on the plan seen from above) and tiltDeg (positive = down),
+// from the antenna position `from` [x, height, z] toward `to` [x, height, z]. Tilt turns the whole unit, as a bracket does: the direction is turned into the
+// antenna's own frame first (TR 38.901 clause 7.1.3, downtilt), so a unit tilted down in front looks up behind. Electrical tilt is a different pattern, not an aim.
 export function relativeGainDb(ant, from, to) {
   if (!hasPattern(ant)) return 0;
   const dx = to[0] - from[0], dz = to[2] - from[2], dy = to[1] - from[1], horiz = Math.hypot(dx, dz);
   const az = deg(Math.atan2(dz, dx)), el = deg(Math.atan2(-dy, horiz)); // el positive = below the antenna's horizon
-  const phi = wrap(az - (ant.azimuthDeg ?? 0)), theta = el - (ant.tiltDeg ?? 0);
+  let phi = wrap(az - (ant.azimuthDeg ?? 0)), theta = el; const tilt = ant.tiltDeg ?? 0;
+  if (tilt) { const p = phi / DEG, t = tilt / DEG, fwd = horiz * Math.cos(p), side = horiz * Math.sin(p), x = fwd * Math.cos(t) - dy * Math.sin(t), down = -fwd * Math.sin(t) - dy * Math.cos(t); phi = deg(Math.atan2(side, x)); theta = deg(Math.atan2(down, Math.hypot(x, side))); }
   if (ant.cuts) return -cutsLossDb(ant.cuts, phi, theta);
   const am = ant.fbDb ?? 25, sla = ant.slaDb ?? am, aV = -Math.min(12 * (theta / ant.vBeamDeg) ** 2, sla);
   if (ant.type !== 'directional') return aV + 0;
@@ -52,10 +57,34 @@ export function parseMsi(text, { flipVertical = false } = {}) {
   }
   for (const [k, n] of [['h', 'HORIZONTAL'], ['v', 'VERTICAL']]) if (!cuts[k]) throw new Error(`pattern file: no ${n} block`);
   const g = /^(-?[\d.]+)\s*(dBi|dBd)?/i.exec(head.GAIN ?? ''); if (!g) throw new Error('pattern file: no GAIN line');
-  if (flipVertical) cuts.v = cuts.v.map((_, i) => cuts.v[(360 - i) % 360]);
-  const beam = (c) => { let r = 0, l = 0; while (r < 180 && c[r] - c[0] < 3) r++; while (l < 180 && c[(360 - l) % 360] - c[0] < 3) l++; return r + l; };
-  return { type: 'directional', name: head.NAME ?? '', gainDbi: +(+g[1] + (/dbi/i.test(g[2] ?? '') ? 0 : 2.15)).toFixed(2), hBeamDeg: beam(cuts.h), vBeamDeg: beam(cuts.v), fbDb: cuts.h[180], cuts };
+  if (flipVertical) cuts.v = upsideDown(cuts.v);
+  return shape(head.NAME ?? '', +(+g[1] + (/dbi/i.test(g[2] ?? '') ? 0 : 2.15)).toFixed(2), cuts);
 }
+// Two cuts as an antenna. One that stays within EVEN_DB all the way round is an omni: it has no front to aim.
+const EVEN_DB = 6; // assumption
+function shape(name, gainDbi, cuts) {
+  const beam = (c) => { let r = 0, l = 0; while (r < 180 && c[r] - c[0] < 3) r++; while (l < 180 && c[(360 - l) % 360] - c[0] < 3) l++; return r + l; };
+  let p = 0, n = 0, m = 0; for (let i = 1; i < 360; i++) if (cuts.v[i] < cuts.v[p] - 1e-9) p = i;
+  while (n < 180 && cuts.v[(p + n + 1) % 360] === cuts.v[p]) n++; while (m < 180 && cuts.v[(p - m + 359) % 360] === cuts.v[p]) m++; // files round, so the peak is a few degrees wide: take its middle
+  const mid = p + (n - m) / 2, down = mid > 180 ? mid - 360 : mid; // where the vertical cut is strongest, degrees below the horizon
+  return { type: Math.max(...cuts.h) - Math.min(...cuts.h) <= EVEN_DB ? 'omni' : 'directional', name, gainDbi, hBeamDeg: beam(cuts.h), vBeamDeg: beam(cuts.v), fbDb: cuts.h[180], peakDownDeg: Math.abs(down) > 90 ? Math.sign(down) * 180 - down : down, cuts };
+}
+
+// A pattern file in the .ant text format: 720 lines of one number, dB. Lines 1 to 360 go clockwise round the horizon from the front; 361 to 720 go from
+// straight up, down over the front (line 451), straight down (541) and the back (631). The file has no peak gain, so it has to be given.
+// The levels are taken relative to the strongest line. A file measured the other way up needs flipVertical.
+export function parseAnt(text, { gainDbi, name = '', flipVertical = false } = {}) {
+  const rows = String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean); if (rows.length !== 720) throw new Error(`pattern file: an .ant file has 720 lines, this one has ${rows.length}`);
+  const x = rows.map((l, i) => { const n = Number(l); if (!Number.isFinite(n)) throw new Error(`pattern file: line ${i + 1} is not a number`); return n; });
+  if (!Number.isFinite(gainDbi) || Math.abs(gainDbi) > 40) throw new Error('pattern file: an .ant file needs its peak gain in dBi, which the file does not hold');
+  if (Math.abs(x[0] - x[450]) > MEET_DB || Math.abs(x[180] - x[630]) > MEET_DB) throw new Error('pattern file: the horizontal and vertical halves do not meet at the front and the back, so the angles are not in the usual .ant order');
+  const top = Math.max(...x), loss = x.map((v) => +(top - v).toFixed(1)), h = loss.slice(0, 360), v = Array.from({ length: 360 }, (_, i) => loss[360 + ((i + 90) % 360)]);
+  return shape(name, gainDbi, { h, v: flipVertical ? upsideDown(v) : v });
+}
+const MEET_DB = 1; // rounding and measurement spread allowed between the two halves, an assumption
+const upsideDown = (v) => v.map((_, i) => v[(360 - i) % 360]);
+// Either format, told apart by the text. An MSI file carries its own gain.
+export const parsePattern = (text, { gainDbi, name, flipVertical } = {}) => (/^\s*HORIZONTAL\b/im.test(text) ? parseMsi(text, { flipVertical }) : parseAnt(text, { gainDbi, name, flipVertical }));
 
 // The pattern as a grid of directions for drawing: nEl rows from straight down to straight up, nAz columns round the compass (the first column is
 // not repeated). dir holds unit vectors [x, height, z] in plan axes, already turned to the antenna's azimuth and tilt; db is the gain below peak.

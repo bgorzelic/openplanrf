@@ -58,7 +58,7 @@ export function askPlanner(text, ctx) {
     if (r.status !== 'fail' && r.status !== 'warn') return answer(q.kind, `${r.title}: this already passes.`);
     return fixable(r.id) ? answer(q.kind, `${r.title}: ${r.offenders.length} flagged. The proposal opens above the plan. Nothing changes until you apply it.`, [], [], act('fix-check', 'Show fix', { id: r.id })) : answer(q.kind, `${r.title} has no automatic fix.`, [needs(r.id)], [act('navigate', 'Open Checks', { tab: 'chk' })]);
   }
-  const weak = floorsOf(model).flatMap((f) => assessRooms(view(f), band).map((r) => ({ ...f, name: r.name, pct: r.pct }))).filter((r) => r.pct < GOAL_PCT).sort((a, b) => a.pct - b.pct);
+  const weak = floorsOf(model).flatMap((f) => assessRooms(view(f), band).map((r) => ({ ...f, name: r.name, pct: r.pct, idle: r.idle }))).filter((r) => !r.idle && r.pct < GOAL_PCT).sort((a, b) => a.pct - b.pct);
   const line = (r) => `${r.name}, ${place(r)}: ${pct(r.pct)} of the room meets all four requirements.`, twice = (r) => model.rooms.filter((x) => x.name === r.name).length > 1, fixActs = (n) => weak.slice(0, n).map((r) => fixRoomAct({ ...r, where: twice(r) ? `floor ${r.floor}` : '' }));
   if (q.kind === 'weakest') return weak.length ? answer(q.kind, `${weak.length} ${weak.length === 1 ? 'room is' : 'rooms are'} under ${GOAL_PCT}% (${stamp}). Weakest first:`, weak.slice(0, 6).map(line), fixActs(3)) : answer(q.kind, `Every room meets all four requirements on at least ${GOAL_PCT}% of its area (${stamp}).`);
   const open = openIssues(results).sort((a, b) => (a.status === 'fail' ? 0 : 1) - (b.status === 'fail' ? 0 : 1)), can = open.filter((r) => fixable(r.id)), cannot = open.filter((r) => !fixable(r.id)), fails = open.filter((r) => r.status === 'fail').length;

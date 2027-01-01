@@ -1,0 +1,181 @@
+{
+  "schema": "openplan-wlan/vendor-profile",
+  "version": 1,
+  "kind": "ap",
+  "vendor": "Ubiquiti",
+  "model": "U7 Pro",
+  "family": "UniFi",
+  "hardwareVersion": {
+    "value": null,
+    "source": null,
+    "note": "The source names no hardware version."
+  },
+  "skus": [],
+  "generation": "Wi-Fi 7",
+  "placement": "indoor",
+  "antenna": {
+    "type": {
+      "value": null,
+      "source": null,
+      "note": "The filing says the antennas are integrated; the pattern type was not read."
+    },
+    "pattern": {
+      "value": null,
+      "source": null,
+      "note": "No pattern file with an open licence was found. Open your own file from the maker instead."
+    }
+  },
+  "radios": [
+    {
+      "band": "2.4",
+      "streams": {
+        "value": null,
+        "source": null,
+        "note": "No stream count found in the filings read."
+      },
+      "maxWidthMHz": {
+        "value": null,
+        "source": null,
+        "note": "Not confirmed: the filing was read through a page reader, which listed widths up to 40 MHz at 2.4 GHz and 80 MHz at 5 GHz."
+      },
+      "maxTxDbm": {
+        "value": 25.24,
+        "source": "mpe",
+        "where": "table of conducted power, 2.4 GHz",
+        "note": "highest conducted power in the US filing; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 4,
+        "source": "ant",
+        "where": "table \"Peak gain (dBi)\", 2.4 GHz column",
+        "note": "peak gain; the RF exposure exhibit gives the same figure"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "5",
+      "streams": {
+        "value": null,
+        "source": null,
+        "note": "No stream count found in the filings read."
+      },
+      "maxWidthMHz": {
+        "value": null,
+        "source": null,
+        "note": "Not confirmed: the filing was read through a page reader, which listed widths up to 40 MHz at 2.4 GHz and 80 MHz at 5 GHz."
+      },
+      "maxTxDbm": {
+        "value": 25.33,
+        "source": "mpe",
+        "where": "table of conducted power, 5 GHz",
+        "note": "highest conducted power in the US filing; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 6,
+        "source": "ant",
+        "where": "table \"Peak gain (dBi)\", 5 GHz column",
+        "note": "peak gain; the RF exposure exhibit gives the same figure"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "6",
+      "streams": {
+        "value": null,
+        "source": null,
+        "note": "No stream count found in the filings read."
+      },
+      "maxWidthMHz": {
+        "value": null,
+        "source": null,
+        "note": "The test report lists 320 MHz operation; its page could not be read again to quote it."
+      },
+      "maxTxDbm": {
+        "value": 23.71,
+        "source": "mpe",
+        "where": "table of conducted power, 6 GHz",
+        "note": "highest conducted power in the US filing; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 5.8,
+        "source": "ant",
+        "where": "table \"Peak gain (dBi)\", 6 GHz column",
+        "note": "peak gain; the RF exposure exhibit gives the same figure"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    }
+  ],
+  "sixGhz": {
+    "lowPowerIndoor": {
+      "value": null,
+      "source": null,
+      "note": "Not read from the source."
+    },
+    "standardPowerAfc": {
+      "value": null,
+      "source": null,
+      "note": "Not read from the source."
+    }
+  },
+  "ethernet": [],
+  "power": {
+    "maxDrawW": {
+      "value": null,
+      "source": null,
+      "note": "Not found in the filings read."
+    },
+    "poeIn": {
+      "value": null,
+      "source": null,
+      "note": "Tested with an 802.3at power adapter; the rated input was not read."
+    },
+    "reducedModeOn": {
+      "value": null,
+      "source": null,
+      "note": "Not found in the filings read."
+    }
+  },
+  "bom": {
+    "mountKit": {
+      "value": null,
+      "source": null,
+      "note": "Not read from the source."
+    },
+    "licence": {
+      "value": null,
+      "source": null,
+      "note": "Not read from the source."
+    }
+  },
+  "sources": [
+    {
+      "id": "ant",
+      "title": "FCC ID SWX-U7PRO, antenna datasheet exhibit",
+      "url": "https://fccid.io/SWXU7PRO/Test-Report/Antenna-Datasheet-6988145",
+      "accessed": "2027-01-01",
+      "checkedBy": "eye"
+    },
+    {
+      "id": "mpe",
+      "title": "FCC ID SWX-U7PRO, RF exposure exhibit",
+      "url": "https://fccid.io/SWXU7PRO/RF-Exposure-Info/RF-Exposure-Evaluation-MPE-6988133",
+      "accessed": "2027-01-01",
+      "checkedBy": "eye"
+    }
+  ],
+  "notes": [
+    "Filled from US radio filings, not from a maker datasheet, so stream counts are missing."
+  ]
+}

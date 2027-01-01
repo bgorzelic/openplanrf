@@ -15,8 +15,9 @@ export function verifyProfile(draft, sources) {
       // Each number in the value must appear as a number in the quote (4 matches "4.0 dBi", not the 4 inside "2.4 GHz").
       const asNums = (t) => (String(t).match(/-?\d+(\.\d+)?/g) || []).map(Number), quoted = asNums(q);
       // ...and each word of a text value must appear in the quote ("internal omni" is not supported by the quote "Antenna").
-      const numOk = asNums(o.value).every((n) => quoted.includes(n)) && (String(o.value).toLowerCase().match(/[a-z]{3,}/g) || []).every((w) => norm(q).includes(w));
-      if (src && numOk) { o.source = src.id; report.push([path, 'verified', String(o.value)]); }
+      const yesNo = typeof o.value === 'boolean'; // a quote can only show where to look, so the report asks for a reader
+      const numOk = yesNo || asNums(o.value).every((n) => quoted.includes(n)) && (String(o.value).toLowerCase().match(/[a-z]{3,}/g) || []).every((w) => norm(q).includes(w));
+      if (src && numOk) { o.source = src.id; report.push([path, 'verified', yesNo ? `${o.value} (quote found; a person must read it)` : String(o.value)]); }
       else { report.push([path, 'REJECTED', `${o.value} (${!src ? 'quote not in any source' : 'number not in quote'})`]); o.note = `model proposed ${JSON.stringify(o.value)}; not confirmed in the source text`; o.value = null; o.source = null; }
       return;
     }

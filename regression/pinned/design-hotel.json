@@ -1,0 +1,158 @@
+{
+ "rooms": 40,
+ "walls": 46,
+ "devices": {
+  "access-switch": 4,
+  "ap": 26,
+  "core-switch": 2,
+  "firewall": 1,
+  "isp": 1
+ },
+ "links": {
+  "cable": 26,
+  "fiber": 10,
+  "wan": 1
+ },
+ "coverage": [
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "bands": {
+    "5": {
+     "primary": 96,
+     "secondary": 84.9,
+     "snr": 97.7,
+     "cochannel": 100,
+     "all": 84.4,
+     "locate": 69.2
+    },
+    "6": {
+     "primary": 95,
+     "secondary": 79.3,
+     "snr": 93.9,
+     "cochannel": 100,
+     "all": 78.7,
+     "locate": 69.2
+    },
+    "2.4": {
+     "primary": 98.1,
+     "secondary": 89.3,
+     "snr": 99.8,
+     "cochannel": 37.2,
+     "all": 27,
+     "locate": 69.2
+    }
+   }
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "bands": {
+    "5": {
+     "primary": 97.6,
+     "secondary": 90.9,
+     "snr": 99.7,
+     "cochannel": 98.1,
+     "all": 87.7,
+     "locate": 52.9
+    },
+    "6": {
+     "primary": 95.6,
+     "secondary": 77.6,
+     "snr": 94.1,
+     "cochannel": 100,
+     "all": 76.2,
+     "locate": 51.4
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 99,
+     "snr": 100,
+     "cochannel": 59.2,
+     "all": 58.3,
+     "locate": 55.3
+    }
+   }
+  }
+ ],
+ "channels5": {
+  "36": 6,
+  "44": 6,
+  "48": 1,
+  "149": 4,
+  "157": 4,
+  "165": 5
+ },
+ "radio": {
+  "ok": 26,
+  "warn": 0,
+  "fail": 0,
+  "medianSinrDb": 40.2
+ },
+ "accessPoints": {
+  "N-A1-AP-01": "Lobby @ 18.1, 8.5 m, ch 44, edge -65.8 dBm",
+  "N-A1-AP-02": "Lobby @ 7.1, 4.9 m, ch 149, edge -64.3 dBm",
+  "N-A1-AP-03": "Lobby @ 7.2, 12.6 m, ch 36, edge -63.9 dBm",
+  "N-A1-AP-04": "Ballroom @ 29, 0.6 m, ch 165, edge -61.2 dBm",
+  "N-A1-AP-05": "Ballroom @ 39, 0.6 m, ch 36, edge -64.9 dBm",
+  "N-A1-AP-06": "Ballroom @ 49, 0.6 m, ch 44, edge -65 dBm",
+  "N-A1-AP-07": "Ballroom @ 31.5, 16.4 m, ch 149, edge -63.5 dBm",
+  "N-A1-AP-08": "Ballroom @ 46.5, 16.4 m, ch 48, edge -66 dBm",
+  "N-A1-AP-09": "Ballroom @ 31.5, 8.5 m, ch 157, edge -64.3 dBm",
+  "N-A1-AP-10": "Restaurant @ 62.2, 12.2 m, ch 157, edge -64.7 dBm",
+  "N-A1-AP-11": "Restaurant @ 61.8, 4.7 m, ch 165, edge -64.6 dBm",
+  "N-A1-AP-12": "Kitchen @ 76, 3.5 m, ch 44, edge -58.5 dBm",
+  "N-A2-AP-13": "Corridor 2 @ 11.2, 8.5 m, ch 157, edge -64.7 dBm",
+  "N-A2-AP-14": "Corridor 2 @ 33.5, 8.5 m, ch 36, edge -65.5 dBm",
+  "N-A2-AP-15": "Corridor 2 @ 55.8, 8.5 m, ch 44, edge -64.7 dBm",
+  "N-A2-AP-16": "Guest room 201 @ 2, 3.5 m, ch 36, edge -51.6 dBm",
+  "N-A2-AP-17": "Guest room 204 @ 14, 3.5 m, ch 165, edge -51.6 dBm",
+  "N-A2-AP-18": "Guest room 207 @ 26, 3.5 m, ch 44, edge -51.6 dBm",
+  "N-A2-AP-19": "Guest room 210 @ 38, 3.5 m, ch 149, edge -51.6 dBm",
+  "N-A2-AP-20": "Guest room 213 @ 50, 3.5 m, ch 165, edge -51.6 dBm",
+  "N-A2-AP-21": "Guest room 220 @ 18, 13.5 m, ch 36, edge -51.6 dBm",
+  "N-A2-AP-22": "Guest room 223 @ 30, 13.5 m, ch 165, edge -51.6 dBm",
+  "N-A2-AP-23": "Guest room 226 @ 42, 13.5 m, ch 157, edge -51.6 dBm",
+  "N-A2-AP-24": "Guest room 229 @ 54, 13.5 m, ch 36, edge -51.6 dBm",
+  "N-A2-AP-25": "Corridor 2 @ 64.5, 8.5 m, ch 149, edge -53.7 dBm",
+  "N-A2-AP-26": "Corridor 2 @ 1.5, 8.5 m, ch 44, edge -53.7 dBm"
+ },
+ "checks": {
+  "poe": "pass",
+  "ports": "pass",
+  "portclash": "pass",
+  "cable": "pass",
+  "uplinks": "pass",
+  "ha": "pass",
+  "reuse": "pass",
+  "coverage": "pass",
+  "ip": "pass",
+  "ssid6": "pass",
+  "isolation": "pass",
+  "radius": "pass",
+  "widths": "pass",
+  "power": "pass",
+  "casting": "pass",
+  "vlans": "pass",
+  "names": "pass",
+  "ztp": "pass",
+  "accept": "info"
+ },
+ "bom": {
+  "ap:REF-AP": "26 each",
+  "switch:REF-ACCESS-24": "4 each",
+  "switch:REF-CORE-48": "2 each",
+  "uplink:fiber": "10 link",
+  "cable:runs": "26 run",
+  "cable:metres": "486 m",
+  "cable:longest": "28 m",
+  "poe:N-A1-SW-01": "210 W",
+  "poe:N-A1-SW-02": "120 W",
+  "poe:N-A2-SW-01": "210 W",
+  "poe:N-A2-SW-02": "240 W",
+  "other:firewall:REF-FW": "1 each",
+  "other:isp:circuit": "1 each"
+ }
+}

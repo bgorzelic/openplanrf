@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { edgeTable, triTable } from 'three/examples/jsm/objects/MarchingCubes.js';
 import { KIT, KIT_MATERIALS } from './kit-data.js';
 import { furnish } from './furnish.js';
+import { standBlocks } from './stands.js';
+import { infield, lightTowers, roofPanels, roofPosts } from './ballpark.js';
 import { cutOpenings, isOutdoorRoom, roomMarks } from './building.js';
 import { buildFront, plants, surface, blocks, lean, OUT } from './outside.js';
 
@@ -57,10 +59,28 @@ function boxes(g, items, color, o = {}) {
 }
 const strips = (g, lines, y, w, color) => boxes(g, lines.flatMap((l) => l.slice(1).map((q, i) => { const p = l[i], dx = q[0] - p[0], dz = q[1] - p[1]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.hypot(dx, dz) + w * 0.4, w, y, 0.012, Math.atan2(dz, dx)]; })), color);
 
+// Flat areas in their own shape, seen from above, on one material.
+function flat(g, polygons, y, mat) {
+  const s = polygons.map((p) => new THREE.Shape(p.map(([x, z]) => new THREE.Vector2(x, -z)))), geo = new THREE.ShapeGeometry(s); geo.rotateX(-Math.PI / 2); geo.translate(0, y, 0);
+  const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.raycast = () => {}; g.add(m); return m;
+}
+const DIRT = { light: '#A9764F', dark: '#6E4C36' };
+// What a building's `look` adds for a ballpark (ballpark.js): the roof goes with the building front, so the cut view shows the seats; posts, the fence and light towers always stand.
+export function buildPark(g, shell, look, theme) {
+  const dark = theme === 'dark';
+  if (look?.roof) {
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(roofPanels(look.roof)), 3)); geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: dark ? '#4F6157' : '#6F8A7A', roughness: 0.6, metalness: 0.25, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; m.raycast = () => {}; shell.add(m);
+    boxes(g, roofPosts(look.roof), dark ? '#3D4A44' : '#4E6358', { cast: true, rough: 0.6 });
+  }
+  if (look?.fence) { const { line, h } = look.fence; boxes(g, line.slice(1).map((q, i) => { const p = line[i], dx = q[0] - p[0], dz = q[1] - p[1]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.hypot(dx, dz) + 0.12, 0.12, 0, h, Math.atan2(dz, dx)]; }), dark ? '#35463D' : '#4F6F5D', { cast: true, rough: 0.8 }); }
+  if (look?.lights?.length) { const t = lightTowers(look.lights); boxes(g, t.frame, dark ? '#59625D' : '#7C8582', { cast: true, rough: 0.5, metal: 0.3 }); boxes(g, t.lamps, '#F6F3E6', { glow: dark ? 1.6 : 0.15, rough: 0.3 }); }
+}
+
 export const FINISH = {
-  light: { corridor: '#CFCDC6', ward: '#B9C4C6', office: '#B4B6B3', cafeteria: '#B08D63', gym: '#B8925F', auditorium: '#8A6B4C', library: '#B08D63', classroom: '#BDC3BE', restroom: '#D5D8D6', storage: '#B5B8B6', warehouse: '#A9ABA8', mechanical: '#8F9698', stair: '#B9BAB6', other: '#C2C6C6',
+  light: { stands: '#B9BBB8', corridor: '#CFCDC6', ward: '#B9C4C6', office: '#B4B6B3', cafeteria: '#B08D63', gym: '#B8925F', auditorium: '#8A6B4C', library: '#B08D63', classroom: '#BDC3BE', restroom: '#D5D8D6', storage: '#B5B8B6', warehouse: '#A9ABA8', mechanical: '#8F9698', stair: '#B9BAB6', other: '#C2C6C6',
     courtyard: '#AFBB9C', quad: '#AFBB9C', field: '#A6B592', sports: '#A6B592', stadium: '#A6B592', playground: '#C9B7A5', parking: '#9BA2A4', outdoor: '#ABB1B3', plaza: '#D8D5CD', yard: '#ABB1B3', ext: '#F4F3EF', int: '#EDEAE3', cap: '#5A6266', door: '#D8CDBD', glass: '#BFD9DE', line: '#F4F5F2', edge: '#8F9693' },
-  dark: { corridor: '#8E8B84', ward: '#7C8789', office: '#7B7D7A', cafeteria: '#7C6142', gym: '#80643F', auditorium: '#5E4833', library: '#7C6142', classroom: '#808681', restroom: '#94989A', storage: '#767A78', warehouse: '#6E716E', mechanical: '#5A6163', stair: '#7E807C', other: '#858A8A',
+  dark: { stands: '#6A6E6E', corridor: '#8E8B84', ward: '#7C8789', office: '#7B7D7A', cafeteria: '#7C6142', gym: '#80643F', auditorium: '#5E4833', library: '#7C6142', classroom: '#808681', restroom: '#94989A', storage: '#767A78', warehouse: '#6E716E', mechanical: '#5A6163', stair: '#7E807C', other: '#858A8A',
     courtyard: '#3B433A', quad: '#3B433A', field: '#384136', sports: '#384136', stadium: '#384136', playground: '#4A4440', parking: '#2B3031', outdoor: '#2D3234', plaza: '#4A4842', yard: '#2D3234', ext: '#C9C4BA', int: '#D8D3C8', cap: '#0C100F', door: '#8A7F70', glass: '#7FB3BE', line: '#A9B0AA', edge: '#59625D' },
 };
 
@@ -68,10 +88,19 @@ export const FINISH = {
 // The walls come twice: `cut` is the section model, `shell` the finished outside. The page shows one of the two for each floor (app.js, showFloors).
 export function buildFloor(g, { rooms, walls, doors, wallH, look, taken = [], front = true }) { // front: false leaves the outside to period.js
   const F = FINISH[look], y = Math.min(...rooms.map((r) => r.box[1])), top = y + 0.15, slabs = new Map(), ext = [], int = [], cap = [], glass = [], frame = [], high = [];
-  const soft = { courtyard: 'grass', quad: 'grass', field: 'grass', sports: 'grass', stadium: 'grass', parking: 'asphalt', outdoor: 'asphalt', yard: 'asphalt', plaza: 'pavers' }, yard = new Map();
-  for (const r of rooms) { const [x, , z, w, , d] = r.box, out = isOutdoorRoom(r), a = String(r.archetype || 'other').toLowerCase(); if (out && soft[a]) { (yard.get(soft[a]) ?? yard.set(soft[a], []).get(soft[a])).push([x + w / 2, z + d / 2, w, d, y - 0.05, 0.12]); continue; } const c = F[a] ?? (out ? F.outdoor : F.other); (slabs.get(c) ?? slabs.set(c, []).get(c)).push([x + w / 2, z + d / 2, w, d, out ? y - 0.05 : y - 0.15, out ? 0.12 : 0.3]); }
+  const soft = { courtyard: 'grass', quad: 'grass', field: 'grass', sports: 'grass', stadium: 'grass', parking: 'asphalt', outdoor: 'asphalt', yard: 'asphalt', plaza: 'pavers' }, yard = new Map(), shaped = new Map();
+  const night = look === 'dark' && rooms.some((r) => r.diamond), lit = (m, k) => { if (night) { m.emissive = m.color.clone(); m.emissiveIntensity = k; } return m; }; // a night game: the ground under the towers, without the cost of real lamps
+  boxes(g, rooms.filter((r) => r.seating).flatMap(standBlocks), F.stands, { cast: true, rough: 0.95, glow: night ? 0.16 : 0 });
+  for (const r of rooms) { if (r.seating) continue; const [x, , z, w, , d] = r.box, out = isOutdoorRoom(r), a = String(r.archetype || 'other').toLowerCase(); if (out && soft[a] && r.polygon) { (shaped.get(soft[a]) ?? shaped.set(soft[a], []).get(soft[a])).push(r); continue; } if (out && soft[a]) { (yard.get(soft[a]) ?? yard.set(soft[a], []).get(soft[a])).push([x + w / 2, z + d / 2, w, d, y - 0.05, 0.12]); continue; } const c = F[a] ?? (out ? F.outdoor : F.other); (slabs.get(c) ?? slabs.set(c, []).get(c)).push([x + w / 2, z + d / 2, w, d, out ? y - 0.05 : y - 0.15, out ? 0.12 : 0.3]); }
   const glow = look === 'dark' ? 0.2 : 0, WOOD = new Set([F.cafeteria, F.library, F.gym, F.auditorium]); for (const [c, list] of slabs) { const m = boxes(g, list, c, { rough: WOOD.has(c) ? 0.38 : 0.32, glow }); surface(m.material, { of: 'concrete', size: 6, vary: 0.12, bump: 0, pattern: WOOD.has(c) ? 2 : 1 }); }
   for (const [k, list] of yard) { const m = boxes(g, list, OUT[look][k], { rough: 0.95 }); surface(m.material, { of: k, size: { grass: 4, asphalt: 3, pavers: 2.4 }[k], vary: 0.75, bump: 0.6 }); }
+  for (const [k, list] of shaped) { const m = new THREE.MeshStandardMaterial({ color: OUT[look][k], roughness: 0.95 }); surface(m, { of: k, size: { grass: 4, asphalt: 3, pavers: 2.4 }[k], vary: 0.75, bump: 0.6 }); if (k === 'grass') lit(m, 0.4); flat(g, list.map((r) => r.polygon), y + 0.07, m).userData.area = list.map((r) => r.name); }
+  for (const r of rooms) if (r.diamond) { // dirt, then the grass square and the two circles over it, a centimetre or two apart so they do not flicker
+    const i = infield(r.diamond), dirt = (h, ...p) => flat(g, p, y + h, lit(new THREE.MeshStandardMaterial({ color: DIRT[look], roughness: 1 }), 0.5)); dirt(0.09, i.dirt).userData.infield = true;
+    const turf = new THREE.MeshStandardMaterial({ color: OUT[look].grass, roughness: 0.95 }); surface(turf, { of: 'grass', size: 4, vary: 0.75, bump: 0.6 }); flat(g, [i.grass], y + 0.11, lit(turf, 0.4)); dirt(0.13, i.moundRing, i.homeRing);
+    boxes(g, i.bases.map(([bx, bz]) => [bx, bz, 0.45, 0.45, y + 0.13, 0.06]), F.line);
+    strips(g, [[r.diamond.left, r.diamond.home, r.diamond.right]], y + 0.145, 0.1, F.line);
+  }
   for (const w of cutOpenings(walls, doors)) {
     const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], L = Math.hypot(dx, dz), turn = Math.atan2(dz, dx), c = dx / L, s = dz / L, e = w.ext, T = w.t ?? 0.12, x = e ? T / 2 : 0, H = w.h ?? wallH; if (L < 0.05) continue;
     const seg = (list, u0, u1, at, h, t = T) => list.push([w.a[0] + (c * (u0 + u1)) / 2, w.a[1] + (s * (u0 + u1)) / 2, u1 - u0, t, at, h, turn]);

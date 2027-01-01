@@ -38,6 +38,8 @@ jobs:
           npm ci
           node --test tests/*.test.mjs
           node build.mjs ../release/openplanrf-importer.html
+      - name: Test whole flows, pinned results and files from earlier releases
+        run: node --test regression/tests/*.test.mjs
       - name: Collect the licenses of everything bundled
         run: |
           node scripts/third-party-licenses.mjs release/LICENSES.txt

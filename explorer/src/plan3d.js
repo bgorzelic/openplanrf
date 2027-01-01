@@ -2,7 +2,7 @@
 // Pure and DOM-free. projects.js calls planBuilding() when an imported project is made; app.js calls drawnRooms() to draw rooms that are not plain boxes.
 // Drawn walls stay where they were detected. What is assumed is said in the notes: brick outside walls, the entrance when none is drawn, the switch position.
 import { pointInRoom } from '../../engine/src/rf.mjs';
-import { EXTERIOR, fixtureFor } from './building.js';
+import { EXTERIOR, fixtureFor, isOutdoorRoom } from './building.js';
 import { ROOM_TYPES, farCabinet, typeOf } from './program.js';
 
 const STEP = 0.25, r2 = (v) => Math.round(v * 100) / 100, r3 = (v) => Math.round(v * 1000) / 1000;
@@ -126,9 +126,10 @@ function rectOf(r) { if (boxy(r)) return [r.box[0], r.box[2], r.box[3], r.box[5]
 // One floor's rooms as boxes that meet under the walls. Furniture stands in a room's largest rectangle, `stand`. Enclosed space the
 // detection gave no room, such as a shaft, gets a nameless floor and ceiling, so the roof has no hole. Generated rooms pass through unchanged.
 export function drawnRooms(rooms, walls) {
-  if (!rooms.some((r) => r.polygon) || !walls.some((w) => w.ext)) return rooms;
+  if (!rooms.some((r) => r.polygon && !isOutdoorRoom(r)) || !walls.some((w) => w.ext)) return rooms;
   const s = survey(rooms, walls), g = 0.15, grow = ([x, z, w, d], r) => [x - g, r.box[1], z - g, w + 2 * g, r.box[4], d + 2 * g], out = [];
   rooms.forEach((r, i) => {
+    if (r.polygon && isOutdoorRoom(r)) { out.push(r); return; } // scene3d.js draws these in their own shape
     const parts = boxy(r) ? [rectOf(r)] : rectangles(s, (v) => v === 2 + i); if (!parts.length) parts.push(rectOf({ ...r, polygon: null }));
     parts.forEach((p, k) => { const { fixture, ...rest } = r; out.push({ ...rest, box: grow(p, r), ...(k ? { part: true } : fixture ? { fixture, stand: [p[0], r.box[1], p[1], p[2], r.box[4], p[3]] } : {}) }); });
   });

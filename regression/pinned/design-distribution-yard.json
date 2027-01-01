@@ -1,0 +1,142 @@
+{
+ "rooms": 20,
+ "walls": 26,
+ "devices": {
+  "access-switch": 5,
+  "ap": 36,
+  "core-switch": 2,
+  "firewall": 1,
+  "isp": 1
+ },
+ "links": {
+  "cable": 36,
+  "fiber": 12,
+  "wan": 1
+ },
+ "coverage": [
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "bands": {
+    "5": {
+     "primary": 99.6,
+     "secondary": 85.2,
+     "snr": 99.8,
+     "cochannel": 97.7,
+     "all": 82.9,
+     "locate": 37.9
+    },
+    "6": {
+     "primary": 99.3,
+     "secondary": 81.9,
+     "snr": 98.6,
+     "cochannel": 100,
+     "all": 81.5,
+     "locate": 36.6
+    },
+    "2.4": {
+     "primary": 99.9,
+     "secondary": 99.8,
+     "snr": 100,
+     "cochannel": 46,
+     "all": 45.8,
+     "locate": 38.7
+    }
+   }
+  }
+ ],
+ "channels5": {
+  "36": 7,
+  "40": 4,
+  "44": 5,
+  "48": 4,
+  "149": 5,
+  "153": 2,
+  "157": 4,
+  "161": 2,
+  "165": 3
+ },
+ "radio": {
+  "ok": 36,
+  "warn": 0,
+  "fail": 0,
+  "medianSinrDb": 31.6
+ },
+ "accessPoints": {
+  "N-A1-AP-01": "Lobby @ 10, 7 m, ch 36, edge -58.3 dBm",
+  "N-A1-AP-02": "Office corridor @ 14.8, 20.5 m, ch 149, edge -64.4 dBm",
+  "N-A1-AP-03": "Office corridor @ 14.8, 41.5 m, ch 44, edge -64.4 dBm",
+  "N-A1-AP-04": "Dispatch office @ 8.8, 14.5 m, ch 157, edge -57.9 dBm",
+  "N-A1-AP-05": "Meeting room @ 8.8, 21.5 m, ch 44, edge -55.6 dBm",
+  "N-A1-AP-06": "Manager office @ 8.8, 26 m, ch 36, edge -55.1 dBm",
+  "N-A1-AP-07": "Break room @ 8.8, 32.5 m, ch 157, edge -59.9 dBm",
+  "N-A1-AP-08": "Racking hall @ 37.3, 21.5 m, ch 157, edge -64.9 dBm",
+  "N-A1-AP-09": "Racking hall @ 22.5, 10.6 m, ch 165, edge -65.8 dBm",
+  "N-A1-AP-10": "Racking hall @ 22.5, 32.5 m, ch 40, edge -65.8 dBm",
+  "N-A1-AP-11": "Racking hall @ 54.1, 10.6 m, ch 44, edge -65.5 dBm",
+  "N-A1-AP-12": "Racking hall @ 54.1, 32.4 m, ch 149, edge -65.5 dBm",
+  "N-A1-AP-13": "Racking hall @ 23.5, 21.5 m, ch 48, edge -65.4 dBm",
+  "N-A1-AP-14": "Racking hall @ 52.1, 21.5 m, ch 36, edge -65.7 dBm",
+  "N-A1-AP-15": "Racking hall @ 33.3, 10.8 m, ch 161, edge -65.5 dBm",
+  "N-A1-AP-16": "Racking hall @ 33.3, 32.2 m, ch 153, edge -65.5 dBm",
+  "N-A1-AP-17": "Racking hall @ 44, 11.2 m, ch 40, edge -65.4 dBm",
+  "N-A1-AP-18": "Racking hall @ 44, 31.8 m, ch 48, edge -65.4 dBm",
+  "N-A1-AP-19": "Cold store @ 28, 45.5 m, ch 149, edge -64.9 dBm",
+  "N-A1-AP-20": "Cold store @ 20.5, 45.5 m, ch 36, edge -64.7 dBm",
+  "N-A1-AP-21": "Pick and pack @ 46.5, 45.5 m, ch 165, edge -65.2 dBm",
+  "N-A1-AP-22": "Pick and pack @ 38, 45.5 m, ch 40, edge -64.9 dBm",
+  "N-A1-AP-23": "Shipping dock @ 67.4, 16 m, ch 48, edge -64.8 dBm",
+  "N-A1-AP-24": "Shipping dock @ 66.8, 8.7 m, ch 153, edge -65.3 dBm",
+  "N-A1-AP-25": "Shipping dock @ 66.8, 23.3 m, ch 165, edge -65.3 dBm",
+  "N-A1-AP-26": "Receiving dock @ 67.4, 40 m, ch 161, edge -64.8 dBm",
+  "N-A1-AP-27": "Receiving dock @ 66.8, 32.7 m, ch 40, edge -65.3 dBm",
+  "N-A1-AP-28": "Receiving dock @ 66.8, 47.3 m, ch 48, edge -65.3 dBm",
+  "N-A1-AP-29": "Gatehouse @ 121, 50.5 m, ch 149, edge -51.9 dBm",
+  "N-A1-AP-30": "Loading apron @ 74, 31 m, ch 157, edge -62.9 dBm",
+  "N-A1-AP-31": "Loading apron @ 76, 4 m, ch 149, edge -60.9 dBm",
+  "N-A1-AP-32": "Truck staging yard @ 108, 24 m, ch 36, edge -62.4 dBm",
+  "N-A1-AP-33": "Vehicle gate @ 117, 51 m, ch 44, edge -62.3 dBm",
+  "N-A1-AP-34": "Staff parking @ 34, 54 m, ch 36, edge -64.8 dBm",
+  "N-A1-AP-35": "Office corridor @ 14.7, 49 m, ch 36, edge -52.8 dBm",
+  "N-A1-AP-36": "Battery charging @ 56, 43 m, ch 44, edge -66.4 dBm"
+ },
+ "checks": {
+  "poe": "pass",
+  "ports": "pass",
+  "portclash": "pass",
+  "cable": "pass",
+  "uplinks": "pass",
+  "ha": "pass",
+  "reuse": "pass",
+  "coverage": "pass",
+  "ip": "pass",
+  "ssid6": "pass",
+  "isolation": "pass",
+  "radius": "pass",
+  "widths": "pass",
+  "power": "pass",
+  "casting": "pass",
+  "vlans": "pass",
+  "names": "pass",
+  "ztp": "pass",
+  "accept": "info"
+ },
+ "bom": {
+  "ap:REF-AP": "31 each",
+  "ap:REF-AP-OUTDOOR": "5 each",
+  "switch:REF-ACCESS-24": "5 each",
+  "switch:REF-CORE-48": "2 each",
+  "uplink:fiber": "12 link",
+  "cable:runs": "36 run",
+  "cable:metres": "1263 m",
+  "cable:longest": "61 m",
+  "poe:N-A1-SW-01": "270 W",
+  "poe:N-A1-SW-02": "540 W",
+  "poe:N-A1-SW-03": "0 W",
+  "poe:N-A1-SW-04": "90 W",
+  "poe:N-A2-SW-01": "180 W",
+  "other:firewall:REF-FW": "1 each",
+  "other:isp:circuit": "1 each"
+ }
+}

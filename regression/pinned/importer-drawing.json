@@ -1,0 +1,316 @@
+{
+ "walls": [
+  {
+   "a": [
+    0.48,
+    4.48
+   ],
+   "b": [
+    12.48,
+    4.48
+   ],
+   "thicknessM": 0.3,
+   "material": "brick",
+   "role": "wall",
+   "lossDb": {
+    "5": 8.6,
+    "6": 8.9,
+    "2.4": 8
+   }
+  },
+  {
+   "a": [
+    12.48,
+    4.48
+   ],
+   "b": [
+    12.48,
+    0.48
+   ],
+   "thicknessM": 0.3,
+   "material": "brick",
+   "role": "wall",
+   "lossDb": {
+    "5": 8.6,
+    "6": 8.9,
+    "2.4": 8
+   }
+  },
+  {
+   "a": [
+    12.48,
+    0.48
+   ],
+   "b": [
+    0.48,
+    0.48
+   ],
+   "thicknessM": 0.3,
+   "material": "brick",
+   "role": "wall",
+   "lossDb": {
+    "5": 8.6,
+    "6": 8.9,
+    "2.4": 8
+   }
+  },
+  {
+   "a": [
+    0.48,
+    0.48
+   ],
+   "b": [
+    0.48,
+    4.48
+   ],
+   "thicknessM": 0.3,
+   "material": "brick",
+   "role": "wall",
+   "lossDb": {
+    "5": 8.6,
+    "6": 8.9,
+    "2.4": 8
+   }
+  },
+  {
+   "a": [
+    6.48,
+    4.33
+   ],
+   "b": [
+    6.48,
+    0.63
+   ],
+   "thicknessM": 0.1,
+   "material": "drywallPartition",
+   "role": "wall",
+   "lossDb": {
+    "5": 10.1,
+    "6": null,
+    "2.4": null
+   }
+  },
+  {
+   "a": [
+    1.48,
+    2.48
+   ],
+   "b": [
+    2.98,
+    2.48
+   ],
+   "thicknessM": 0.1,
+   "material": "drywallPartition",
+   "role": "wall",
+   "lossDb": {
+    "5": 10.1,
+    "6": null,
+    "2.4": null
+   }
+  },
+  {
+   "a": [
+    8.48,
+    0.48
+   ],
+   "b": [
+    10.48,
+    0.48
+   ],
+   "thicknessM": 0.1,
+   "material": "glass",
+   "role": "window",
+   "lossDb": {
+    "5": 4.5,
+    "6": 3.5,
+    "2.4": 1.1
+   }
+  },
+  {
+   "a": [
+    3.48,
+    4.48
+   ],
+   "b": [
+    3.48,
+    3.58
+   ],
+   "thicknessM": 0.1,
+   "material": "wood",
+   "role": "door",
+   "lossDb": {
+    "5": 3.3,
+    "6": 4,
+    "2.4": 1.7
+   }
+  }
+ ],
+ "rooms": [
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "name": "Classroom 101",
+   "archetype": "classroom",
+   "box": [
+    0.63,
+    0,
+    0.63,
+    5.8,
+    4,
+    3.7
+   ],
+   "polygon": [
+    [
+     0.63,
+     4.33
+    ],
+    [
+     6.43,
+     4.33
+    ],
+    [
+     6.43,
+     0.63
+    ],
+    [
+     0.63,
+     0.63
+    ]
+   ],
+   "rectangular": true,
+   "areaM2": 21.46
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "name": "Band Room 102",
+   "archetype": "classroom",
+   "box": [
+    6.53,
+    0,
+    0.63,
+    5.8,
+    4,
+    3.7
+   ],
+   "polygon": [
+    [
+     6.53,
+     4.33
+    ],
+    [
+     12.33,
+     4.33
+    ],
+    [
+     12.33,
+     0.63
+    ],
+    [
+     6.53,
+     0.63
+    ]
+   ],
+   "rectangular": true,
+   "areaM2": 21.46
+  }
+ ],
+ "design": {
+  "rooms": 2,
+  "walls": 7,
+  "devices": {
+   "access-switch": 1,
+   "ap": 2,
+   "core-switch": 2,
+   "firewall": 1,
+   "isp": 1
+  },
+  "links": {
+   "cable": 2,
+   "fiber": 4,
+   "wan": 1
+  },
+  "coverage": [
+   {
+    "campus": "N",
+    "building": "A",
+    "floor": 1,
+    "bands": {
+     "5": {
+      "primary": 100,
+      "secondary": 62.5,
+      "snr": 100,
+      "cochannel": 100,
+      "all": 62.5,
+      "locate": 0
+     },
+     "6": {
+      "primary": 100,
+      "secondary": 35.4,
+      "snr": 100,
+      "cochannel": 100,
+      "all": 35.4,
+      "locate": 0
+     },
+     "2.4": {
+      "primary": 100,
+      "secondary": 100,
+      "snr": 100,
+      "cochannel": 100,
+      "all": 100,
+      "locate": 0
+     }
+    }
+   }
+  ],
+  "channels5": {
+   "36": 1,
+   "44": 1
+  },
+  "radio": {
+   "ok": 2,
+   "warn": 0,
+   "fail": 0,
+   "medianSinrDb": 44.3
+  },
+  "accessPoints": {
+   "N-A1-AP-01": "Classroom 101 @ 3.5, 2.5 m, ch 36, edge -52.4 dBm",
+   "N-A1-AP-02": "Band Room 102 @ 9.4, 2.5 m, ch 44, edge -52.4 dBm"
+  },
+  "checks": {
+   "poe": "pass",
+   "ports": "pass",
+   "portclash": "pass",
+   "cable": "pass",
+   "uplinks": "pass",
+   "ha": "pass",
+   "reuse": "pass",
+   "coverage": "pass",
+   "ip": "pass",
+   "ssid6": "pass",
+   "isolation": "pass",
+   "radius": "pass",
+   "widths": "pass",
+   "power": "pass",
+   "casting": "pass",
+   "vlans": "pass",
+   "names": "pass",
+   "ztp": "pass",
+   "accept": "info"
+  },
+  "bom": {
+   "ap:REF-AP": "2 each",
+   "switch:REF-ACCESS-24": "1 each",
+   "switch:REF-CORE-48": "2 each",
+   "uplink:fiber": "4 link",
+   "cable:runs": "2 run",
+   "cable:metres": "26 m",
+   "cable:longest": "16 m",
+   "poe:N-A1-SW-01": "60 W",
+   "other:firewall:REF-FW": "1 each",
+   "other:isp:circuit": "1 each"
+  }
+ }
+}

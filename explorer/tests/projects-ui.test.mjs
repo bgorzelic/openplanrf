@@ -32,7 +32,7 @@ test('the workspace has one Overview tool and pane, and the single report button
 test('the Overview hooks exist for app.js to fill, and app.js saves on every model change and resets to the baseline', () => {
   for (const id of ['ovsave', 'ovnext', 'ovstages', 'ovcal']) assert.match(template, new RegExp(`id="${id}"`));
   assert.match(app, /function afterModelChange\(\) \{[\s\S]*persistModel\(\); overviewRender\(\);/);
-  assert.match(app, /\$\('#reset'\)\.onclick = \(\) => \{ model = structuredClone\(RESET\)/);
+  assert.match(app, /\$\('#reset'\)\.onclick = \(\) => \{ commit\(structuredClone\(RESET\), 'the reset'\)/); assert.doesNotMatch(app, /AP\.undo = \[\]/, 'a reset is one undo step and keeps the history');
   assert.match(app, /saveProjectModel\(LS, BOM_ID, model, Date\.now\(\), modelRev\)/);
 });
 
@@ -78,4 +78,19 @@ test('the projects screen offers backup and restore, and copies damaged data asi
   assert.match(template, /\.pnotice\[hidden\]\{display:none\}/);
   assert.ok(ui.indexOf('preserveDamaged(storage') < ui.indexOf('writeStore(ls'), 'preserved first');
   assert.doesNotMatch(template, /cannot yet be exported/);
+});
+
+test('a fault goes in as an undo step on a copy, never into the open design itself', () => {
+  assert.match(app, /withFault\(model, k\); if \(m\) commit\(m,/); assert.doesNotMatch(app, /f\.apply\(model\)/);
+});
+
+test('the project list starts on its own, after the workspace succeeded or failed', async () => {
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /initProjects/); assert.match(main, /try \{ app = await import\('\.\/app\.js'\); \} catch \(e\) \{[^\n]*failed = openFailure/);
+  assert.ok(main.indexOf('initProjects({') > main.indexOf('catch (e)')); assert.match(ui, /catch \{ return brokenCard\(p\); \}/);
+});
+
+test('leaving asks only while a change is not saved: on All projects and on closing the page', () => {
+  assert.match(app, /const unsaved = \(\) => !leaving && \(lost \|\| !!sideFail\);/); assert.match(app, /'beforeunload', \(e\) => \{ if \(unsaved\(\)\)/);
+  assert.match(app, /lost = false;\s+\} catch \(e\) \{ lost = true;/); assert.match(ui, /if \(!mayLeave\(\)\) return; setOpenId\(ls, null, tab\)/);
 });

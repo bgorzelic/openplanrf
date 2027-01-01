@@ -1,7 +1,8 @@
 // Radio behaviour in the 3D view: an access point's antenna pattern as a solid, the predicted signal on the open ground, and what interference sources
 // cost. Every number comes from the engine (antenna.mjs, heatmap.js); this file only turns it into shapes and pictures. Uncalibrated predictions.
+import { groundLift } from './stands.js';
 import * as THREE from 'three';
-import { samplePattern, hasPattern } from '../../engine/src/antenna.mjs';
+import { samplePattern, hasPattern, antennaFor } from '../../engine/src/antenna.mjs';
 import { heatmap, paintFloor } from './heatmap.js';
 import { smoothField } from './looks.js';
 
@@ -22,7 +23,8 @@ export function patternShape(ant, { size = 6, stepDeg = 5 } = {}) {
   for (let e = 0; e < nEl; e++) for (let a = 0; a < nAz; a++) { const p = e * nAz + a; if (e % every === 0) lines.push(p, e * nAz + ((a + 1) % nAz)); if (a % every === 0 && e + 1 < nEl) lines.push(p, p + nAz); }
   return { pos, share, index, lines, gainDbi, azimuthDeg, tiltDeg, even: !hasPattern(ant) };
 }
-export function patternMesh(ant, { look = 'light', size = 6 } = {}) {
+export function patternMesh(antenna, { look = 'light', size = 6, band = '5' } = {}) {
+  const ant = antennaFor(antenna, band);
   const s = patternShape(ant, { size }), g = new THREE.BufferGeometry(), col = new Float32Array(s.pos.length), at = new THREE.BufferAttribute(s.pos, 3);
   s.share.forEach((t, i) => lobeColor(look, t).toArray(col, 3 * i)); g.setAttribute('position', at); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(s.index);
   const wire = new THREE.BufferGeometry(); wire.setAttribute('position', at); wire.setIndex(s.lines);
@@ -31,9 +33,10 @@ export function patternMesh(ant, { look = 'light', size = 6 } = {}) {
   const l = new THREE.LineSegments(wire, new THREE.LineBasicMaterial({ ...base, color: look === 'dark' ? '#FFFFFF' : '#1C1E26', opacity: 0.28 })); l.renderOrder = 6; o.add(l);
   o.traverse((x) => { x.raycast = () => {}; x.userData.noAO = true; }); return o;
 }
-export function patternText(ant) {
+export function patternText(antenna, band = '5') {
+  const ant = antennaFor(antenna, band);
   if (!hasPattern(ant)) return 'The prediction treats this antenna as even in every direction.';
-  const aim = ant.type === 'directional' ? `, aimed ${Math.round((((ant.azimuthDeg ?? 0) % 360) + 360) % 360)}° round and ${Math.abs(Math.round(ant.tiltDeg ?? 0))}° ${(ant.tiltDeg ?? 0) < 0 ? 'up' : 'down'}` : ant.tiltDeg ? `, tilted ${Math.round(ant.tiltDeg)}° down` : ', even all the way round';
+  const aim = ant.type === 'directional' ? `, aimed ${Math.round((((ant.azimuthDeg ?? 0) % 360) + 360) % 360)}° round and ${Math.abs(Math.round(ant.tiltDeg ?? 0))}° ${(ant.tiltDeg ?? 0) < 0 ? 'up' : 'down'}` : ant.cuts ? ', from a pattern file' : ant.tiltDeg ? `, tilted ${Math.round(ant.tiltDeg)}° down` : ', even all the way round';
   return `Peak gain ${ant.gainDbi ?? '–'} dBi${aim}. The surface is furthest out where the antenna is strongest and reaches the centre ${PATTERN_FLOOR_DB} dB below that. It shows direction, not range.`;
 }
 
@@ -64,7 +67,12 @@ export function paintLoss({ res, loss }, canvas) {
 export function layMap(cv, res, y, opacity) { // a picture of the grid, flat, just above a floor
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; const W = res.nx * res.cell, H = res.nz * res.cell;
   const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-  p.rotation.x = -Math.PI / 2; p.position.set(res.x0 + W / 2, y, res.z0 + H / 2); p.renderOrder = 1; p.raycast = () => {}; return p;
+  p.rotation.x = -Math.PI / 2; p.position.set(res.x0 + W / 2, y, res.z0 + H / 2); p.renderOrder = 1; p.raycast = () => {}; return onStands(p, res);
+}
+// Lifts a flat picture onto the stands of its floor: its corners rise with the rows, half a step more so that no row cuts through it.
+export function onStands(p, res) {
+  const lift = groundLift(res.rooms); if (!lift) return p; const { width: W, height: H } = p.geometry.parameters; p.geometry.dispose(); p.geometry = new THREE.PlaneGeometry(W, H, res.nx * 2, res.nz * 2);
+  const q = p.geometry.attributes.position; for (let i = 0; i < q.count; i++) { const y = lift(p.position.x + q.getX(i), p.position.z - q.getY(i)); if (y) q.setZ(i, y + 0.3); } return p;
 }
 
 // The sources themselves: an oven looks like an oven, anything else is a plain box with an aerial. Amber, the colour of "watch", marks it.

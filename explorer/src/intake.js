@@ -2,11 +2,11 @@
 // A language model proposes when one is reachable; keywords answer when it is not. Pure and DOM-free so node tests cover it.
 // Nothing here creates a project: the caller shows the draft and the user decides.
 import { streamChat } from './assistant.js';
-import { ROOM_TYPES, parseProgram, groundProgram } from './program.js';
+import { ROOM_TYPES, parseProgram, groundProgram, plainBrief } from './program.js';
 
 export const MAX_BRIEF = 600;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
-const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, single: 1, double: 2, triple: 3 };
+const WORDS = { single: 1, double: 2, triple: 3 }; // plainBrief has turned the other number words into digits
 
 export const intakeSystem = (scenarios) => `You turn a one-sentence description of a building into a starting point for a Wi-Fi design tool.
 Reply with ONE JSON object and nothing else: {"scenario": <one of ${scenarios.map((s) => `"${s.id}"`).join(', ')}>, "floors": <integer, at most the scenario's limit>, "name": <short project name, at most 60 characters>, "reason": <one short sentence>, "rooms": [{"type": <room type>, "count": <integer>, "w": <metres>, "d": <metres>, "clients": <people per room>, "floor": <integer>}]}.
@@ -28,9 +28,11 @@ export function parseIntake(text, scenarios, brief) {
 
 // Keyword answer for when no model is reachable. Always returns something valid; says which words it used.
 export function guessIntake(brief, scenarios) {
-  const b = String(brief ?? '').toLowerCase(), has = (re) => re.test(b);
+  const b = plainBrief(brief), has = (re) => re.test(b);
   // most specific first: a "hospital with offices" is a hospital
-  const id = has(/\b(stadium|arena|ballpark|coliseum|sports venue)\b/) ? 'stadium'
+  const id = has(/\b(ball ?park|baseball)\b/) ? 'ballpark'
+    : has(/\b(big|large|huge|major|two[- ]tier(ed)?)\b[^.]*\bstadium\b|\b([4-9]\d|1\d\d)[, ]?000\b[^.]*\bstadium\b/) ? 'big-stadium'
+    : has(/\b(stadium|arena|coliseum|sports venue)\b/) ? 'stadium'
     : has(/\b(data ?cent(er|re)|datacenter|colo(cation)?|server room)\b/) ? 'data-center'
     : has(/\b(hospital|clinic|medical|surgery|urgent care|health ?care)\b/) ? 'hospital'
     : has(/\b(airport|terminal|transit|train station|bus station|rail)\b/) ? 'airport'

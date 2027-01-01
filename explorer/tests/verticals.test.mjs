@@ -46,8 +46,8 @@ test('the data hall needs few APs (low client demand) and the shaft in a tower c
   assert.ok(!make('high-rise', 3).devices.some((d) => d.type === 'ap' && /^Core/.test(d.room)));
 });
 
-test('the stadium bowl is an outdoor area covered by many perimeter APs, with its client assumption stated on the room', () => {
-  const m = make('stadium', 1), bowl = m.rooms.find((r) => r.name === 'Bowl'); assert.equal(bowl.archetype, 'stadium'); assert.equal(bowl.clients, 3000);
-  const bowlAps = m.devices.filter((d) => d.type === 'ap' && d.room === 'Bowl'); assert.ok(bowlAps.length >= 30);
-  assert.match(SCENARIOS.find((s) => s.id === 'stadium').blurb, /3,000 assumed clients/);
+test('the stadium is eight outdoor stands covered by aimed APs, with the share of seats online stated on each', () => {
+  const m = make('stadium', 1), stands = m.rooms.filter((r) => r.seating); assert.equal(stands.length, 8); assert.ok(stands.every((r) => r.archetype === 'stadium' && r.seating.online === 0.25));
+  assert.ok(m.devices.filter((d) => d.type === 'ap' && d.mount === 'stand').length >= 40); assert.ok(!m.devices.some((d) => d.room === 'Pitch'));
+  assert.match(SCENARIOS.find((s) => s.id === 'stadium').blurb, /a quarter of the seats online \(assumed\)/);
 });

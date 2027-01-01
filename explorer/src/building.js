@@ -8,7 +8,9 @@
 // room.fixture     what stands in the room. Drawn only: furniture, racking, vehicles and planting add no loss to a prediction.
 //
 // dressModel() is for generated (synthetic) models. An imported plan keeps its detected walls; plan3d.js adds the rest and says what it assumed.
-import { OUTDOOR_ARCHETYPES } from '../../engine/src/rf.mjs';
+import { seatRows } from '../../engine/src/seating.mjs';
+import { infield } from './ballpark.js';
+import { OUTDOOR_ARCHETYPES, pointInRoom } from '../../engine/src/rf.mjs';
 import { EMPIRICAL_5GHZ } from '../../engine/src/materials.mjs';
 
 const EPS = 1e-6, r2 = (v) => Math.round(v * 100) / 100;
@@ -117,6 +119,8 @@ export function roomMarks(room) {
   else if (kind === 'pitch') { // football pitch
     const p = 2, l = L - 2 * p, b = B - 2 * p, m = B / 2, u = p; rect(u, p, l, b); line([L / 2, p], [L / 2, p + b]); arc(L / 2, m, b * 0.135);
     for (const s of [1, -1]) { const e = s > 0 ? u : u + l; for (const [q, w] of [[0.157, 0.6], [0.052, 0.27]]) line([e, m - (b * w) / 2], [e + s * l * q, m - (b * w) / 2], [e + s * l * q, m + (b * w) / 2], [e, m + (b * w) / 2]); box(s > 0 ? e - 1.2 : e, m - b * 0.055, 1.2, b * 0.11, 2.4); }
+  } else if (kind === 'stands') { if (room.seating) for (const { row, from, to } of seatRows(room)) if (row % 2) out.push({ line: [from, to] }); // every second row, or the lines run together
+  } else if (kind === 'diamond') { if (room.diamond) { const { home, left, right } = room.diamond, i = infield(room.diamond); for (const p of [[left, home, right], ...[i.dirt, i.grass, i.moundRing, i.homeRing].map((q) => [...q, q[0]])]) out.push({ line: p }); } // a baseball field
   } else if (kind === 'bowl') { // pitch in the middle, seating rows around it
     const n = 5, g = Math.min(4, B * 0.05); for (let k = 0; k < n; k++) rect(1.5 + k * g, 1.5 + k * g, L - 3 - 2 * k * g, B - 3 - 2 * k * g); const i = 2 + n * g; rect(i, i, L - 2 * i, B - 2 * i); line([L / 2, i], [L / 2, B - i]); arc(L / 2, B / 2, (B - 2 * i) * 0.14);
   } else if (kind === 'seats') { // stage at the low end, curved rows with two aisles
@@ -153,7 +157,8 @@ export function roomMarks(room) {
   } else if (kind === 'stalls-cars' || kind === 'trailers') { // two-sided rows of bays with a driving lane between; some are occupied
     const car = kind === 'stalls-cars', bay = car ? 2.6 : 3.8, lane = car ? 5.8 : 9, deep = Math.min(car ? 5 : 14, (B - lane) / 2), bands = [];
     for (let v = 0; v + deep <= B + EPS; v += 2 * deep + lane) { bands.push([v, 1]); if (v + deep + lane + deep <= B + EPS) bands.push([v + deep + lane, -1]); }
-    bands.forEach(([v, open], k) => { line([0, open > 0 ? v : v + deep], [L, open > 0 ? v : v + deep]); for (const u of fill(0.4, L - 0.4, bay)) { line([u, v], [u, v + deep]); const i = Math.round(u / bay); if ((i * 7 + k * 3) % 5 < 3) box(u + bay * 0.16, v + deep * 0.06, bay * 0.68, deep * 0.86, car ? 1.4 : 3.8); } });
+    const at = (u, v) => !room.polygon || pointInRoom(room, ...(wide ? [X + u, Z + v] : [X + v, Z + u])), fits = (u) => [0, bay].every((a) => [0.1, deep - 0.1].every((b) => at(u[0] + a, u[1] + b))); // whole bays only, in a car park with a shape
+    bands.forEach(([v, open], k) => { if (!room.polygon) line([0, open > 0 ? v : v + deep], [L, open > 0 ? v : v + deep]); for (const u of fill(0.4, L - 0.4, bay)) { if (!fits([u, v])) continue; line([u, v], [u, v + deep]); const i = Math.round(u / bay); if ((i * 7 + k * 3) % 5 < 3) box(u + bay * 0.16, v + deep * 0.06, bay * 0.68, deep * 0.86, car ? 1.4 : 3.8); } });
   } else if (kind === 'dock-yard') { for (const v of fill(1, wide ? B - 1 : L - 1, 4.2)) (wide ? box(0.4, v + 0.7, Math.min(12.5, L * 0.8), 2.7, L < 20 ? 2.6 : 3.8) : box(v + 0.7, 0.4, 2.7, Math.min(12.5, B * 0.8), 3.8));
   } else if (kind === 'garden') { // paths with planting; drawn only, foliage loss is not modelled for it
     line([0, B / 2 - 0.9], [L / 2 - 2, B / 2 - 0.9]); line([0, B / 2 + 0.9], [L / 2 - 2, B / 2 + 0.9]); line([L / 2 + 2, B / 2 - 0.9], [L, B / 2 - 0.9]); line([L / 2 + 2, B / 2 + 0.9], [L, B / 2 + 0.9]); arc(L / 2, B / 2, 2.2); arc(L / 2, B / 2, 1.1);

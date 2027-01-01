@@ -2,7 +2,7 @@
 // Every quantity is derived from the design model (devices and links), never typed in separately, so changing the design changes the BOM.
 // Cable length and PoE draw come from rules.js, the same code the design checks use, so the BOM and the checks cannot disagree.
 // Edits (quantity, note, hide) are overrides applied on top of the derived BOM; they never touch the design.
-import { cableLength, poeDraw, LIMITS } from './rules.js';
+import { cableLength, poeDraw, w1, LIMITS } from './rules.js';
 import { SPECS } from './hardware.js';
 import { WIRED_TYPES, WIRED_LABEL } from './wired.js';
 
@@ -61,7 +61,7 @@ export function buildBom(model, specs = SPECS) {
   for (const s of devices.filter((d) => d.type === 'access-switch' && d.watts_budget != null).sort((a, b) => (a.id < b.id ? -1 : 1))) {
     const w = poeDraw(model, s), n = links.filter((l) => l.kind === 'cable' && l.role !== 'standby' && l.b === s.id).length;
     poeDrawW += w; poeBudgetW += s.watts_budget;
-    sections.power.rows.push({ key: `poe:${s.id}`, title: s.id, qty: w, unit: 'W', description: `of ${s.watts_budget} W PoE budget (${Math.round((w / s.watts_budget) * 100)}%), ${n} powered devices at worst-case draw.`, source: 'Derived from the design links and device power', assumed: false });
+    sections.power.rows.push({ key: `poe:${s.id}`, title: s.id, qty: w1(w), unit: 'W', description: `of ${s.watts_budget} W PoE budget (${Math.round((w / s.watts_budget) * 100)}%), ${n} powered devices at worst-case draw.`, source: 'Derived from the design links and device power', assumed: false });
   }
 
   const other = devices.filter((d) => !AP_TYPES.has(d.type) && !SWITCH_TYPES.has(d.type));
@@ -101,7 +101,7 @@ const HEAD = ['Section', 'Item', 'Quantity', 'Unit', 'Description', 'Source', 'A
 const flat = (bom) => bom.sections.flatMap((s) => s.rows.map((r) => [s.title, r.title, r.qty, r.unit, r.description, r.source, r.assumed ? 'yes' : '', r.edited ? 'yes' : '', r.note ?? '']));
 // Spreadsheet programs run cells that start with = + - @ as formulas, so text that does is prefixed with an apostrophe.
 const safe = (v) => (typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
-const csvCell = (v) => { const s = String(safe(v)); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+export const csvCell = (v) => { const s = String(safe(v) ?? ''); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 
 export function bomToCsv(bom, { fingerprint, date } = {}) {
   const lines = [HEAD, ...flat(bom)].map((r) => r.map(csvCell).join(','));
@@ -109,6 +109,12 @@ export function bomToCsv(bom, { fingerprint, date } = {}) {
   if (fingerprint) lines.push(`# Design fingerprint: ${fingerprint}`);
   if (date) lines.push(`# Generated: ${date}`);
   return lines.join('\n') + '\n';
+}
+
+// The onboarding list: one row per device with a serial, for the platform it will be adopted into.
+export function onboardingCsv(model) {
+  const rows = model.devices.filter((d) => d.serial).map((d) => [d.id, d.model, d.serial, model.campuses[d.campus].name, d.building || '', d.floor || '', d.room || '', d.closet || '', d.port]);
+  return [['label', 'model', 'serial', 'network', 'building', 'floor', 'room', 'closet', 'port'], ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
 }
 
 export function bomToTsv(bom) {

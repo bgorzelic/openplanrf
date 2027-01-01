@@ -16,7 +16,9 @@ The built single-file apps bundle these third-party packages, unmodified, under 
 - three (MIT), https://github.com/mrdoob/three.js
 - @noble/hashes (MIT), https://github.com/paulmillr/noble-hashes
 - fflate (MIT), https://github.com/101arrowz/fflate
-- pdfjs-dist (Apache-2.0), https://github.com/mozilla/pdf.js
+- pdfjs-dist (Apache-2.0), https://github.com/mozilla/pdf.js, with the two image decoders it ships as WebAssembly (license texts in its wasm/ folder):
+  - jbig2.wasm, for JBIG2 and CCITT images: PDFium code (BSD-3-Clause, Copyright 2014 The PDFium Authors), wrapped by Mozilla (Apache-2.0)
+  - openjpeg.wasm, for JPEG 2000 images: OpenJPEG (BSD-2-Clause), wrapped by Mozilla (BSD-2-Clause)
 - tesseract.js (Apache-2.0) and @tesseract.js-data/eng (package declares MIT, its source repository Apache-2.0), https://github.com/naptha/tesseract.js
 - web-ifc (MPL-2.0, file-level copyleft; source at https://github.com/ThatOpen/engine_web-ifc)
 - esbuild (MIT), build-time only
@@ -26,6 +28,9 @@ The built apps also embed these typefaces, unmodified, latin subsets, under the 
 
 The 3D view embeds four surface photographs from Poly Haven, cut down in size, dedicated to the public domain (CC0 1.0):
 - Sparse Grass and Concrete Pavers (Amal Kumar), Asphalt 02 (Rob Tuytel), Concrete Wall 008 (Dario Barresi, Charlotte Baglioni), https://polyhaven.com
+
+The accuracy bench (engine/bench/coverage-cs-kau/site.json, not part of the apps) is adapted from Coverage@CS-KAU by N. Bouzar, G. Caso,
+L. De Nardis, A. Cardone, M. Neri, A. Brunstrom and M.-G. Di Benedetto, under CC BY 4.0, https://doi.org/10.5281/zenodo.22681162. Changes: see engine/bench/README.md.
 
 Propagation and material models implement published equations from ITU-R P.2040, P.1411, P.2109 and P.833, and the antenna element
 pattern from 3GPP TR 38.901; the Recommendations themselves are not included. Product, company and file-format names belong to their owners

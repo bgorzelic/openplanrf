@@ -1,0 +1,156 @@
+{
+ "rooms": 21,
+ "walls": 37,
+ "devices": {
+  "access-switch": 3,
+  "ap": 25,
+  "core-switch": 2,
+  "firewall": 1,
+  "isp": 1
+ },
+ "links": {
+  "cable": 25,
+  "fiber": 8,
+  "wan": 1
+ },
+ "coverage": [
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "bands": {
+    "5": {
+     "primary": 99.9,
+     "secondary": 52,
+     "snr": 100,
+     "cochannel": 98.2,
+     "all": 50.3,
+     "locate": 42.2
+    },
+    "6": {
+     "primary": 99.6,
+     "secondary": 38.1,
+     "snr": 99,
+     "cochannel": 100,
+     "all": 38,
+     "locate": 41.3
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 68.7,
+     "snr": 100,
+     "cochannel": 99.6,
+     "all": 68.4,
+     "locate": 51.1
+    }
+   }
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "bands": {
+    "5": {
+     "primary": 99.1,
+     "secondary": 90.4,
+     "snr": 100,
+     "cochannel": 100,
+     "all": 89.8,
+     "locate": 65
+    },
+    "6": {
+     "primary": 98.2,
+     "secondary": 86.4,
+     "snr": 96.8,
+     "cochannel": 100,
+     "all": 84.7,
+     "locate": 62.1
+    },
+    "2.4": {
+     "primary": 99.9,
+     "secondary": 94.6,
+     "snr": 100,
+     "cochannel": 82.1,
+     "all": 77.2,
+     "locate": 74
+    }
+   }
+  }
+ ],
+ "channels5": {
+  "36": 6,
+  "44": 5,
+  "149": 5,
+  "153": 1,
+  "157": 7,
+  "165": 1
+ },
+ "radio": {
+  "ok": 25,
+  "warn": 0,
+  "fail": 0,
+  "medianSinrDb": 35.2
+ },
+ "accessPoints": {
+  "N-A1-AP-01": "Ground Floor Corridor @ 22.2, 13.7 m, ch 157, edge -64.2 dBm",
+  "N-A1-AP-02": "Ground Floor Corridor @ 41.3, 13.7 m, ch 149, edge -64.4 dBm",
+  "N-A1-AP-03": "Library @ 44.8, 5.5 m, ch 157, edge -63.6 dBm",
+  "N-A1-AP-04": "Map Room @ 16.6, 21.2 m, ch 44, edge -58.6 dBm",
+  "N-A1-AP-05": "Diplomatic Reception Room @ 25.6, 22.8 m, ch 149, edge -61.5 dBm",
+  "N-A1-AP-06": "China Room @ 34.6, 21.2 m, ch 44, edge -58.7 dBm",
+  "N-A1-AP-07": "Vermeil Room @ 44.8, 21.2 m, ch 157, edge -61 dBm",
+  "N-A1-AP-08": "Stairs @ 37, 5.5 m, ch 149, edge -59.9 dBm",
+  "N-A2-AP-09": "Entrance Hall @ 25.6, 5.5 m, ch 44, edge -62.6 dBm",
+  "N-A2-AP-10": "Cross Hall @ 25.6, 13.7 m, ch 149, edge -67.7 dBm",
+  "N-A2-AP-11": "East Room @ 39.2, 6.7 m, ch 44, edge -64.3 dBm",
+  "N-A2-AP-12": "East Room @ 39.2, 19.4 m, ch 36, edge -63.7 dBm",
+  "N-A2-AP-13": "East Room @ 50.3, 6.7 m, ch 153, edge -64.5 dBm",
+  "N-A2-AP-14": "East Room @ 50.3, 19.4 m, ch 165, edge -64 dBm",
+  "N-A2-AP-15": "Green Room @ 34.6, 21.2 m, ch 157, edge -58.7 dBm",
+  "N-A2-AP-16": "Blue Room @ 25.6, 22.8 m, ch 36, edge -61.5 dBm",
+  "N-A2-AP-17": "Red Room @ 16.6, 21.2 m, ch 157, edge -58.6 dBm",
+  "N-A2-AP-18": "State Dining Room @ 9.3, 17.5 m, ch 36, edge -62.9 dBm",
+  "N-A2-AP-19": "State Dining Room @ 4.6, 14.7 m, ch 44, edge -62.1 dBm",
+  "N-A2-AP-20": "State Dining Room @ 5.2, 22 m, ch 149, edge -63.5 dBm",
+  "N-A2-AP-21": "Family Dining Room @ 8.9, 5.5 m, ch 157, edge -59 dBm",
+  "N-A2-AP-22": "Service passage @ 15.6, 5.5 m, ch 36, edge -58.6 dBm",
+  "N-A2-AP-23": "North Portico @ 25.6, -3 m, ch 36, edge -60.9 dBm",
+  "N-A2-AP-24": "Grand Staircase @ 34, 5.5 m, ch 157, edge -59.9 dBm",
+  "N-A2-AP-25": "Pantry @ 2.8, 5.5 m, ch 36, edge -58.2 dBm"
+ },
+ "checks": {
+  "poe": "pass",
+  "ports": "pass",
+  "portclash": "pass",
+  "cable": "pass",
+  "uplinks": "pass",
+  "ha": "pass",
+  "reuse": "pass",
+  "coverage": "pass",
+  "ip": "pass",
+  "ssid6": "pass",
+  "isolation": "pass",
+  "radius": "pass",
+  "widths": "pass",
+  "power": "pass",
+  "casting": "pass",
+  "vlans": "pass",
+  "names": "pass",
+  "ztp": "pass",
+  "accept": "info"
+ },
+ "bom": {
+  "ap:REF-AP": "25 each",
+  "switch:REF-ACCESS-24": "3 each",
+  "switch:REF-CORE-48": "2 each",
+  "uplink:fiber": "8 link",
+  "cable:runs": "25 run",
+  "cable:metres": "738 m",
+  "cable:longest": "52 m",
+  "poe:N-A1-SW-01": "0 W",
+  "poe:N-A2-SW-01": "510 W",
+  "poe:N-A2-SW-02": "240 W",
+  "other:firewall:REF-FW": "1 each",
+  "other:isp:circuit": "1 each"
+ }
+}

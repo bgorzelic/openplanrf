@@ -1,0 +1,154 @@
+{
+ "rooms": 14,
+ "walls": 24,
+ "devices": {
+  "access-switch": 2,
+  "ap": 22,
+  "core-switch": 2,
+  "firewall": 1,
+  "isp": 1
+ },
+ "links": {
+  "cable": 22,
+  "fiber": 6,
+  "wan": 1
+ },
+ "coverage": [
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "bands": {
+    "5": {
+     "primary": 100,
+     "secondary": 95.5,
+     "snr": 100,
+     "cochannel": 100,
+     "all": 95.5,
+     "locate": 61
+    },
+    "6": {
+     "primary": 99.8,
+     "secondary": 91.9,
+     "snr": 99.4,
+     "cochannel": 100,
+     "all": 91.3,
+     "locate": 60.7
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 98.2,
+     "snr": 100,
+     "cochannel": 21.1,
+     "all": 20,
+     "locate": 61
+    }
+   }
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "bands": {
+    "5": {
+     "primary": 100,
+     "secondary": 97.1,
+     "snr": 100,
+     "cochannel": 100,
+     "all": 97.1,
+     "locate": 55.1
+    },
+    "6": {
+     "primary": 99.9,
+     "secondary": 94.7,
+     "snr": 99.8,
+     "cochannel": 100,
+     "all": 94.7,
+     "locate": 54.8
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 98.3,
+     "snr": 100,
+     "cochannel": 4.4,
+     "all": 3.4,
+     "locate": 55.1
+    }
+   }
+  }
+ ],
+ "channels5": {
+  "36": 3,
+  "40": 2,
+  "44": 3,
+  "48": 3,
+  "149": 3,
+  "157": 3,
+  "161": 3,
+  "165": 2
+ },
+ "radio": {
+  "ok": 22,
+  "warn": 0,
+  "fail": 0,
+  "medianSinrDb": 34.6
+ },
+ "accessPoints": {
+  "N-A1-AP-01": "High bay 1 @ 18.6, 24.4 m, ch 36, edge -63 dBm",
+  "N-A1-AP-02": "High bay 1 @ 6.4, 13.6 m, ch 161, edge -63.6 dBm",
+  "N-A1-AP-03": "High bay 1 @ 7, 24.5 m, ch 48, edge -64 dBm",
+  "N-A1-AP-04": "High bay 1 @ 29, 13.5 m, ch 149, edge -64 dBm",
+  "N-A1-AP-05": "High bay 1 @ 29.5, 24.5 m, ch 157, edge -63.6 dBm",
+  "N-A1-AP-06": "High bay 1 @ 17.4, 13.3 m, ch 44, edge -62.8 dBm",
+  "N-A1-AP-07": "Office corridor 1 @ 18, 6 m, ch 165, edge -71.4 dBm",
+  "N-A1-AP-08": "Office 101 @ 4.5, 2.5 m, ch 36, edge -55 dBm",
+  "N-A1-AP-09": "Office 102 @ 13.5, 2.5 m, ch 157, edge -55 dBm",
+  "N-A1-AP-10": "Office 103 @ 22.5, 2.5 m, ch 48, edge -55 dBm",
+  "N-A1-AP-11": "Office corridor 1 @ 35.5, 5.5 m, ch 40, edge -61.7 dBm",
+  "N-A2-AP-12": "High bay 2 @ 18.6, 24.4 m, ch 161, edge -63 dBm",
+  "N-A2-AP-13": "High bay 2 @ 6.4, 13.6 m, ch 165, edge -63.6 dBm",
+  "N-A2-AP-14": "High bay 2 @ 7, 24.5 m, ch 149, edge -64 dBm",
+  "N-A2-AP-15": "High bay 2 @ 29, 13.5 m, ch 48, edge -64 dBm",
+  "N-A2-AP-16": "High bay 2 @ 29.5, 24.5 m, ch 40, edge -63.6 dBm",
+  "N-A2-AP-17": "High bay 2 @ 17.4, 13.3 m, ch 157, edge -62.8 dBm",
+  "N-A2-AP-18": "Office corridor 2 @ 18, 6 m, ch 36, edge -71.4 dBm",
+  "N-A2-AP-19": "Office 201 @ 4.5, 2.5 m, ch 161, edge -55 dBm",
+  "N-A2-AP-20": "Office 202 @ 13.5, 2.5 m, ch 44, edge -55 dBm",
+  "N-A2-AP-21": "Office 203 @ 22.5, 2.5 m, ch 149, edge -55 dBm",
+  "N-A2-AP-22": "Office corridor 2 @ 32.5, 5.5 m, ch 44, edge -60.1 dBm"
+ },
+ "checks": {
+  "poe": "pass",
+  "ports": "pass",
+  "portclash": "pass",
+  "cable": "pass",
+  "uplinks": "pass",
+  "ha": "pass",
+  "reuse": "pass",
+  "coverage": "pass",
+  "ip": "pass",
+  "ssid6": "pass",
+  "isolation": "pass",
+  "radius": "pass",
+  "widths": "pass",
+  "power": "pass",
+  "casting": "pass",
+  "vlans": "pass",
+  "names": "pass",
+  "ztp": "pass",
+  "accept": "info"
+ },
+ "bom": {
+  "ap:REF-AP": "22 each",
+  "switch:REF-ACCESS-24": "2 each",
+  "switch:REF-CORE-48": "2 each",
+  "uplink:fiber": "6 link",
+  "cable:runs": "22 run",
+  "cable:metres": "768 m",
+  "cable:longest": "60 m",
+  "poe:N-A1-SW-01": "150 W",
+  "poe:N-A2-SW-01": "510 W",
+  "other:firewall:REF-FW": "1 each",
+  "other:isp:circuit": "1 each"
+ }
+}

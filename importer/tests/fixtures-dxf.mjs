@@ -25,3 +25,7 @@ export function sampleDxf({ insunits = 4 } = {}) {
     ...g(0, 'ENDSEC', 0, 'EOF'),
   ].join('\r\n');
 }
+// The least a DXF needs around some entities and blocks, all given as flat [code, value, ...] lists.
+export function tinyDxf(entities, { blocks = [], insunits = 4, eof = true } = {}) {
+  return [...g(0, 'SECTION', 2, 'HEADER', 9, '$INSUNITS', 70, insunits, 0, 'ENDSEC'), ...g(0, 'SECTION', 2, 'BLOCKS', ...blocks, 0, 'ENDSEC'), ...g(0, 'SECTION', 2, 'ENTITIES', ...entities, 0, 'ENDSEC'), ...(eof ? g(0, 'EOF') : [])].join('\r\n');
+}

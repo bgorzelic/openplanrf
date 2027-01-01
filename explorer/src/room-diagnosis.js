@@ -1,13 +1,13 @@
 // "Why is this room weak?" for the Plan view: which requirements a room misses, at which point, and what the paths from its serving and
 // backup APs lose on the way. Ported from the synthetic demo house's coverage.js. No RF model here: every level comes from the heatmap
 // result and every loss from the same engine functions the heatmap used, so the parts add up to the predicted level.
-import { attachWalls, pathGeometry, pathLossDb, wallLossDb, segmentLossDb } from '../../engine/src/rf.mjs';
+import { clientPoint, idleArea, attachWalls, pathGeometry, pathLossDb, wallLossDb, segmentLossDb } from '../../engine/src/rf.mjs';
 
 const CHECKS = [['primary', 1], ['secondary', 2], ['snr', 4], ['cochannel', 8]]; // the bits of B.pass, see heatmap()
 
 // Rooms of the floor, the smallest share of area meeting all four requirements first.
 export function assessRooms(res, band) {
-  const B = res.bands[band], rooms = res.rooms.map((r, index) => ({ index, name: r.name, cells: 0, passed: 0, miss: { primary: 0, secondary: 0, snr: 0, cochannel: 0 } }));
+  const B = res.bands[band], rooms = res.rooms.map((r, index) => ({ index, name: r.name, ...(idleArea(r) ? { idle: true } : {}), cells: 0, passed: 0, miss: { primary: 0, secondary: 0, snr: 0, cochannel: 0 } }));
   for (let c = 0; c < res.nc; c++) {
     const r = rooms[res.room[c]]; if (!r) continue;
     r.cells++; if (B.pass[c] === 15) r.passed++;
@@ -35,7 +35,7 @@ export function diagnoseRoom(res, band, index, model) {
   const c = sum.miss.primary || !sum.miss.secondary ? lowest(B.primary) : lowest(B.secondary) >= 0 ? lowest(B.secondary) : lowest(B.primary);
   if (c < 0) return out;
   const x = res.x0 + ((c % res.nx) + 0.5) * res.cell, z = res.z0 + (Math.floor(c / res.nx) + 0.5) * res.cell;
-  const pt = { pos: [x, room.box[1] + res.opts.clientH, z], floor: room.floor, campus: room.campus, room: room.name }, scale = s.wallScale ?? 1;
+  const pt = clientPoint(model, room, x, z, res.opts.clientH), scale = s.wallScale ?? 1;
   attachWalls(model);
   out.at = { x, z, cell: c };
   out.links = [['serving', B.best[c], B.primary[c]], ['backup', B.second[c], B.secondary[c]]].filter(([, j]) => j >= 0).map(([kind, j, dbm]) => {

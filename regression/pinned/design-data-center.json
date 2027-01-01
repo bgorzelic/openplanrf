@@ -1,0 +1,174 @@
+{
+ "rooms": 12,
+ "walls": 16,
+ "devices": {
+  "access-switch": 4,
+  "ap": 42,
+  "core-switch": 2,
+  "firewall": 1,
+  "isp": 1
+ },
+ "links": {
+  "cable": 42,
+  "fiber": 10,
+  "wan": 1
+ },
+ "coverage": [
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "bands": {
+    "5": {
+     "primary": 93.7,
+     "secondary": 78.1,
+     "snr": 98.7,
+     "cochannel": 99.9,
+     "all": 75.2,
+     "locate": 74
+    },
+    "6": {
+     "primary": 89.2,
+     "secondary": 67.2,
+     "snr": 84.1,
+     "cochannel": 100,
+     "all": 60.7,
+     "locate": 73.7
+    },
+    "2.4": {
+     "primary": 96.5,
+     "secondary": 88.1,
+     "snr": 100,
+     "cochannel": 44.6,
+     "all": 36,
+     "locate": 74
+    }
+   }
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "bands": {
+    "5": {
+     "primary": 92.5,
+     "secondary": 80.9,
+     "snr": 98.2,
+     "cochannel": 99.7,
+     "all": 77.7,
+     "locate": 70
+    },
+    "6": {
+     "primary": 87.2,
+     "secondary": 72.3,
+     "snr": 81.3,
+     "cochannel": 100,
+     "all": 64.9,
+     "locate": 69.8
+    },
+    "2.4": {
+     "primary": 95.6,
+     "secondary": 89.5,
+     "snr": 99.9,
+     "cochannel": 41.9,
+     "all": 33.1,
+     "locate": 70
+    }
+   }
+  }
+ ],
+ "channels5": {
+  "36": 8,
+  "44": 7,
+  "48": 4,
+  "149": 9,
+  "157": 8,
+  "165": 6
+ },
+ "radio": {
+  "ok": 42,
+  "warn": 0,
+  "fail": 0,
+  "medianSinrDb": 32.1
+ },
+ "accessPoints": {
+  "N-A1-AP-01": "Server hall 1A @ 32.1, 15 m, ch 44, edge -71 dBm",
+  "N-A1-AP-02": "Server hall 1A @ 12.3, 7.7 m, ch 149, edge -68.7 dBm",
+  "N-A1-AP-03": "Server hall 1A @ 50, 15 m, ch 157, edge -71.5 dBm",
+  "N-A1-AP-04": "Server hall 1A @ 12.2, 22.3 m, ch 36, edge -69.8 dBm",
+  "N-A1-AP-05": "Server hall 1B @ 32.1, 49 m, ch 36, edge -71 dBm",
+  "N-A1-AP-06": "Server hall 1B @ 12.3, 41.7 m, ch 44, edge -69.7 dBm",
+  "N-A1-AP-07": "Server hall 1B @ 50, 49 m, ch 157, edge -71.5 dBm",
+  "N-A1-AP-08": "Server hall 1B @ 12.2, 56.3 m, ch 149, edge -68.6 dBm",
+  "N-A1-AP-09": "Aisle 1 @ 15, 32 m, ch 157, edge -69.3 dBm",
+  "N-A1-AP-10": "Aisle 1 @ 45, 32 m, ch 149, edge -69.3 dBm",
+  "N-A1-AP-11": "NOC 1 @ 75.5, 10 m, ch 165, edge -65.2 dBm",
+  "N-A1-AP-12": "NOC 1 @ 66.7, 5.2 m, ch 44, edge -63.8 dBm",
+  "N-A1-AP-13": "NOC 1 @ 66.7, 14.8 m, ch 149, edge -63.8 dBm",
+  "N-A1-AP-14": "Security lobby 1 @ 70, 27 m, ch 36, edge -66.5 dBm",
+  "N-A1-AP-15": "Loading dock 1 @ 74.5, 52.6 m, ch 149, edge -66.9 dBm",
+  "N-A1-AP-16": "Loading dock 1 @ 65.2, 43 m, ch 44, edge -64.5 dBm",
+  "N-A1-AP-17": "Loading dock 1 @ 67.3, 57.9 m, ch 36, edge -65.7 dBm",
+  "N-A1-AP-18": "Loading dock 1 @ 74.1, 40.2 m, ch 165, edge -63.3 dBm",
+  "N-A1-AP-19": "Server hall 1A @ 41.5, 0.5 m, ch 165, edge -70.5 dBm",
+  "N-A1-AP-20": "Server hall 1B @ 41.5, 63.5 m, ch 165, edge -70.5 dBm",
+  "N-A1-AP-21": "Server hall 1B @ 25.5, 63.5 m, ch 48, edge -65.3 dBm",
+  "N-A1-AP-22": "Server hall 1A @ 25.5, 0.5 m, ch 48, edge -65.3 dBm",
+  "N-A2-AP-23": "Server hall 2A @ 32.1, 15 m, ch 36, edge -71 dBm",
+  "N-A2-AP-24": "Server hall 2A @ 12.3, 7.7 m, ch 165, edge -68.7 dBm",
+  "N-A2-AP-25": "Server hall 2A @ 50, 15 m, ch 44, edge -71.5 dBm",
+  "N-A2-AP-26": "Server hall 2A @ 12.2, 22.3 m, ch 157, edge -69.8 dBm",
+  "N-A2-AP-27": "Server hall 2B @ 32.1, 49 m, ch 44, edge -71 dBm",
+  "N-A2-AP-28": "Server hall 2B @ 12.3, 41.7 m, ch 36, edge -69.7 dBm",
+  "N-A2-AP-29": "Server hall 2B @ 50, 49 m, ch 149, edge -71.5 dBm",
+  "N-A2-AP-30": "Server hall 2B @ 12.2, 56.3 m, ch 165, edge -68.6 dBm",
+  "N-A2-AP-31": "Aisle 2 @ 15, 32 m, ch 149, edge -69.3 dBm",
+  "N-A2-AP-32": "Aisle 2 @ 45, 32 m, ch 157, edge -69.3 dBm",
+  "N-A2-AP-33": "NOC 2 @ 75.5, 10 m, ch 157, edge -65.2 dBm",
+  "N-A2-AP-34": "NOC 2 @ 66.7, 5.2 m, ch 36, edge -63.8 dBm",
+  "N-A2-AP-35": "NOC 2 @ 66.7, 14.8 m, ch 48, edge -63.8 dBm",
+  "N-A2-AP-36": "Security lobby 2 @ 70, 27 m, ch 149, edge -66.5 dBm",
+  "N-A2-AP-37": "Loading dock 2 @ 74.5, 52.6 m, ch 157, edge -66.9 dBm",
+  "N-A2-AP-38": "Loading dock 2 @ 65.2, 43 m, ch 36, edge -64.5 dBm",
+  "N-A2-AP-39": "Loading dock 2 @ 67.3, 57.9 m, ch 44, edge -65.7 dBm",
+  "N-A2-AP-40": "Loading dock 2 @ 74.1, 40.2 m, ch 48, edge -63.3 dBm",
+  "N-A2-AP-41": "Server hall 2A @ 26.5, 0.5 m, ch 149, edge -70.5 dBm",
+  "N-A2-AP-42": "Server hall 2B @ 26.5, 63.5 m, ch 157, edge -70.5 dBm"
+ },
+ "checks": {
+  "poe": "pass",
+  "ports": "pass",
+  "portclash": "pass",
+  "cable": "pass",
+  "uplinks": "pass",
+  "ha": "pass",
+  "reuse": "pass",
+  "coverage": "pass",
+  "ip": "pass",
+  "ssid6": "pass",
+  "isolation": "pass",
+  "radius": "pass",
+  "widths": "pass",
+  "power": "pass",
+  "casting": "pass",
+  "vlans": "pass",
+  "names": "pass",
+  "ztp": "pass",
+  "accept": "info"
+ },
+ "bom": {
+  "ap:REF-AP": "42 each",
+  "switch:REF-ACCESS-24": "4 each",
+  "switch:REF-CORE-48": "2 each",
+  "uplink:fiber": "10 link",
+  "cable:runs": "42 run",
+  "cable:metres": "1504 m",
+  "cable:longest": "59 m",
+  "poe:N-A1-SW-01": "270 W",
+  "poe:N-A1-SW-02": "390 W",
+  "poe:N-A2-SW-01": "270 W",
+  "poe:N-A2-SW-02": "330 W",
+  "other:firewall:REF-FW": "1 each",
+  "other:isp:circuit": "1 each"
+ }
+}

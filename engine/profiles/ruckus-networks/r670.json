@@ -1,0 +1,188 @@
+{
+  "schema": "openplan-wlan/vendor-profile",
+  "version": 1,
+  "kind": "ap",
+  "vendor": "RUCKUS Networks",
+  "model": "R670",
+  "family": "R670",
+  "hardwareVersion": {
+    "value": null,
+    "source": null,
+    "note": "The source names no hardware version."
+  },
+  "skus": [
+    {
+      "value": "901-R670-XX00",
+      "source": "ds",
+      "quote": "901-R670-XX00",
+      "note": "XX is the country group"
+    }
+  ],
+  "generation": "Wi-Fi 7",
+  "placement": "indoor",
+  "antenna": {
+    "type": {
+      "value": null,
+      "source": null,
+      "note": "Not read word for word from the source."
+    },
+    "pattern": {
+      "value": null,
+      "source": null,
+      "note": "No pattern file with an open licence was found. Open your own file from the maker instead."
+    }
+  },
+  "radios": [
+    {
+      "band": "2.4",
+      "streams": {
+        "value": 2,
+        "source": "ds",
+        "quote": "2x2:2 in all 3 bands. 4x4:4(5GHz) in dual-band mode"
+      },
+      "maxWidthMHz": {
+        "value": null,
+        "source": null,
+        "note": "The datasheet lists widths without saying which band."
+      },
+      "maxTxDbm": {
+        "value": 25,
+        "source": "ds",
+        "quote": "2.4GHz: 25dBm (2x2)",
+        "note": "adds the combining gain of several chains, so not comparable with a plain conducted figure; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 4,
+        "source": "ds",
+        "quote": "Up to 4dBi",
+        "note": "highest gain; one figure for every band"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "5",
+      "streams": {
+        "value": 2,
+        "source": "ds",
+        "quote": "2x2:2 in all 3 bands. 4x4:4(5GHz) in dual-band mode",
+        "note": "4 in dual-band mode"
+      },
+      "maxWidthMHz": {
+        "value": null,
+        "source": null,
+        "note": "The datasheet lists widths without saying which band."
+      },
+      "maxTxDbm": {
+        "value": 25,
+        "source": "ds",
+        "quote": "5GHz: 25dBm(2x2). 28dBm(4x4)",
+        "note": "adds the combining gain of several chains, so not comparable with a plain conducted figure; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 4,
+        "source": "ds",
+        "quote": "Up to 4dBi",
+        "note": "highest gain; one figure for every band"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    },
+    {
+      "band": "6",
+      "streams": {
+        "value": 2,
+        "source": "ds",
+        "quote": "2x2:2 in all 3 bands. 4x4:4(5GHz) in dual-band mode"
+      },
+      "maxWidthMHz": {
+        "value": 320,
+        "source": "ds",
+        "quote": "20, 40, 80, 160, 320 MHz"
+      },
+      "maxTxDbm": {
+        "value": 25,
+        "source": "ds",
+        "quote": "6GHz: 25dBm (2x2)",
+        "note": "adds the combining gain of several chains, so not comparable with a plain conducted figure; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 4,
+        "source": "ds",
+        "quote": "Up to 4dBi",
+        "note": "highest gain; one figure for every band"
+      },
+      "averageGainDbi": {
+        "value": null,
+        "source": null,
+        "note": "The source gives a peak only."
+      }
+    }
+  ],
+  "sixGhz": {
+    "lowPowerIndoor": {
+      "value": true,
+      "source": "ds",
+      "quote": "6GHz LPI mode and SP mode support with AFC"
+    },
+    "standardPowerAfc": {
+      "value": true,
+      "source": "ds",
+      "quote": "6GHz LPI mode and SP mode support with AFC"
+    }
+  },
+  "ethernet": [
+    {
+      "value": "One 100M/1/2.5/5GbE (PoE) port and one 10M/ 100M/1GbE port",
+      "source": "ds",
+      "quote": "One 100M/1/2.5/5GbE (PoE) port and one 10M/ 100M/1GbE port"
+    }
+  ],
+  "power": {
+    "maxDrawW": {
+      "value": 35,
+      "source": "ds",
+      "quote": "802.3bt5 PoH, uPoE | 35W"
+    },
+    "poeIn": {
+      "value": "802.3bt5",
+      "source": "ds",
+      "quote": "802.3bt5 PoH, uPoE | 35W"
+    },
+    "reducedModeOn": {
+      "value": "802.3at: 25.5W",
+      "source": "ds",
+      "quote": "802.3at | 25.5W",
+      "note": "transmit power drops to about 20 dBm, USB off"
+    }
+  },
+  "bom": {
+    "mountKit": {
+      "value": "902-0120-0000",
+      "source": "ds",
+      "quote": "902-0120-0000",
+      "note": "bracket"
+    },
+    "licence": {
+      "value": null,
+      "source": null,
+      "note": "Not read from the source."
+    }
+  },
+  "sources": [
+    {
+      "id": "ds",
+      "title": "RUCKUS R670 data sheet (copy on a reseller's site)",
+      "url": "https://cdn.blueally.com/netwifistore/datasheets/ruckus-r670-data-sheet.pdf",
+      "accessed": "2027-01-01",
+      "checkedBy": "eye"
+    }
+  ],
+  "notes": []
+}

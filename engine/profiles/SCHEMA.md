@@ -12,6 +12,8 @@ Every measured or specified field is an object:
 
 - `value`: the number or string, or `null` if not published.
 - `source`: an `id` from the top-level `sources` list, or `null` when `value` is `null` or the value is an explicit assumption.
+- `quote`: the words in the source that hold the figure. `tools/verify-profile.mjs` checks that the quote is in the page and every number of the value is in the quote.
+- `where`: for a figure read from a table that gives no sentence to quote, the place in the source. Used instead of `quote`, only with a source marked `"checkedBy": "eye"`.
 - `note` (optional): what exactly the figure is (per chain or total, conducted or EIRP, which sub-band), or why it is missing.
 - `assumed: true` (optional): the value is a labelled assumption, not a vendor or regulator figure.
 
@@ -21,6 +23,7 @@ Every measured or specified field is an object:
 {
   "schema": "openplan-wlan/vendor-profile", "version": 1, "kind": "ap",
   "vendor": "Vendor legal or brand name", "model": "Model name as sold", "family": "Series name",
+  "hardwareVersion": { "value": null, "source": null, "note": "revision letter or number, when the maker sells more than one under the same name" },
   "skus": [{ "value": "US SKU", "source": "ds", "note": "regulatory domain" }],
   "generation": "Wi-Fi 7 | Wi-Fi 6E | Wi-Fi 6",
   "placement": "indoor | outdoor",
@@ -34,7 +37,8 @@ Every measured or specified field is an object:
       "streams": { "value": 2, "source": "ds", "note": "spatial streams, e.g. 2x2:2" },
       "maxWidthMHz": { "value": 40, "source": "ds" },
       "maxTxDbm": { "value": 21, "source": "ds", "note": "basis: per chain conducted | aggregate conducted | EIRP; regulatory domain" },
-      "antennaGainDbi": { "value": 4.7, "source": "fcc-ant", "note": "peak gain for this band" }
+      "antennaGainDbi": { "value": 4.7, "source": "fcc-ant", "note": "peak gain for this band" },
+      "averageGainDbi": { "value": null, "source": null, "note": "peak of the combined average pattern, if published; recorded, not used by the prediction" }
     }
   ],
   "sixGhz": {
@@ -52,7 +56,7 @@ Every measured or specified field is an object:
     "licence": { "value": "subscription or licence SKU family if required", "source": "ds" }
   },
   "sources": [
-    { "id": "ds", "title": "Datasheet title", "url": "https://...", "accessed": "YYYY-MM-DD" },
+    { "id": "ds", "title": "Datasheet title", "url": "https://...", "accessed": "YYYY-MM-DD", "checkedBy": "script" },
     { "id": "fcc-ant", "title": "FCC ID ... antenna exhibit", "url": "https://...", "accessed": "YYYY-MM-DD" }
   ],
   "notes": ["anything a designer must know: e.g. 6 GHz needs a licence tier, dual-5 GHz mode, MLO support"]
@@ -66,3 +70,5 @@ Every measured or specified field is an object:
 3. If two sources disagree, keep the datasheet value and record the other in `note`.
 4. Never fill a gap from memory or from another model. `null` plus a note is correct.
 5. `accessed` is the date the page was read.
+6. `checkedBy` is `script` when `verify-profile.mjs` ran on the fetched page, `eye` when the page was only read.
+7. A model offered in the planner needs a peak gain for 2.4, 5 and 6 GHz. Add its file to the list in `explorer/src/ap-models.js`; a test fails until you do.

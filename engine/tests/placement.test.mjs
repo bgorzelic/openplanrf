@@ -15,18 +15,18 @@ test('an L-shaped room whose centroid falls outside still gets an AP inside it',
   const L = [[0, 0], [10, 0], [10, 2], [2, 2], [2, 10], [0, 10]]; const r = placeAps([room('L', 'classroom', L)]);
   assert.ok(inside([r.aps[0].x, r.aps[0].y], L));
 });
-test('auditorium sized by clients: 500 / 70 = 8 APs, all inside and at least the minimum spacing apart', () => {
+test('auditorium sized by clients: 500 / 50 = 10 APs, all inside and at least the minimum spacing apart', () => {
   const p = rect(0, 0, 30, 25), r = placeAps([room('Aud', 'auditorium', p)]);
-  assert.equal(r.aps.length, 8); for (const a of r.aps) assert.ok(inside([a.x, a.y], p));
+  assert.equal(r.aps.length, 10); for (const a of r.aps) assert.ok(inside([a.x, a.y], p));
   for (const a of r.aps) for (const b of r.aps) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 4);
 });
 test('auditorium APs go on the two long side walls plus one catwalk AP, never on the ceiling over the seats', () => {
   const p = rect(0, 0, 16, 19), r = placeAps([room('Aud', 'auditorium', p)]), side = r.aps.filter((a) => a.mount === 'side wall'), cat = r.aps.filter((a) => a.mount === 'catwalk');
-  assert.equal(r.aps.length, 8); assert.equal(cat.length, 1); assert.equal(side.length, 7);
+  assert.equal(r.aps.length, 10); assert.equal(cat.length, 1); assert.equal(side.length, 9);
   for (const a of side) assert.ok(a.x < 1 || a.x > 15, `${a.id} at x ${a.x} is not on a side wall`);
   assert.ok(Math.abs(cat[0].x - 8) < 0.01 && cat[0].y < 19 / 2, 'catwalk AP sits over the front half, centred');
 });
-test('conservative sizing at 50 clients per AP adds APs', () => assert.equal(placeAps([room('Aud', 'auditorium', rect(0, 0, 30, 25))], { clientsPerAp: 50 }).aps.length, 10));
+test('the clients-per-AP setting drives the count: 70 needs 8 APs, 35 needs 15', () => { for (const [clientsPerAp, n] of [[70, 8], [35, 15]]) assert.equal(placeAps([room('Aud', 'auditorium', rect(0, 0, 30, 25))], { clientsPerAp }).aps.length, n); });
 test('a 60 m corridor gets APs every ~25 m; storage gets none', () => {
   const r = placeAps([room('C1', 'corridor', rect(0, 0, 60, 3)), room('S1', 'storage', rect(0, 5, 3, 3))]);
   assert.equal(r.aps.filter((a) => a.archetype === 'corridor').length, 2); assert.ok(r.skipped.some((s) => s.room === 'S1'));

@@ -8,7 +8,7 @@ import { KNOBS, KNOB_GROUPS, OFFSETS, knobsByGroup } from '../src/knobs.js';
 const out = [];
 out.push('# Knob reference');
 out.push('');
-out.push('Every setting that changes the design, the checks or the RF model. Generated from `explorer/src/knobs.js`; a test fails when a default in the code has no entry here, so this file cannot drift.');
+out.push('Every setting that changes the design, the checks or the RF model. Generated from `explorer/src/knobs.js`; a test fails when a default in the code has no entry here, but it does not compare the values. Check those against the code.');
 out.push('');
 out.push('`kind` says what a change does: **what-if** changes a prediction for the current view and is not saved; **design** is a saved decision; **model** is a physical-model assumption; **process** is a rollout or calibration rule.');
 out.push('');

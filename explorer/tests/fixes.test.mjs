@@ -12,7 +12,7 @@ import { fixBarHtml } from '../src/fix-ui.js';
 const demo = JSON.parse(readFileSync(new URL('../model.json', import.meta.url), 'utf8'));
 const hospital = createProject({ name: 'h', scenario: 'hospital', floors: 2, now: 1, id: 'h' }).model;
 // The template itself has no gaps, so take out the AP that serves Patient room 112, with its cable and switch port
-const GONE = 'N-A1-AP-10'; hospital.devices = hospital.devices.filter((d) => d.id !== GONE); hospital.links = hospital.links.filter((l) => l.a !== GONE && l.b !== GONE);
+const GONE = 'N-A1-AP-11'; hospital.devices = hospital.devices.filter((d) => d.id !== GONE); hospital.links = hospital.links.filter((l) => l.a !== GONE && l.b !== GONE);
 for (const d of hospital.devices) if (d.ztp?.ports) d.ztp.ports = d.ztp.ports.filter((p) => p.device !== GONE);
 const broken = (k) => { const m = structuredClone(demo); FAULTS[k].apply(m); return m; };
 const status = (m, id) => runRules(m).find((r) => r.id === id).status;

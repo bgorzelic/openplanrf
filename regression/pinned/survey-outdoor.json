@@ -1,0 +1,22 @@
+[
+ {
+  "measuredDbm": -52,
+  "predictedDbm": -54,
+  "distanceM": 7.6
+ },
+ {
+  "measuredDbm": -58,
+  "predictedDbm": -52.1,
+  "distanceM": 10.6
+ },
+ {
+  "measuredDbm": -66,
+  "predictedDbm": -54.9,
+  "distanceM": 16.6
+ },
+ {
+  "measuredDbm": -71,
+  "predictedDbm": -59.2,
+  "distanceM": 26
+ }
+]

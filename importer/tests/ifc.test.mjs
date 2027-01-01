@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from 'web-ifc';
-import { readIfc, minAreaRect } from '../src/ifc.mjs';
+import { readIfc, minAreaRect, meshOutline } from '../src/ifc.mjs';
 import { wallLoss } from '../src/attenuation.mjs';
 import { inferArchetype } from '../src/names.mjs';
-import { sampleIfc } from './fixtures-ifc.mjs';
+import { polygonArea } from '../src/detect.mjs';
+import { sampleIfc, feetIfc, bentIfc } from './fixtures-ifc.mjs';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 const api = new W.IfcAPI();
@@ -48,4 +49,22 @@ test('a file with no storeys says so instead of returning silently empty', () =>
   const m = readIfc(api, W, new TextEncoder().encode(empty));
   assert.equal(m.storeys.length, 0);
   assert.ok(m.warnings.some((w) => /No building storeys/.test(w)), m.warnings.join(' | '));
+});
+
+test('a model in feet gives the same walls, and its layers and storey heights in metres', () => {
+  const m = readIfc(api, W, new TextEncoder().encode(feetIfc())), a = m.storeys[0].walls.find((w) => w.name === 'Wall A');
+  near(m.unitM, 0.3048, 1e-9, 'unit'); near(m.storeys[0].elevationM, 3.048, 1e-6, '10 ft'); near(a.thicknessM, 0.1625, 1e-3, 'body'); near(a.layerSum, 0.1625, 1e-3, 'layers');
+});
+
+test('an L-shaped space keeps its shape; a bent wall is named', () => {
+  const m = readIfc(api, W, new TextEncoder().encode(bentIfc())), c = m.storeys[0].spaces.find((s) => s.number === 'C1');
+  near(polygonArea(c.polygon), 96, 0.1, 'corridor m2 (its hull is 348)'); assert.equal(c.polygon.length, 6);
+  assert.equal(m.warnings.length, 1); assert.match(m.warnings[0], /^1 wall is curved or bent.*Curved wall/); assert.deepEqual(model.warnings, []);
+});
+
+test('outline of a triangle mesh: holes, a corner on a neighbour\'s side, and a mesh that does not close', () => {
+  const quad = (x0, y0, x1, y1) => [[[x0, y0], [x1, y0], [x1, y1]], [[x0, y0], [x1, y1], [x0, y1]]];
+  const ring = meshOutline([...quad(0, 0, 9, 3), ...quad(0, 3, 3, 6), ...quad(6, 3, 9, 6), ...quad(0, 6, 9, 9)]);
+  near(polygonArea(ring), 81, 1e-9, 'outside of the ring'); assert.equal(ring.length, 4);
+  assert.equal(meshOutline([...quad(0, 0, 1, 1), ...quad(5, 5, 6, 6)]), null, 'two separate pieces'); assert.equal(meshOutline([]), null);
 });

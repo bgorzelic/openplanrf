@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import * as W from 'web-ifc';
 import { readIfc } from '../src/ifc.mjs';
+import { polygonArea } from '../src/detect.mjs';
 
 const read = (name) => readFileSync(new URL(`../../examples/ifc/${name}`, import.meta.url));
 const notice = readFileSync(new URL('../../examples/README.md', import.meta.url), 'utf8');
@@ -36,4 +37,10 @@ test('the duplex apartment model reads as metres, storeys, walls and named space
   assert.ok(walls.some((w) => w.ifcType === 'IfcWallStandardCase'));
   assert.ok(walls.some((w) => w.role === 'door' || w.ifcType === 'IfcDoor'));
   assert.deepEqual(model.warnings, []);
+});
+
+test('the clinic model: real room outlines, and only its two curved walls are named', () => {
+  const { storeys, warnings } = readIfc(api, W, new Uint8Array(read('clinic-architectural.ifc'))), area = (n) => polygonArea(storeys.flatMap((s) => s.spaces).find((s) => s.name === n).polygon);
+  assert.ok(Math.abs(area('CENTRAL WAITING 1AC1') - 136.8) < 0.1, `${area('CENTRAL WAITING 1AC1')}`); assert.ok(Math.abs(area('CORRIDOR 1BC4') - 41.7) < 0.1, `${area('CORRIDOR 1BC4')}`);
+  assert.match(warnings[0], /^2 walls are curved or bent.*311808.*312802/); assert.ok(!warnings.some((w) => /simplified/.test(w)));
 });

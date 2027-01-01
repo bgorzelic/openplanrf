@@ -1,0 +1,9 @@
+{
+ "readings": 300,
+ "n": 3.53,
+ "offsetDb": -3.29,
+ "wallScale": 1.59,
+ "typicalErrorDb": 12.39,
+ "fittedErrorDb": 2.38,
+ "blocks": 16
+}

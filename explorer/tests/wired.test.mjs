@@ -113,3 +113,26 @@ test('the PoE rule prints watts to 0.1 W, not floating-point noise, with fractio
   const poe = runRules(m).find((r) => r.id === 'poe');
   assert.doesNotMatch(poe.detail, /\d\.\d{2,}/, poe.detail);
 });
+
+test('auto-place leaves the ports and power cameras already use alone', async () => {
+  const { createProject } = await import('../src/projects.js'), { propose, applyProposal } = await import('../src/autoplace.js'), { runRules } = await import('../src/rules.js');
+  const site = (scenario, cameras, bare) => {
+    let m = createProject({ name: 's', scenario, floors: 1, now: 1, id: 's' }).model; const r = m.rooms.find((x) => x.floor === 1);
+    if (bare) { const aps = new Set(m.devices.filter((d) => d.type === 'ap').map((d) => d.id)); m = { ...m, devices: m.devices.filter((d) => !aps.has(d.id)), links: m.links.filter((l) => !aps.has(l.a)) }; }
+    for (let i = 0; i < cameras; i++) m = addWired(m, { type: 'camera', campus: r.campus, building: r.building, floor: 1, x: r.box[0] + 1 + i * 0.2, z: r.box[2] + 1 }).model; return m;
+  };
+  for (const [m, o] of [[site('school', 4), { clientsPerAp: 10 }], [site('office', 8, true), {}]]) {
+    const p = propose(m, o), n = applyProposal(m, p), ports = n.devices.filter((d) => d.closet && d.port != null).map((d) => `${d.closet}/${d.port}`);
+    assert.ok(p.summary.total); assert.equal(new Set(ports).size, ports.length); for (const c of p.summary.closets) assert.ok(c.aps <= c.max);
+    const s = Object.fromEntries(runRules(n).map((r) => [r.id, r.status])); assert.deepEqual([s.portclash, s.ports, s.poe], ['pass', 'pass', 'pass']);
+  }
+  const full = site('office', 16, true), p = propose(full); assert.ok(p.summary.closets.every((c) => c.aps <= c.max)); // 16 of 18 usable ports are cameras
+  assert.ok(p.summary.unassigned > 0, 'an access point with no port left is reported, not squeezed in');
+});
+
+test('two devices on one port fail a check, and the fix moves the second', async () => {
+  const { createProject } = await import('../src/projects.js'), { runRules } = await import('../src/rules.js'), { fixRule } = await import('../src/fixes.js');
+  const m = createProject({ name: 's', scenario: 'office', floors: 1, now: 1, id: 's' }).model, [a, b] = m.devices.filter((d) => d.type === 'ap'); b.port = a.port;
+  const r = runRules(m).find((x) => x.id === 'portclash'); assert.equal(r.status, 'fail'); assert.deepEqual(r.offenders, [b.id]); assert.ok(r.detail.includes(`${a.id} and ${b.id}`));
+  const { option } = fixRule(m, 'portclash'); assert.ok(option.reaches); assert.equal(runRules(option.model).find((x) => x.id === 'portclash').status, 'pass');
+});

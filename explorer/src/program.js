@@ -33,10 +33,27 @@ export const ROOM_TYPES = [
   T('parking', 'Parking', 'parking areas', '(?:visitor |staff |car )?parking(?: (?:lots?|areas?))?|car parks?', 'parking', 30, 16, { outside: true }),
 ];
 export const typeOf = (id) => ROOM_TYPES.find((t) => t.id === id) ?? null;
-const NUM = { a: 1, an: 1, one: 1, single: 1, two: 2, double: 2, three: 3, triple: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, dozen: 12 };
+const NUM = { a: 1, an: 1, single: 1, double: 2, triple: 3 }; // other number words are digits by the time a pattern looks (plainBrief)
 const ORD = { ground: 1, first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, top: Infinity };
 const N = `(\\d[\\d,]*|${Object.keys(NUM).join('|')})`, num = (s) => (NUM[String(s).toLowerCase()] ?? +String(s).replace(/,/g, ''));
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+// Written numbers as digits, up to the thousands, so the patterns below see one kind: "twenty-five offices" is 25, "a hundred and two" is 102, "two dozen" is 24.
+const UNITS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], TEENS = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], TENS = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const U = UNITS.join('|'), SMALL = `(?:(?:${TENS.join('|')})(?:[ -](?:${U}))?|${TEENS.join('|')}|${U})`, LOW = `(?:${SMALL}|\\d[\\d,]*)`, JOIN = '(?:[ -]and[ -]|[ -])', HUNDRED = `(?:(?:an?|${LOW})[ -]hundred(?:${JOIN}${LOW}\\b)?)`;
+const WRITTEN = new RegExp(`\\b(?:(?:an?|${HUNDRED}|${LOW})[ -]thousand(?:${JOIN}(?:${HUNDRED}|${LOW})\\b)?|${HUNDRED}|half a dozen|(?:an?|${LOW})[ -]dozen|${SMALL})\\b(?![ -](?:hundred|thousand|million|dozen))`, 'g');
+function valueOf(phrase) {
+  if (phrase === 'half a dozen') return 6; let total = 0, part = 0;
+  for (const w of phrase.split(/[ -]/)) {
+    if (w === 'hundred') part *= 100; else if (w === 'dozen') part *= 12; else if (w === 'thousand') { total += part * 1000; part = 0; }
+    else if (w !== 'and') part += /^an?$/.test(w) ? 1 : /^\d/.test(w) ? +w.replace(/,/g, '') : (UNITS.indexOf(w) + 1 || (TEENS.indexOf(w) + 1 ? TEENS.indexOf(w) + 10 : (TENS.indexOf(w) + 2) * 10));
+  }
+  return total + part;
+}
+const TYPE_WORDS = ROOM_TYPES.map((t) => t.re).join('|'), SOME = '(?:(?:an?|any) )?(?:(?!and\\b|with\\b|of\\b|or\\b|nor\\b|but\\b|to\\b)[a-z-]+ )?';
+// "no gym", "without a kitchen or a library", "doesn't have a lobby": rooms the sentence rules out, taken out before anything is counted
+const RULED_OUT = new RegExp(`(?:\\b(?:no|not|without|excluding|except(?: for)?)|n't) (?:(?:have|need|include|want|require) )?${SOME}(?:${TYPE_WORDS})\\b(?:,? (?:or|nor) (?:no )?${SOME}(?:${TYPE_WORDS})\\b)*`, 'g');
+export const plainBrief = (text) => String(text ?? '').toLowerCase().replace(/[‐-―]/g, '-').replace(/’/g, "'").replace(/\s+/g, ' ').replace(WRITTEN, valueOf).replace(RULED_OUT, ' ; ');
 
 // Makes any room list safe to lay out: known types, whole counts, bounded sizes, floors that exist. Returns { floors, rooms, notes } or null when nothing is left.
 export function normaliseProgram(p) {
@@ -55,9 +72,9 @@ export function normaliseProgram(p) {
 
 // Reads counts, floors, people and sizes from the sentence. null when it names no room beyond the building itself, so the caller uses a template.
 export function parseProgram(text) {
-  const b = ` ${String(text ?? '').toLowerCase().replace(/[‐-―]/g, '-')} `, fm = new RegExp(`\\b${N}[- ]?(?:floors?|storeys?|stor(?:y|ies)|levels?)\\b`).exec(b), floors = fm ? num(fm[1]) : 1, seen = [], rooms = [], uncounted = [];
+  const b = ` ${plainBrief(text)} `, fm = new RegExp(`\\b${N}[- ]?(?:floors?|storeys?|stor(?:y|ies)|levels?)\\b`).exec(b), floors = fm ? num(fm[1]) : 1, seen = [], rooms = [], uncounted = [];
   for (const t of ROOM_TYPES) {
-    const re = new RegExp(`\\b(?:${N}\\s+(?:(?!floors?\\b|storeys?\\b|stor(?:y|ies)\\b|levels?\\b|with\\b|and\\b|of\\b)[a-z-]+\\s+){0,2}?)?(${t.re})\\b(?!\\s*(?:building|block|tower|complex|park)\\b)`, 'g');
+    const re = new RegExp(`\\b(?:${N}\\s+(?:(?!floors?\\b|storeys?\\b|stor(?:y|ies)\\b|levels?\\b|with\\b|and\\b|of\\b|hundreds?\\b|thousands?\\b|million\\b|dozens?\\b)(?:\\d+-)?[a-z][a-z-]*\\s+){0,2}?)?(${t.re})\\b(?!\\s*(?:building|block|tower|complex|park)\\b)`, 'g');
     for (let m; (m = re.exec(b)); ) {
       const at = m.index + m[0].length - m[2].length, end = m.index + m[0].length; if (seen.some(([s, e]) => at < e && end > s)) continue;
       const tail = b.slice(end).split(/[,;.](?!\d)|\band\b|\bplus\b|\bwith\b(?! (?:about |up to |around )?\d)/)[0], sizeM = /(\d+(?:\.\d+)?)\s*(m|metres?|meters?|ft|feet)?\s*(?:x|by)\s*(\d+(?:\.\d+)?)\s*(m|metres?|meters?|ft|feet)\b/.exec(tail);
@@ -79,7 +96,7 @@ export function parseProgram(text) {
 
 // A language model's room list, kept only as far as the sentence supports it: a count, size or head count whose number is not in the text is dropped.
 export function groundProgram(p, text) {
-  const b = String(text ?? '').toLowerCase(), said = new Set([...b.matchAll(/\d[\d,]*(?:\.\d+)?/g)].map((m) => num(m[0]))); for (const w of b.match(/[a-z]+/g) ?? []) if (NUM[w] && !/^an?$/.test(w)) said.add(NUM[w]);
+  const b = plainBrief(text), said = new Set([...b.matchAll(/\d[\d,]*(?:\.\d+)?/g)].map((m) => num(m[0]))); for (const w of b.match(/[a-z]+/g) ?? []) if (NUM[w] && !/^an?$/.test(w)) said.add(NUM[w]);
   const floors = said.has(Math.round(+p?.floors)) ? Math.round(+p.floors) : 1, metric = !/\b(?:ft|feet|foot|sq ?ft)\b/.test(b);
   const rooms = (Array.isArray(p?.rooms) ? p.rooms : []).filter((r) => { const n = Math.round(+r?.count), t = typeOf(r?.type); return t && (said.has(n) || said.has(n / floors) || (n === 1 && new RegExp(`\\b(?:${t.re})\\b`).test(b))); })
     .map(({ type, count, w, d, clients, floor }) => ({ type, count, ...(metric && said.has(+w) && said.has(+d) ? { w, d } : {}), ...(said.has(+clients) ? { clients } : {}), ...(floor ? { floor } : {}) }));

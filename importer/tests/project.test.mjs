@@ -53,6 +53,19 @@ test('parse rejects wrong schema, newer version and broken walls', () => {
   assert.equal(parseProject({ ...ok, rooms: [{ ...ok.rooms[0], archetype: 'spaceship' }] }).rooms[0].archetype, 'other');
 });
 
+test('page numbers outside a sane range are refused, not shown', () => {
+  const ok = serializeProject(sample()), at = (source) => () => parseProject({ ...ok, source: { ...ok.source, ...source } });
+  for (const bad of [3e7, 0, -1, 1.5, '9', Infinity]) assert.throws(at({ pageCount: bad }), /pageCount/);
+  assert.throws(at({ page: 0 }), /page must/); assert.equal(at({ pageCount: 400, page: 399 })().source.page, 399); assert.equal(at({ pageCount: undefined })().source.pageCount, 1);
+});
+
+test('how a drawing was read survives a round trip; nonsense is dropped', () => {
+  const cad = { unitM: 0.0254, storey: null, frame: { res: 0.02, x0: 12.5, y1: 40, pad: 24 }, layers: [{ name: 'A-WALL', role: 'wall', include: false, material: 'brick', materialSource: 'user' }] }, ok = serializeProject({ ...sample(), cad });
+  assert.deepEqual(parseProject(JSON.stringify(ok)).cad, cad); assert.equal(parseProject(serializeProject(sample())).cad, null);
+  for (const bad of [5, { ...cad, unitM: 'x' }, { ...cad, frame: { ...cad.frame, res: 0 } }, { ...cad, frame: null }]) assert.equal(parseProject({ ...ok, cad: bad }).cad, null);
+  assert.deepEqual(parseProject({ ...ok, cad: { ...cad, layers: [null, { name: 'X', role: 'moat' }] } }).cad.layers, []);
+});
+
 test('designer export converts pixels to metres in the campus box format', () => {
   const d = toDesigner(sample(0.05));
   assert.equal(d.units, 'm');
@@ -87,4 +100,10 @@ test('materials list covers P.2040 and the measured partitions, default first', 
   assert.match(MATERIALS[0].label, /drywall partition \(measured 10\.1 dB @5 GHz, iBwave 2018\)/);
   assert.ok(MATERIALS.some((m) => m.id === 'concrete') && MATERIALS.some((m) => m.id === 'glass'));
   assert.equal(new Set(MATERIALS.map((m) => m.id)).size, MATERIALS.length);
+});
+
+test('history knows whether a file holds the work', () => {
+  const h = createHistory(); assert.equal(h.unsaved, false);
+  h.record(1); assert.equal(h.unsaved, true); h.saved(); assert.equal(h.unsaved, false); h.undo(2); assert.equal(h.unsaved, true); h.saved(); h.redo(1); assert.equal(h.unsaved, true);
+  h.clear(); assert.equal(h.unsaved, true, 'dropping the undo steps saves nothing');
 });

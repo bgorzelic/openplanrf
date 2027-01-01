@@ -1,8 +1,9 @@
 // Calibration from survey readings: parse a plain CSV, rebuild each reading with the heatmap's own geometry, fit with the engine's
 // tested fitter, and say honestly whether the result earns the word "calibrated". Pure functions, no DOM; runs in the browser and in node.
 import { fit, evaluate, crossValidate, DEFAULTS, FSPL1 } from '../../engine/src/calibrate.mjs';
-import { attachWalls, pathGeometry, wallLossDb, apTxDbm, AP_GAIN, CLIENT_HEIGHT_M, DEFAULT_RF } from '../../engine/src/rf.mjs';
+import { attachWalls, pathGeometry, wallLossDb, apTxDbm, gainStepDb, patternDb, AP_GAIN, CLIENT_HEIGHT_M, DEFAULT_RF } from '../../engine/src/rf.mjs';
 import { canonicalJson, sha256Hex } from './fingerprint.js';
+import { readSurveyCsv, numberIn, floorIn } from './survey-csv.js';
 
 export const POINT_FLOOR = 150; // readings needed before the word "calibrated" is allowed (assumption, starting at the report's own figure)
 export const MIN_BAND = 20;     // readings a band needs before it is fitted at all
@@ -11,6 +12,7 @@ const BLOCK_M = 10;
 const KEYS = ['pathN', 'levelOff', 'wallScale', 'calInfo'];
 
 // Bind the fit to the prediction inputs, leaving its fitted coefficients out of the digest.
+// v2: fits made before 2027-01-01 stopped short of the best values (see DECISIONS.md), so they read as stale until the readings are fitted again.
 // The AP records include antenna, radio profile and band configuration; room, wall and slab geometry can change the sampled paths.
 export function calibrationFingerprint(model, settings = {}) {
   const rf = { ...DEFAULT_RF, ...settings };
@@ -18,10 +20,10 @@ export function calibrationFingerprint(model, settings = {}) {
   const { rooms, walls, levels, foliage, radio } = model;
   const aps = model.devices.filter((device) => device.type === 'ap').map((device) => ({
     id: device.id, pos: device.pos, campus: device.campus, building: device.building, floor: device.floor,
-    room: device.room, archetype: device.archetype, outdoor: device.outdoor, antenna: device.antenna,
+    room: device.room, archetype: device.archetype, outdoor: device.outdoor, antenna: device.antenna, gains: device.gains,
     radioProfile: device.ztp?.radio_profile, radio: device.ztp?.radio,
   }));
-  return `fit-v1-${sha256Hex(canonicalJson({ rooms, walls, levels, foliage, radio, aps, rf }))}`;
+  return `fit-v2-${sha256Hex(canonicalJson({ rooms, walls, levels, foliage, radio, aps, rf }))}`;
 }
 
 export function effectiveCalibration(patch, model, settings) {
@@ -39,21 +41,18 @@ export function rfForModel(model, settings = {}) {
 }
 
 export function parseReadings(text, model) {
-  const lines = String(text).split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'));
-  if (!lines.length) throw new Error('the CSV is empty');
-  const head = lines.shift().split(',').map((s) => s.trim());
-  for (const k of ['x_m', 'y_m', 'band', 'rssi', 'ap']) if (!head.includes(k)) throw new Error(`survey CSV needs a "${k}" column`);
+  const { rows } = readSurveyCsv(text, ['x_m', 'y_m', 'band', 'rssi', 'ap'], 'survey CSV');
   const aps = new Map(model.devices.filter((d) => d.type === 'ap').flatMap((d) => [[d.id, d], ...(d.name ? [[d.name, d]] : [])]));
   const readings = [], rejected = [];
-  lines.forEach((l, i) => {
-    const row = i + 2, c = l.split(',').map((s) => s.trim()), o = Object.fromEntries(head.map((h, j) => [h, c[j]]));
-    const rssi = Number(o.rssi), x = Number(o.x_m), y = Number(o.y_m), floor = Number(o.floor || 1);
-    const why = !aps.has(o.ap) ? `AP "${o.ap}" is not in this design`
+  for (const { line: row, values: o } of rows) {
+    const ap = aps.get(o.ap), rssi = numberIn(o.rssi), x = numberIn(o.x_m), y = numberIn(o.y_m), floor = ap ? floorIn(o.floor, ap, model.rooms) : null;
+    const why = !ap ? `AP "${o.ap}" is not in this design`
       : !FSPL1[o.band] ? `band "${o.band}" must be 2.4, 5 or 6`
       : !Number.isFinite(rssi) || rssi > 0 || rssi < -110 ? `rssi "${o.rssi}" is not a plausible dBm value`
-      : !Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(floor) ? 'position is not a number' : null;
-    if (why) rejected.push({ row, why }); else readings.push({ row, x, y, floor, band: o.band, rssi, ap: aps.get(o.ap).id });
-  });
+      : !Number.isFinite(x) || !Number.isFinite(y) ? 'position is missing or not a number'
+      : floor == null ? `floor "${o.floor}" is not in the building of ${o.ap}` : null;
+    if (why) rejected.push({ row, why }); else readings.push({ row, x, y, floor, band: o.band, rssi, ap: ap.id });
+  }
   return { readings, rejected };
 }
 
@@ -70,7 +69,7 @@ export function buildObservations(model, readings, s) {
     if (g.mode) { skipped.push({ row: r.row, why: 'outdoor path: calibration covers indoor paths only' }); continue; }
     if (g.d < 1) { skipped.push({ row: r.row, why: 'closer than 1 m to the AP' }); continue; }
     obs.push({ ap: r.ap, band: r.band, rssi: r.rssi, pt, floor: r.floor, dist_m: g.d, tx: apTxDbm(a, model, r.band) + (s.power || 0) + (s.rssi ?? DEFAULT_RF.rssi) - DEFAULT_RF.rssi, gain: AP_GAIN[r.band],
-      wallDb: wallLossDb(g, r.band, s), fixedDb: s.floorDb * g.floors - (g.pat ?? 0) - (g.peak != null ? g.peak - (AP_GAIN[r.band] ?? 0) : 0), walls: {},
+      wallDb: wallLossDb(g, r.band, s), fixedDb: s.floorDb * g.floors - patternDb(g, r.band) - gainStepDb(g.peak, r.band), walls: {},
       block: `${a.campus}|${a.building}|${r.floor}|${Math.floor(r.x / BLOCK_M)}|${Math.floor(r.y / BLOCK_M)}` });
   }
   return { obs, skipped };

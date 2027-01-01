@@ -54,3 +54,12 @@ test('a source on one campus does nothing on another: separate campuses are sepa
   const a = rfReport(two(), DEFAULT_RF), m = two(), c = a.rows.find((r) => r.id === 'S-AP-1'), f = 5000 + 5 * c.channel; m.interferers = [src('video', 14, { lowMHz: f - 8, highMHz: f + 8 })];
   const b = rfReport(m, DEFAULT_RF); near(b.rows.find((r) => r.id === 'S-AP-1').sinr, c.sinr); assert.deepEqual(b.rows.find((r) => r.id === 'S-AP-1').sources, []); assert.equal(b.rows.find((r) => r.id === 'AP-1').sources.length, 1);
 });
+test('moving off interference stays on channels the region allows', () => {
+  const room = { campus: 'N', building: 'A', floor: 1, name: 'R', archetype: 'classroom', box: [0, 0, 0, 10, 3, 10] }, m = { site: { region: 'EU' }, rooms: [room], devices: [{ id: 'a', type: 'ap', campus: 'N', building: 'A', floor: 1, room: 'R', archetype: 'classroom', pos: [5, 2.7, 5], group: 'A' }] };
+  m.interferers = [36, 40, 44, 48].map((channel, i) => addSource(m, 'wifi', { id: `I${i}`, channel, eirpDbm: 30 - i, duty: 1, pos: [4, 1, 4], floor: 1, campus: 'N', room: 'R' }));
+  const ch = rfReport(m, { ...DEFAULT_RF, avoidSources: true }).rows[0].channel; assert.ok([36, 40, 44, 48].includes(ch), `channel ${ch}`);
+});
+test('a fleet with every share at 0 counts as no fleet, not as a pass', () => {
+  const m = { rooms: [], devices: [{ id: 'a', type: 'ap', campus: 'N', building: 'A', floor: 1, room: 'R', archetype: 'classroom', pos: [5, 2.7, 5] }] }, r = rfReport(m, { ...DEFAULT_RF, fleet: { shares: { 'intel-ax203': 0 }, sixShare: 0.6 } });
+  assert.deepEqual(r.rows, rfReport(m, DEFAULT_RF).rows); assert.ok(Number.isFinite(r.rows[0].mcs));
+});

@@ -1,0 +1,198 @@
+{
+  "schema": "openplan-wlan/vendor-profile",
+  "version": 1,
+  "kind": "ap",
+  "vendor": "HPE Aruba Networking",
+  "model": "AP-735",
+  "family": "730 Series",
+  "hardwareVersion": {
+    "value": null,
+    "source": null,
+    "note": "The source names no hardware version."
+  },
+  "skus": [
+    {
+      "value": "S1G43A",
+      "source": "ds",
+      "quote": "S1G43A",
+      "note": "US"
+    },
+    {
+      "value": "S1G42A",
+      "source": "ds",
+      "quote": "S1G42A",
+      "note": "rest of world"
+    }
+  ],
+  "generation": "Wi-Fi 7",
+  "placement": "indoor",
+  "antenna": {
+    "type": {
+      "value": "integrated",
+      "source": "ds",
+      "quote": "integrated antennas",
+      "note": "omnidirectional, with downtilt"
+    },
+    "pattern": {
+      "value": null,
+      "source": null,
+      "note": "No pattern file with an open licence was found. Open your own file from the maker instead."
+    }
+  },
+  "radios": [
+    {
+      "band": "2.4",
+      "streams": {
+        "value": 2,
+        "source": "ds",
+        "quote": "(concurrent) 802.11be 2x2 MIMO"
+      },
+      "maxWidthMHz": {
+        "value": 40,
+        "source": "ds",
+        "quote": "2.4 GHz | 20 MHz40 MHz"
+      },
+      "maxTxDbm": {
+        "value": 21,
+        "source": "ds",
+        "quote": "+21 dBm (18 dBm per chain)",
+        "note": "conducted total over all chains, before antenna gain; 18 dBm per chain; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 5.1,
+        "source": "ds",
+        "quote": "peak antenna gain of 5.1 dBi in 2.4 GHz, 5.5 dBi in 5 GHz and 5.3 dBi in 6 GHz",
+        "note": "peak gain"
+      },
+      "averageGainDbi": {
+        "value": 3.9,
+        "source": "ds",
+        "quote": "average pattern is 3.9 dBi in 2.4 GHz, 4.1 dBi in 5 GHz and 3.9 dBi in 6 GHz",
+        "note": "peak of the combined average pattern of all chains; recorded, not used by the prediction"
+      }
+    },
+    {
+      "band": "5",
+      "streams": {
+        "value": 2,
+        "source": "ds",
+        "quote": "(concurrent) 802.11be 2x2 MIMO"
+      },
+      "maxWidthMHz": {
+        "value": 160,
+        "source": "ds",
+        "quote": "5 GHz | 160 MHz"
+      },
+      "maxTxDbm": {
+        "value": 21,
+        "source": "ds",
+        "quote": "+21 dBm (18 dBm per chain)",
+        "note": "conducted total over all chains, before antenna gain; 18 dBm per chain; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 5.5,
+        "source": "ds",
+        "quote": "peak antenna gain of 5.1 dBi in 2.4 GHz, 5.5 dBi in 5 GHz and 5.3 dBi in 6 GHz",
+        "note": "peak gain"
+      },
+      "averageGainDbi": {
+        "value": 4.1,
+        "source": "ds",
+        "quote": "average pattern is 3.9 dBi in 2.4 GHz, 4.1 dBi in 5 GHz and 3.9 dBi in 6 GHz",
+        "note": "peak of the combined average pattern of all chains; recorded, not used by the prediction"
+      }
+    },
+    {
+      "band": "6",
+      "streams": {
+        "value": 2,
+        "source": "ds",
+        "quote": "(concurrent) 802.11be 2x2 MIMO"
+      },
+      "maxWidthMHz": {
+        "value": 320,
+        "source": "ds",
+        "quote": "6 GHz | 320 MHz"
+      },
+      "maxTxDbm": {
+        "value": 21,
+        "source": "ds",
+        "quote": "+21 dBm (18 dBm per chain)",
+        "note": "conducted total over all chains, before antenna gain; 18 dBm per chain; lower in some countries"
+      },
+      "antennaGainDbi": {
+        "value": 5.3,
+        "source": "ds",
+        "quote": "peak antenna gain of 5.1 dBi in 2.4 GHz, 5.5 dBi in 5 GHz and 5.3 dBi in 6 GHz",
+        "note": "peak gain"
+      },
+      "averageGainDbi": {
+        "value": 3.9,
+        "source": "ds",
+        "quote": "average pattern is 3.9 dBi in 2.4 GHz, 4.1 dBi in 5 GHz and 3.9 dBi in 6 GHz",
+        "note": "peak of the combined average pattern of all chains; recorded, not used by the prediction"
+      }
+    }
+  ],
+  "sixGhz": {
+    "lowPowerIndoor": {
+      "value": true,
+      "source": "ds",
+      "quote": "part of the low power indoor (LPI) device class"
+    },
+    "standardPowerAfc": {
+      "value": false,
+      "source": "ds",
+      "quote": "does not require an automated frequency coord",
+      "note": "low power indoor class, so no AFC"
+    }
+  },
+  "ethernet": [
+    {
+      "value": "E0, E1: 100/1000/2500/5000BASE",
+      "source": "ds",
+      "quote": "E0, E1: Two Ethernet wired network ports (RJ‑45) • Auto‑sensing link speed (100/1000/2500/5000BASE‑T)"
+    }
+  ],
+  "power": {
+    "maxDrawW": {
+      "value": 36,
+      "source": "ds",
+      "quote": "PoE powered: 24W/36W",
+      "note": "with a USB device; 24 W without"
+    },
+    "poeIn": {
+      "value": "802.3at/bt PoE (class 4 or higher)",
+      "source": "ds",
+      "quote": "802.3at/bt PoE (class 4 or higher)"
+    },
+    "reducedModeOn": {
+      "value": "802.3at (class 4): disable the USB ports",
+      "source": "ds",
+      "quote": "When powered by 802.3at (class 4) PoE with the IPM feature disabled, the access point will disable the USB ports",
+      "note": "with power monitoring off"
+    }
+  },
+  "bom": {
+    "mountKit": {
+      "value": null,
+      "source": null,
+      "note": "Not read from the source."
+    },
+    "licence": {
+      "value": null,
+      "source": null,
+      "note": "Not read from the source."
+    }
+  },
+  "sources": [
+    {
+      "id": "ds",
+      "title": "HPE Aruba Networking 730 Series Campus Access Points (copy on a reseller's site)",
+      "url": "https://www.barcodesinc.com/media/pdf/Aruba/730-series-ap.pdf",
+      "accessed": "2027-01-01",
+      "checkedBy": "script"
+    }
+  ],
+  "notes": []
+}

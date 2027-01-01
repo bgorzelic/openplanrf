@@ -1,0 +1,160 @@
+{
+ "rooms": 32,
+ "walls": 38,
+ "devices": {
+  "access-switch": 4,
+  "ap": 28,
+  "core-switch": 2,
+  "firewall": 1,
+  "isp": 1
+ },
+ "links": {
+  "cable": 28,
+  "fiber": 10,
+  "wan": 1
+ },
+ "coverage": [
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "bands": {
+    "5": {
+     "primary": 97.2,
+     "secondary": 87.7,
+     "snr": 99.5,
+     "cochannel": 99.7,
+     "all": 87,
+     "locate": 42.8
+    },
+    "6": {
+     "primary": 95.1,
+     "secondary": 79.9,
+     "snr": 92.2,
+     "cochannel": 100,
+     "all": 78.7,
+     "locate": 42.8
+    },
+    "2.4": {
+     "primary": 99.8,
+     "secondary": 97.1,
+     "snr": 100,
+     "cochannel": 37.2,
+     "all": 34.5,
+     "locate": 42.8
+    }
+   }
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "bands": {
+    "5": {
+     "primary": 97.2,
+     "secondary": 92.7,
+     "snr": 99.5,
+     "cochannel": 99.8,
+     "all": 92.1,
+     "locate": 42.8
+    },
+    "6": {
+     "primary": 95.9,
+     "secondary": 90.1,
+     "snr": 95,
+     "cochannel": 100,
+     "all": 89.6,
+     "locate": 42.8
+    },
+    "2.4": {
+     "primary": 99.8,
+     "secondary": 97.5,
+     "snr": 100,
+     "cochannel": 28.7,
+     "all": 26.1,
+     "locate": 42.8
+    }
+   }
+  }
+ ],
+ "channels5": {
+  "36": 6,
+  "44": 6,
+  "48": 4,
+  "149": 4,
+  "157": 4,
+  "165": 4
+ },
+ "radio": {
+  "ok": 27,
+  "warn": 1,
+  "fail": 0,
+  "medianSinrDb": 38.3
+ },
+ "accessPoints": {
+  "N-A1-AP-01": "Corridor 1 @ 11, 11.5 m, ch 48, edge -64.9 dBm",
+  "N-A1-AP-02": "Corridor 1 @ 33, 11.5 m, ch 44, edge -64.9 dBm",
+  "N-A1-AP-03": "Corridor 1 @ 55, 11.5 m, ch 149, edge -64.9 dBm",
+  "N-A1-AP-04": "Fitness room @ 10, 5 m, ch 36, edge -66.9 dBm",
+  "N-A1-AP-05": "Clubhouse @ 30, 5 m, ch 157, edge -66.9 dBm",
+  "N-A1-AP-06": "Unit 101 @ 45, 5 m, ch 36, edge -58.7 dBm",
+  "N-A1-AP-07": "Unit 102 @ 55, 5 m, ch 48, edge -58.7 dBm",
+  "N-A1-AP-08": "Unit 103 @ 5, 18 m, ch 44, edge -58.7 dBm",
+  "N-A1-AP-09": "Unit 104 @ 15, 18 m, ch 165, edge -58.7 dBm",
+  "N-A1-AP-10": "Unit 105 @ 25, 18 m, ch 36, edge -58.7 dBm",
+  "N-A1-AP-11": "Unit 106 @ 35, 18 m, ch 149, edge -58.7 dBm",
+  "N-A1-AP-12": "Unit 107 @ 45, 18 m, ch 165, edge -58.7 dBm",
+  "N-A1-AP-13": "Unit 108 @ 55, 18 m, ch 44, edge -58.7 dBm",
+  "N-A2-AP-14": "Corridor 2 @ 11, 11.5 m, ch 157, edge -64.9 dBm",
+  "N-A2-AP-15": "Corridor 2 @ 33, 11.5 m, ch 36, edge -64.9 dBm",
+  "N-A2-AP-16": "Corridor 2 @ 55, 11.5 m, ch 165, edge -64.9 dBm",
+  "N-A2-AP-17": "Unit 201 @ 5, 5 m, ch 44, edge -58.7 dBm",
+  "N-A2-AP-18": "Unit 202 @ 15, 5 m, ch 165, edge -58.7 dBm",
+  "N-A2-AP-19": "Unit 203 @ 25, 5 m, ch 48, edge -58.7 dBm",
+  "N-A2-AP-20": "Unit 204 @ 35, 5 m, ch 149, edge -58.7 dBm",
+  "N-A2-AP-21": "Unit 205 @ 45, 5 m, ch 44, edge -58.7 dBm",
+  "N-A2-AP-22": "Unit 206 @ 55, 5 m, ch 157, edge -58.7 dBm",
+  "N-A2-AP-23": "Unit 207 @ 5, 18 m, ch 36, edge -58.7 dBm",
+  "N-A2-AP-24": "Unit 208 @ 15, 18 m, ch 149, edge -58.7 dBm",
+  "N-A2-AP-25": "Unit 209 @ 25, 18 m, ch 44, edge -58.7 dBm",
+  "N-A2-AP-26": "Unit 210 @ 35, 18 m, ch 157, edge -58.7 dBm",
+  "N-A2-AP-27": "Unit 211 @ 45, 18 m, ch 48, edge -58.7 dBm",
+  "N-A2-AP-28": "Unit 212 @ 55, 18 m, ch 36, edge -58.7 dBm"
+ },
+ "checks": {
+  "poe": "pass",
+  "ports": "pass",
+  "portclash": "pass",
+  "cable": "pass",
+  "uplinks": "pass",
+  "ha": "pass",
+  "reuse": "pass",
+  "coverage": "pass",
+  "ip": "pass",
+  "ssid6": "pass",
+  "isolation": "pass",
+  "radius": "pass",
+  "widths": "pass",
+  "power": "pass",
+  "casting": "pass",
+  "vlans": "pass",
+  "names": "pass",
+  "ztp": "pass",
+  "accept": "info"
+ },
+ "bom": {
+  "ap:REF-AP": "28 each",
+  "switch:REF-ACCESS-24": "4 each",
+  "switch:REF-CORE-48": "2 each",
+  "uplink:fiber": "10 link",
+  "cable:runs": "28 run",
+  "cable:metres": "554 m",
+  "cable:longest": "28 m",
+  "poe:N-A1-SW-01": "210 W",
+  "poe:N-A1-SW-02": "180 W",
+  "poe:N-A2-SW-01": "240 W",
+  "poe:N-A2-SW-02": "210 W",
+  "other:firewall:REF-FW": "1 each",
+  "other:isp:circuit": "1 each"
+ }
+}

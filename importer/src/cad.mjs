@@ -1,5 +1,6 @@
 // CAD (DXF, IFC) to importer walls and rooms. Pure, works in metres; toFrame() maps metres to the importer's pixel frame.
 import { DEFAULT_MATERIAL } from './materials-list.mjs';
+import { polygonBBox, pointInPolygon } from './detect.mjs';
 
 // Layer-name guesses. Layer format per the US National CAD Standard V6, AIA CAD Layer Guidelines: Discipline Designator,
 // Major Group, optional Minor Groups (e.g. A-WALL, A-WALL-FULL = Architectural, Wall, Full-height). Format, A-WALL and
@@ -83,12 +84,55 @@ export function cadWalls(prims, layers, { pairMinM = 0.05, pairMaxM = 0.4, angTo
   return walls.map((w) => { const l = roles.get(w.layer); return { ...w, role: l.role, material: l.material ?? DEFAULT_MATERIAL, materialSource: l.materialSource }; });
 }
 
+// Curves the wall search leaves out, per wall layer. On a door layer they are door swings, which is why pieces() skips them.
+export function skippedCurves(prims, layers) {
+  const on = new Set(layers.filter((l) => l.include && (l.role === 'wall' || l.role === 'window')).map((l) => l.name)), n = new Map();
+  for (const p of prims) if (on.has(p.layer) && (p.kind === 'arc' || p.kind === 'circle')) n.set(p.layer, (n.get(p.layer) ?? 0) + 1);
+  return n.size ? `Curved walls are not read: ${[...n].map(([name, k]) => `${k} ${k === 1 ? 'curve' : 'curves'} on ${name}`).join(', ')}. Draw them by hand` : null;
+}
+
 // Closed polylines on room-role layers -> room outlines (metres). Texts -> {str, x, y} for naming.
 export function cadRooms(prims, layers) {
   const roomLayers = new Set(layers.filter((l) => l.include && l.role === 'room').map((l) => l.name));
   return prims.filter((p) => roomLayers.has(p.layer) && p.kind === 'poly' && p.closed && p.pts.length >= 3).map((p) => ({ polygon: p.pts, layer: p.layer }));
 }
 export const cadTexts = (prims, layers) => { const on = new Set(layers.filter((l) => l.include).map((l) => l.name)); return prims.filter((p) => p.kind === 'text' && on.has(p.layer)).map((p) => ({ str: p.str, x: p.pts[0][0], y: p.pts[0][1] })); };
+
+// Leaves out what lies far from the building: one forgotten point near the origin of a drawing in map coordinates would shrink the plan to a dot.
+// The building is the geometry on the wall and room layers, or everything when there is none. "Far" is a gap of 300 m and of three times the
+// building's own size, so a drawing read in the wrong unit stays whole. Separate parts of the building count as strays only up to a tenth of it.
+const FAR_M = 300;
+const boxOf = (prims) => { const b = [Infinity, Infinity, -Infinity, -Infinity]; for (const p of prims) for (const [x, y] of p.pts) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); } return b; };
+const reach = (b) => Math.max(FAR_M, 3 * Math.max(b[2] - b[0], b[3] - b[1]));
+function mainPart(prims) {
+  for (const i of [0, 1]) {
+    const list = prims.map((p) => { const b = boxOf([p]); return { p, lo: b[i], hi: b[i + 2] }; }).sort((a, b) => a.lo - b.lo), parts = [];
+    for (const q of list) { const last = parts.at(-1); if (last && q.lo - last.hi <= FAR_M) { last.all.push(q.p); last.hi = Math.max(last.hi, q.hi); } else parts.push({ all: [q.p], lo: q.lo, hi: q.hi }); }
+    const main = parts.reduce((a, b) => (b.all.length > a.all.length ? b : a)), far = reach(boxOf(main.all)), kept = parts.filter((c) => Math.max(c.lo - main.hi, main.lo - c.hi) <= far).flatMap((c) => c.all);
+    if (prims.length - kept.length <= prims.length / 10) prims = kept;
+  }
+  return prims;
+}
+// The area to keep, [x0, y0, x1, y1] in metres, and the geometry inside it.
+export function mainArea(prims, layers) {
+  const names = new Set(layers.filter((l) => l.include && (WALL_ROLES.has(l.role) || l.role === 'room')).map((l) => l.name)), drawn = prims.filter((p) => p.pts.length), core = drawn.filter((p) => names.has(p.layer) && p.kind !== 'text');
+  if (!drawn.length) return null;
+  const b = boxOf(mainPart(core.length ? core : drawn)), r = reach(b); return [b[0] - r, b[1] - r, b[2] + r, b[3] + r];
+}
+export const inArea = (prims, area) => (area ? prims.filter((p) => { const b = boxOf([p]); return b[0] <= area[2] && b[2] >= area[0] && b[1] <= area[3] && b[3] >= area[1]; }) : prims);
+
+// What to say when a file opens and no wall comes out of it.
+export const noWallsNote = (kind) => `No walls were found. ${kind === 'dxf' ? 'In CAD layers, set the role of the layer that holds the walls to "wall"' : kind === 'ifc' ? 'This storey has no wall elements: choose another storey in CAD layers' : 'Under Wall detection, try a higher ink threshold or a shorter shortest wall'}, or draw the walls by hand (W).`;
+
+// Rebuilt rooms take over what was typed or set for the room in the same place before.
+export function keepRoomEdits(rooms, old) {
+  return rooms.map((r) => {
+    const [x0, y0, x1, y1] = polygonBBox(r.polygon), same = JSON.stringify(r.polygon), prev = old.find((o) => JSON.stringify(o.polygon) === same) ?? old.find((o) => pointInPolygon((x0 + x1) / 2, (y0 + y1) / 2, o.polygon));
+    if (!prev) return r;
+    const named = prev.nameSource === 'user' || prev.nameSource?.startsWith('ocr-');
+    return { ...r, ...(named ? { name: prev.name, nameSource: prev.nameSource } : {}), archetype: prev.archetype !== 'other' ? prev.archetype : r.archetype };
+  });
+}
 
 // Metres (y up) -> importer pixels (y down) with a margin; resolution picked so the long side stays under maxPx.
 export function makeFrame(prims, { maxPx = 3000, minRes = 0.02, pad = 24 } = {}) {

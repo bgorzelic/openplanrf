@@ -7,7 +7,24 @@ const val = (x) => (x == null ? null : typeof x !== 'object' ? x : x.value ?? x.
 const ref = (x) => (x && typeof x === 'object' && x.type === 5 ? x.value : null);
 const vec = (v) => { const out = []; for (let i = 0; i < v.size(); i++) out.push(v.get(i)); return out; };
 
+// The unit the project names (IfcUnitAssignment). A file in feet also holds a metre, the one its foot is defined with, so "the first length unit" is not enough.
+function projectUnitM(api, W, id) {
+  const si = (u) => ({ MILLI: 0.001, CENTI: 0.01, DECI: 0.1, KILO: 1000 }[val(u.Prefix)] ?? 1);
+  for (const pid of vec(api.GetLineIDsWithType(id, W.IFCPROJECT))) {
+    const list = ref(api.GetLine(id, pid).UnitsInContext);
+    for (const r of (list && api.GetLine(id, list)?.Units) || []) {
+      const u = ref(r) && api.GetLine(id, ref(r));
+      if (!u || val(u.UnitType) !== 'LENGTHUNIT') continue;
+      if (u.type === W.IFCSIUNIT) return si(u);
+      const f = ref(u.ConversionFactor) && api.GetLine(id, ref(u.ConversionFactor)), base = f && ref(f.UnitComponent) && api.GetLine(id, ref(f.UnitComponent)), m = f ? Number(val(f.ValueComponent)) * (base ? si(base) : 1) : NaN;
+      if (m > 0) return m;
+    }
+  }
+  return null;
+}
 function lengthUnitM(api, W, id) {
+  const named = projectUnitM(api, W, id);
+  if (named) return named;
   for (const uid of vec(api.GetLineIDsWithType(id, W.IFCSIUNIT))) {
     const u = api.GetLine(id, uid);
     if (val(u.UnitType) !== 'LENGTHUNIT') continue;
@@ -47,21 +64,69 @@ export function minAreaRect(pts) {
   return along ? { a: P(s0, tm), b: P(s1, tm), thickness: t1 - t0, length: s1 - s0, hull: h } : { a: P(sm, t0), b: P(sm, t1), thickness: s1 - s0, length: t1 - t0, hull: h };
 }
 
+const twice = ([a, b, c]) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+const loopArea = (p) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
+// Outline of a flat triangle mesh: the edges that only one triangle has, chained into loops. The largest loop is the outside, the others are holes.
+// Null when the edges do not chain up into a loop that holds all the triangles (the caller then falls back to the convex hull).
+export function meshOutline(tris) {
+  const key = (p) => `${Math.round(p[0] * 1000)},${Math.round(p[1] * 1000)}`, edges = new Map(), pt = new Map(), all = [];
+  let area = 0;
+  for (const t of tris) {
+    const d = twice(t), c = d > 0 ? [t[0], t[1], t[2]] : [t[0], t[2], t[1]]; area += Math.abs(d) / 2;
+    for (let i = 0; i < 3; i++) pt.set(key(c[i]), c[i]);
+    all.push(c);
+  }
+  // A corner of one triangle can sit in the middle of its neighbour's side: cut each side at every corner on it, so that shared sides match.
+  const cut = (a, b) => { const A = pt.get(a), B = pt.get(b), L = Math.hypot(B[0] - A[0], B[1] - A[1]), on = [[0, a], [L, b]]; for (const [k, P] of pt) { const s = ((P[0] - A[0]) * (B[0] - A[0]) + (P[1] - A[1]) * (B[1] - A[1])) / L; if (k !== a && k !== b && s > 0 && s < L && Math.abs(twice([A, B, P])) / L < 0.002) on.push([s, k]); } return on.sort((x, y) => x[0] - y[0]).map(([, k]) => k); };
+  for (const c of all) for (let i = 0; i < 3; i++) {
+    const a = key(c[i]), b = key(c[(i + 1) % 3]); if (a === b) continue;
+    const ks = cut(a, b); for (let j = 1; j < ks.length; j++) { const back = edges.get(`${ks[j]}>${ks[j - 1]}`); if (back?.n) back.n--; else { const e = `${ks[j - 1]}>${ks[j]}`, had = edges.get(e); if (had) had.n++; else edges.set(e, { a: ks[j - 1], b: ks[j], n: 1 }); } }
+  }
+  const next = new Map(); for (const { a, b, n } of edges.values()) for (let i = 0; i < n; i++) next.set(a, [...(next.get(a) ?? []), b]);
+  let best = null, most = 0;
+  while (next.size) {
+    const start = next.keys().next().value, loop = [];
+    let k = start;
+    do { const to = next.get(k); if (!to) return null; loop.push(pt.get(k)); const b = to.pop(); if (!to.length) next.delete(k); k = b; } while (k !== start);
+    const A = loopArea(loop); if (A > most) { most = A; best = loop; }
+  }
+  if (!best || most < 0.99 * area) return null;
+  // Points in the middle of a straight side come from the triangulation.
+  return best.filter((p, i) => { const a = best[(i + best.length - 1) % best.length], b = best[(i + 1) % best.length]; return Math.abs(twice([a, p, b])) > 1e-3 * Math.hypot(b[0] - a[0], b[1] - a[1]); });
+}
+// The floor of a space: its lowest flat triangles.
+const floorOutline = (g) => { const o = meshOutline(g.tris.filter((t) => t[4] - g.zMin < 0.01)); return o && o.length >= 3 ? o : null; };
+// How much of its rectangle's thickness a wall's body covers in plan, from a grid of sample points, over the stretches where it is there at all (a straight
+// wall can have gaps). A straight wall covers all of it; a curved or L-shaped one does not.
+function rectFill(r, tris) {
+  const L = r.length || 1, ux = (r.b[0] - r.a[0]) / L, uy = (r.b[1] - r.a[1]) / L, NS = 40, NT = 8;
+  const inside = (p, [a, b, c]) => { const s = [twice([a, b, p]), twice([b, c, p]), twice([c, a, p])]; return s.every((v) => v >= 0) || s.every((v) => v <= 0); };
+  let hits = 0, rows = 0;
+  for (let i = 0; i < NS; i++) { const before = hits; for (let j = 0; j < NT; j++) { const s = ((i + 0.5) / NS) * L, t = ((j + 0.5) / NT - 0.5) * r.thickness, p = [r.a[0] + ux * s - uy * t, r.a[1] + uy * s + ux * t]; if (tris.some((q) => inside(p, q))) hits++; } if (hits > before) rows++; }
+  return rows ? hits / (rows * NT) : 1;
+}
+const some = (names) => `${names.slice(0, 3).join(', ')}${names.length > 3 ? ` and ${names.length - 3} more` : ''}`;
+
 function planPoints(api, id, W, types) {
   const byId = new Map();
   api.StreamAllMeshesWithTypes(id, types, (mesh) => {
-    const pts = [];
+    const pts = [], tris = []; // tris: [plan point, plan point, plan point, lowest height, highest height], without the upright ones
     let yMin = Infinity, yMax = -Infinity;
     for (let k = 0; k < mesh.geometries.size(); k++) {
       const pg = mesh.geometries.get(k), geo = api.GetGeometry(id, pg.geometryExpressID), v = api.GetVertexArray(geo.GetVertexData(), geo.GetVertexDataSize()), m = pg.flatTransformation;
+      const first = pts.length, ys = [], ix = api.GetIndexArray(geo.GetIndexData(), geo.GetIndexDataSize());
       for (let i = 0; i < v.length; i += 6) {
         const x = v[i], y = v[i + 1], z = v[i + 2], wy = m[1] * x + m[5] * y + m[9] * z + m[13];
         pts.push([m[0] * x + m[4] * y + m[8] * z + m[12], -(m[2] * x + m[6] * y + m[10] * z + m[14])]);
-        yMin = Math.min(yMin, wy); yMax = Math.max(yMax, wy);
+        yMin = Math.min(yMin, wy); yMax = Math.max(yMax, wy); ys.push(wy);
+      }
+      for (let i = 0; i + 2 < ix.length; i += 3) {
+        const [p, q, r] = [ix[i], ix[i + 1], ix[i + 2]], t = [pts[first + p], pts[first + q], pts[first + r]];
+        if (Math.abs(twice(t)) > 1e-7) tris.push([...t, Math.min(ys[p], ys[q], ys[r]), Math.max(ys[p], ys[q], ys[r])]);
       }
       geo.delete?.();
     }
-    byId.set(mesh.expressID, { pts, zMin: yMin, zMax: yMax });
+    byId.set(mesh.expressID, { pts, tris, zMin: yMin, zMax: yMax });
   });
   return byId;
 }
@@ -95,6 +160,7 @@ export function readIfc(api, W, bytes) {
   const id = api.OpenModel(bytes), warnings = [];
   try {
     const unitM = lengthUnitM(api, W, id), roles = ROLE(W), types = [...roles.keys()];
+    const bent = [], rough = [];
     const geom = planPoints(api, id, W, [...types, W.IFCSPACE]), mats = materialLayers(api, id, W, unitM);
     const storeyOf = new Map(), storeys = new Map();
     for (const sid of vec(api.GetLineIDsWithType(id, W.IFCBUILDINGSTOREY))) { const s = api.GetLine(id, sid); storeys.set(sid, { id: sid, name: val(s.Name) || val(s.LongName) || `Storey ${sid}`, elevationM: (val(s.Elevation) ?? 0) * unitM, walls: [], spaces: [] }); }
@@ -107,6 +173,7 @@ export function readIfc(api, W, bytes) {
       const r = minAreaRect(g.pts);
       if (!r) continue;
       const layers = mats.get(eid) ?? [];
+      if (role === 'wall' && g.tris.length && rectFill(r, g.tris) < 0.7) bent.push(val(e.Name) || `${ifcType} #${eid}`);
       const layerSum = layers.every((l) => l.thicknessM > 0) && layers.length ? layers.reduce((s, l) => s + l.thicknessM, 0) : null;
       storeyFor(eid).walls.push({ id: eid, name: val(e.Name) || `${ifcType} #${eid}`, ifcType, role, a: r.a, b: r.b, thicknessM: r.thickness, lengthM: r.length, heightM: g.zMax - g.zMin, layers, layerSum });
     }
@@ -114,8 +181,11 @@ export function readIfc(api, W, bytes) {
       const g = geom.get(sid), s = api.GetLine(id, sid);
       if (!g || g.pts.length < 3) { warnings.push(`IfcSpace #${sid} has no body geometry; skipped`); continue; }
       const name = [val(s.LongName), val(s.Name)].filter(Boolean).join(' ').trim() || `Space ${sid}`;
-      storeyFor(sid).spaces.push({ id: sid, name, number: val(s.Name), longName: val(s.LongName), polygon: hull(g.pts) });
+      const floor = floorOutline(g); if (!floor) rough.push(name);
+      storeyFor(sid).spaces.push({ id: sid, name, number: val(s.Name), longName: val(s.LongName), polygon: floor ?? hull(g.pts) });
     }
+    if (bent.length) warnings.unshift(`${bent.length} ${bent.length === 1 ? 'wall is' : 'walls are'} curved or bent but came in as one straight, thick block: ${some(bent)}. Redraw ${bent.length === 1 ? 'it' : 'them'} by hand`);
+    if (rough.length) warnings.unshift(`${rough.length} ${rough.length === 1 ? 'space has' : 'spaces have'} no flat floor to trace, so the outline is a simplified one that can be too large: ${some(rough)}`);
     if (!storeys.size) warnings.push('No building storeys found: this IFC may be a site, landscape or infrastructure model (IfcSite/IfcFacility content outside storeys is not read).');
     return { unitM, storeys: [...storeys.values()].sort((a, b) => a.elevationM - b.elevationM), warnings };
   } finally {

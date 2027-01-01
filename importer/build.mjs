@@ -1,6 +1,6 @@
 // Bundle the importer and pdf.js into one self-contained offline HTML file. Run: node build.mjs [out.html]
 // The pdf.js worker (shipped pdf.worker.min.mjs, Apache-2.0) is inlined as a string and started from a Blob URL at runtime;
-// the web-ifc wasm (MPL-2.0) is inlined as base64 the same way.
+// the web-ifc wasm (MPL-2.0) is inlined as base64 the same way, and so are the two image decoders of pdf.js (JBIG2 and CCITT, JPEG 2000) that scanned PDFs need.
 import { build, transform } from 'esbuild';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { lookCss } from './src/looks.mjs';
@@ -25,6 +25,8 @@ const inlineWorker = {
     // web-ifc (MPL-2.0, unmodified): its single-threaded wasm is inlined as base64 and handed to IfcAPI.Init via a Blob URL.
     b.onResolve({ filter: /^virtual:web-ifc-wasm$/ }, () => ({ path: 'web-ifc-wasm', namespace: 'inline' }));
     b.onLoad({ filter: /^web-ifc-wasm$/, namespace: 'inline' }, () => ({ contents: `export default ${JSON.stringify(readFileSync('node_modules/web-ifc/web-ifc.wasm').toString('base64'))};`, loader: 'js' }));
+    b.onResolve({ filter: /^virtual:pdf-decoders$/ }, () => ({ path: 'pdf-decoders', namespace: 'inline' }));
+    b.onLoad({ filter: /^pdf-decoders$/, namespace: 'inline' }, () => ({ contents: `export default ${JSON.stringify(Object.fromEntries(['jbig2.wasm', 'openjpeg.wasm'].map((f) => [f, readFileSync(`node_modules/pdfjs-dist/wasm/${f}`).toString('base64')])))};`, loader: 'js' }));
   },
 };
 const out = await build({

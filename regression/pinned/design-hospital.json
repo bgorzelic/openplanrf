@@ -1,0 +1,154 @@
+{
+ "rooms": 53,
+ "walls": 64,
+ "devices": {
+  "access-switch": 4,
+  "ap": 24,
+  "core-switch": 2,
+  "firewall": 1,
+  "isp": 1
+ },
+ "links": {
+  "cable": 24,
+  "fiber": 10,
+  "wan": 1
+ },
+ "coverage": [
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 1,
+   "bands": {
+    "5": {
+     "primary": 99,
+     "secondary": 83.4,
+     "snr": 99.7,
+     "cochannel": 99.4,
+     "all": 82.2,
+     "locate": 46.9
+    },
+    "6": {
+     "primary": 97.5,
+     "secondary": 71.5,
+     "snr": 95.7,
+     "cochannel": 100,
+     "all": 70,
+     "locate": 44.1
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 98.8,
+     "snr": 100,
+     "cochannel": 73.4,
+     "all": 72.3,
+     "locate": 49.2
+    }
+   }
+  },
+  {
+   "campus": "N",
+   "building": "A",
+   "floor": 2,
+   "bands": {
+    "5": {
+     "primary": 99,
+     "secondary": 81.8,
+     "snr": 99.7,
+     "cochannel": 97.5,
+     "all": 78.8,
+     "locate": 41.3
+    },
+    "6": {
+     "primary": 97.7,
+     "secondary": 72.1,
+     "snr": 96.4,
+     "cochannel": 100,
+     "all": 71.4,
+     "locate": 38.4
+    },
+    "2.4": {
+     "primary": 100,
+     "secondary": 93.4,
+     "snr": 100,
+     "cochannel": 68.3,
+     "all": 61.7,
+     "locate": 43.3
+    }
+   }
+  }
+ ],
+ "channels5": {
+  "36": 6,
+  "44": 6,
+  "149": 7,
+  "157": 5
+ },
+ "radio": {
+  "ok": 24,
+  "warn": 0,
+  "fail": 0,
+  "medianSinrDb": 40.6
+ },
+ "accessPoints": {
+  "N-A1-AP-01": "Corridor 1 @ 15, 7.5 m, ch 44, edge -69.1 dBm",
+  "N-A1-AP-02": "Corridor 1 @ 45, 7.5 m, ch 149, edge -69.1 dBm",
+  "N-A1-AP-03": "Nurse station 1 @ 30, 12.3 m, ch 157, edge -56.7 dBm",
+  "N-A1-AP-04": "Emergency waiting @ 69.5, 9.5 m, ch 44, edge -66.8 dBm",
+  "N-A1-AP-05": "Emergency waiting @ 65.2, 5.2 m, ch 36, edge -65.9 dBm",
+  "N-A1-AP-06": "Patient room 101 @ 2.5, 2.8 m, ch 157, edge -52.2 dBm",
+  "N-A1-AP-07": "Patient room 104 @ 17.5, 2.8 m, ch 149, edge -52.2 dBm",
+  "N-A1-AP-08": "Patient room 107 @ 32.5, 2.8 m, ch 44, edge -52.2 dBm",
+  "N-A1-AP-09": "Patient room 110 @ 47.5, 2.8 m, ch 36, edge -52.2 dBm",
+  "N-A1-AP-10": "Patient room 117 @ 22.5, 12.3 m, ch 36, edge -52.2 dBm",
+  "N-A1-AP-11": "Corridor 1 @ 57, 7.8 m, ch 157, edge -58.2 dBm",
+  "N-A1-AP-12": "Patient room 113 @ 3.5, 12.2 m, ch 149, edge -53.9 dBm",
+  "N-A2-AP-13": "Corridor 2 @ 15, 7.5 m, ch 36, edge -69.1 dBm",
+  "N-A2-AP-14": "Corridor 2 @ 45, 7.5 m, ch 44, edge -69.1 dBm",
+  "N-A2-AP-15": "Nurse station 2 @ 30, 12.3 m, ch 149, edge -56.7 dBm",
+  "N-A2-AP-16": "Imaging 2 @ 67.5, 4.5 m, ch 149, edge -61.9 dBm",
+  "N-A2-AP-17": "Imaging control 2 @ 67.5, 12 m, ch 149, edge -60.9 dBm",
+  "N-A2-AP-18": "Patient room 201 @ 2.5, 2.8 m, ch 149, edge -52.2 dBm",
+  "N-A2-AP-19": "Patient room 204 @ 17.5, 2.8 m, ch 157, edge -52.2 dBm",
+  "N-A2-AP-20": "Patient room 207 @ 32.5, 2.8 m, ch 36, edge -52.2 dBm",
+  "N-A2-AP-21": "Patient room 210 @ 47.5, 2.8 m, ch 157, edge -52.2 dBm",
+  "N-A2-AP-22": "Patient room 217 @ 22.5, 12.3 m, ch 44, edge -52.2 dBm",
+  "N-A2-AP-23": "Corridor 2 @ 57, 7.8 m, ch 36, edge -58.2 dBm",
+  "N-A2-AP-24": "Patient room 213 @ 3.5, 12.2 m, ch 44, edge -53.9 dBm"
+ },
+ "checks": {
+  "poe": "pass",
+  "ports": "pass",
+  "portclash": "pass",
+  "cable": "pass",
+  "uplinks": "pass",
+  "ha": "pass",
+  "reuse": "pass",
+  "coverage": "pass",
+  "ip": "pass",
+  "ssid6": "pass",
+  "isolation": "pass",
+  "radius": "pass",
+  "widths": "pass",
+  "power": "pass",
+  "casting": "pass",
+  "vlans": "pass",
+  "names": "pass",
+  "ztp": "pass",
+  "accept": "info"
+ },
+ "bom": {
+  "ap:REF-AP": "24 each",
+  "switch:REF-ACCESS-24": "4 each",
+  "switch:REF-CORE-48": "2 each",
+  "uplink:fiber": "10 link",
+  "cable:runs": "24 run",
+  "cable:metres": "476 m",
+  "cable:longest": "29 m",
+  "poe:N-A1-SW-01": "210 W",
+  "poe:N-A1-SW-02": "150 W",
+  "poe:N-A2-SW-01": "210 W",
+  "poe:N-A2-SW-02": "150 W",
+  "other:firewall:REF-FW": "1 each",
+  "other:isp:circuit": "1 each"
+ }
+}
