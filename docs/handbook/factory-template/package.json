@@ -1,0 +1,12 @@
+{
+  "name": "factory-template",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "setup": "node factory/setup.mjs",
+    "ringer": "node factory/ringer.mjs",
+    "test": "node --test"
+  }
+}

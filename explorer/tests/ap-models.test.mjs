@@ -35,7 +35,7 @@ test('every quoted number and word is in its own quote', () => {
   for (const p of files) { const c = structuredClone(p), text = []; values(c, (o) => { if (o.value !== null && !o.quote) o.value = null; else if (o.quote) text.push(o.quote); }); assert.deepEqual(verifyProfile(c, [{ id: 'q', text: text.join('\n') }]).filter((r) => r[1] === 'REJECTED'), [], p.model); }
 });
 test('every model offered has all three bands with a published peak gain', () => {
-  for (const m of AP_MODELS) { assert.deepEqual(m.profile.radios.map((r) => r.band), ['2.4', '5', '6'], m.name); assert.ok(Object.values(m.gains).every((g) => g > 0 && g < 10), m.name); }
+  for (const m of AP_MODELS) { assert.deepEqual(m.profile.radios.map((r) => r.band), ['2.4', '5', '6'], m.name); assert.deepEqual(Object.keys(m.gains).sort(), ['2.4', '5', '6'], `${m.name} needs a published peak antenna gain (antennaGainDbi) for 2.4, 5 and 6 GHz`); assert.ok(Object.values(m.gains).every((g) => g > 0 && g < 10), m.name); }
 });
 
 test('picking a model changes that access point only, and not the input', () => {

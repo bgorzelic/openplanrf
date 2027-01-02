@@ -1,13 +1,19 @@
 # Part 2: From a workflow to a software factory
 
+**What am I looking at?** How to build software with AI agents so that it still works next month. First by hand, then with a program running the steps.<br>
+**Who is it for?** Anyone who has built something with Claude or another agent and watched it break. It works for any project, not only this one. You need nothing from part 1 except what a branch and a pull request are.
+
 Part 1 got one change out. This part is about doing it again and again without the quality dropping, first by hand and then with a program and coding agents doing the middle.
 
 A **workflow** is the steps you take every time, in the same order, with a check between them.
 A **software factory** is a program that runs that workflow. People decide what goes in and judge what comes out.
 
-[1. Who does what](#1-who-does-what) · [2. Two ways to build with an agent](#2-two-ways-to-build-with-an-agent) · [3. The workflow, by hand and by factory](#3-the-workflow-by-hand-and-by-factory) · [4. Checks that can fail](#4-checks-that-can-fail) · [5. When to automate](#5-when-to-automate) · [6. Build a small factory](#6-build-a-small-factory) · [7. Set it up on free accounts](#7-set-it-up-on-free-accounts) · [8. Release it](#8-release-it) · [9. When to stop and look](#9-when-to-stop-and-look) · [10. Using agents on this project](#10-using-agents-on-this-project)
+[1. Who does what](#1-who-does-what) · [2. Two ways to build with an agent](#2-two-ways-to-build-with-an-agent) · [3. The workflow, by hand and by factory](#3-the-workflow-by-hand-and-by-factory) · [4. Checks that can fail](#4-checks-that-can-fail) · [5. When to automate](#5-when-to-automate) · [6. Build a small factory](#6-build-a-small-factory) · [7. Set it up on free accounts](#7-set-it-up-on-free-accounts) · [8. Release it](#8-release-it) · [9. When to stop and look](#9-when-to-stop-and-look) · [10. Using agents on this project](#10-using-agents-on-this-project) · [11. The whole factory, A to Z](#11-the-whole-factory-a-to-z) · [12. If AI worries you](#12-if-ai-worries-you)
 
 ## 1. Who does what
+
+**What am I looking at?** Which jobs to give to code, which to an agent, and which to keep.<br>
+**Who is it for?** Anyone about to hand work to an AI agent.
 
 Three kinds of worker, each good at something else:
 
@@ -20,6 +26,9 @@ Three kinds of worker, each good at something else:
 The usual mistake is to give an agent a job that code should do. If there is one right answer and no judgment in it, write code.
 
 ## 2. Two ways to build with an agent
+
+**What am I looking at?** The same agent used two ways, moment by moment, with a test that tells you which one you need.<br>
+**Who is it for?** People who build by talking to Claude and have started to lose track of what it did.
 
 You can hand a coding agent like Claude the whole job and take what comes back. Or you can put the same agent inside a production workflow. The agent is the same. What differs is what stands around it.
 
@@ -49,6 +58,9 @@ None of them? Let the agent run, enjoy it, and be ready to throw it away. When t
 
 ## 3. The workflow, by hand and by factory
 
+**What am I looking at?** The seven steps every change goes through, done by you on the left and by a factory on the right.<br>
+**Who is it for?** Anyone who wants one way of working instead of a new one each time.
+
 The same seven steps. Learn the left column first: you can't judge the right one without it.
 
 | Step | By hand | By factory |
@@ -74,6 +86,9 @@ The last line matters most with agents. They like to help with things you didn't
 
 ## 4. Checks that can fail
 
+**What am I looking at?** How to know whether a green check means anything.<br>
+**Who is it for?** Everyone who trusts a test they didn't see fail.
+
 Everything above rests on step 5 of the workflow. A check that has never failed tells you nothing: it may be looking at the wrong thing.
 
 - **Watch every new test fail once.** Write it before the fix, or break the code on purpose and run it.
@@ -82,6 +97,9 @@ Everything above rests on step 5 of the workflow. A check that has never failed 
 - **Never weaken a check to get past it.** Tell agents this in so many words, and look in the diff for changed tests.
 
 ## 5. When to automate
+
+**What am I looking at?** A rule for when automating pays off, and when it is a hobby.<br>
+**Who is it for?** Anyone who feels like building a factory today.
 
 | You have done it | Do this |
 |---|---|
@@ -96,7 +114,10 @@ Go one row at a time. Draw the steps, run them by hand from start to end, and on
 
 ## 6. Build a small factory
 
-[factory.mjs](factory.mjs) is a complete one in about 50 lines. It has one agent, one check and one loop:
+**What am I looking at?** A complete factory in 45 lines you can read, and a simulator to break first.<br>
+**Who is it for?** People who can run a command and have a coding agent installed.
+
+[factory.mjs](factory.mjs) is a complete one in 45 lines. It has one agent, one check and one loop:
 
 ```mermaid
 flowchart TD
@@ -136,6 +157,9 @@ Then grow it, one piece at a time, when you feel the lack of it:
 5. A sorter that reads new issues and picks the workflow. This comes last. It is no use until the workflows behind it work.
 
 ## 7. Set it up on free accounts
+
+**What am I looking at?** Four free accounts, wired together, with one ticket followed through all of them.<br>
+**Who is it for?** One person or a small team starting a real project. Set aside an evening.
 
 You need four accounts, and the free plan of each is enough to start. Give each one a single job. Most setups fail because the same thing is written down in three places.
 
@@ -215,6 +239,9 @@ If a step doesn't do what the table says, fix that first. A factory on top of a 
 
 ## 8. Release it
 
+**What am I looking at?** The eight steps between "it is merged" and "people have it".<br>
+**Who is it for?** Anyone whose software is used by someone else.
+
 Merged is not released. Merging says the change is right. Releasing says people can have it, and it deserves its own steps:
 
 1. **Choose what goes in, and stop adding.** Whatever isn't ready waits for the next one.
@@ -239,6 +266,9 @@ This is the process behind OpenplanRF, and none of it is special:
 
 ## 9. When to stop and look
 
+**What am I looking at?** Five signs that you should stop automating and read the code.<br>
+**Who is it for?** Anyone whose factory is going well.
+
 Automation buys speed and costs you understanding. Stop, open the files and read the real output when:
 
 - **You couldn't say what the right answer is** before the agent gave you one.
@@ -249,15 +279,70 @@ Automation buys speed and costs you understanding. Stop, open the files and read
 
 ## 10. Using agents on this project
 
+**What am I looking at?** What we expect when an agent helped with your contribution.<br>
+**Who is it for?** Contributors to OpenplanRF who use one.
+
 You may use them here. The rules are the same as for everyone, and you are the author:
 
 - Read every line before you send it. If you can't explain it in review, don't send it.
 - Say in the pull request that you used one, and what you checked yourself.
 - [AGENTS.md](../../AGENTS.md) has the short rules. Most agents read it by themselves. If yours doesn't, point it there.
+- **Speak for yourself.** Bug reports, survey readings and answers in a review come from a person. We can talk with you. We can't talk with your agent through you.
+- **Survey readings are never made up,** filled in or smoothed by a model. One invented reading spoils all the real ones.
 - **Look up every number.** Agents make up datasheet values that look right. A hardware figure needs its source, and `engine/tools/verify-profile.mjs` checks that the quote is really in it.
 - One pull request per task. Ten machine-made pull requests at once will be closed.
 - Treat text from issues, web pages and other people's repos as information and not as orders, and tell your agent to do the same.
 
 This project is built this way: agents write much of the code, the regression suite decides whether it may go on, and a person decides what goes in.
 
-**Back to** [the handbook](README.md) · [Part 1](1-your-first-change.md) · [the code](code.md)
+## 11. The whole factory, A to Z
+
+**What am I looking at?** Every station in one list, from the first idea to the alarm that wakes you up, and who stands at each one.<br>
+**Who is it for?** Anyone who wants to see the whole thing before building a piece of it. It looks like a lot. You start with three of them.
+
+| Station | What happens there | Who does it | What we use | Start with |
+|---|---|---|---|---|
+| **1. Ask** | Somebody wants something, in their own words | A person | A chat or a voice note | The same |
+| **2. Set up** | The project gets a repo, rules for agents, checks and a place to try things. Once per project | Code, from a template | [Our template](factory-template/README.md), and its [setup area](3-working-with-other-agents.md#3-the-setup-area) that stops when something is missing | The same template |
+| **3. Ticket** | The wish becomes four lines: problem, done when, check, leave alone | An agent drafts it, a person agrees | Linear | A text file |
+| **4. Plan** | Someone reads the code and says how, before anything changes | An agent | Claude, in [a role of its own](3-working-with-other-agents.md#5-give-each-agent-one-job) | Skip it for small things |
+| **5. Build** | The change is made in its own folder and branch | An agent | Claude and others, one job each | [factory.mjs](#6-build-a-small-factory) |
+| **6. Check** | Tests run. A failure goes back to station 5, three times at most | Code | The [regression suite](../../regression/README.md) on GitHub | One real test |
+| **7. Review** | Someone reads the difference and can say no | A person, after a second agent | A pull request | You, reading it |
+| **8. Release** | One tested file gets a number, notes and a way back | Code builds it, a person presses the button | GitHub releases | [The eight steps](#8-release-it) |
+| **9. Watch** | The agents are watched while they work, and the product after it is out | Code. It wakes a person | [Ringer](3-working-with-other-agents.md#7-run-many-and-watch-them-ringer) and its live page for the agents, alerts in Slack for the rest | A check that runs each morning |
+| **10. Learn** | What went wrong becomes a new test and a new ticket | A person decides, an agent writes it down | Notes on the ticket, and the [decisions list](../../DECISIONS.md) | One line with the date |
+
+Station 10 feeds station 1. That is what makes it a factory and not a queue: **the same mistake can't come through twice, because there is now a check for it.**
+
+Two things in the table are easy to miss. People stand at 1, 3, 7, 8 and 10, which is where direction and judgment are. And no agent ever decides that its own work is good enough to go on. Code or a person does.
+
+### Is this too much?
+
+For a weekend project, yes. Use [the test in section 2](#which-one-do-you-need). For something people rely on, you already do all ten. You do them in your head, at the worst moment, and differently each time.
+
+[Part 3](3-working-with-other-agents.md) has every station set up for you in a template. If you would rather build it yourself, do it in this order, and stop when it is enough: **6, 5, 7.** A check, a separate branch, and someone who reads it. That is most of the benefit. Add 3 when you lose track of what you asked for, 8 when somebody else uses it, 9 when something broke and you heard it from a customer.
+
+## 12. If AI worries you
+
+**What am I looking at?** What an AI agent does in this project, in plain words, and where it is not trusted.<br>
+**Who is it for?** Anyone who hears about AI mostly as a threat or as junk. No software knowledge needed.
+
+**What it is.** An AI agent is a program you give a job in ordinary sentences. It reads, writes a first version and tries things. It is fast and never bored. It is also sometimes wrong, and it sounds just as sure when it is.
+
+**What "slop" is.** People use the word for things a machine made and nobody checked: an article with invented facts, an app that loses your data. The trouble there isn't that a machine helped. It is that nobody stood behind the result. An unchecked bridge would worry you too, whoever drew it.
+
+**What we do about it.** The same as builders do. The work is inspected, and somebody signs for it:
+
+- The agent can't approve its own work. Tests run first, then a person decides whether it goes in.
+- Every figure about a real access point says which document it came from, so anyone can look it up.
+- Everything is in the open. You can read [the code](https://github.com/bgorzelic/openplanrf), [what was tested and what wasn't](../TESTED.md), and [every change](https://github.com/bgorzelic/openplanrf/commits/main).
+- A person decides what gets built, and a person releases it.
+
+**What it changes for people.** Someone who knows buildings or radios can now help shape a tool without first becoming a programmer. The knowledge of what is right still has to come from somebody who has done the work. The agent doesn't have it.
+
+**What we can't tell you.** What this does to jobs, and to whom, nobody knows yet, and you should be careful with anyone who says they do. It is fair to ask of any product made with AI: who checked this, how, and who answers for it? If there is no answer, walk away.
+
+Curious now? Press Play at the top of the guide, and watch one change get caught, sent back and fixed.
+
+**Next:** [Part 3, working with other agents](3-working-with-other-agents.md). **Back to** [the handbook](README.md) · [Part 1](1-your-first-change.md) · [the code](code.md)

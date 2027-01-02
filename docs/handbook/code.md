@@ -1,6 +1,7 @@
 # Reference: the code
 
-Where things live, how they fit together and how each kind of change is tested.
+**What am I looking at?** Where things live, how they fit together and how each kind of change is tested.<br>
+**Who is it for?** Anyone about to change the code. Look things up here. Don't read it from top to bottom.
 
 ## The shape of it
 
@@ -93,3 +94,21 @@ New test files named `*.test.mjs` in the right folder join the suite by themselv
 ## Files people already have
 
 Saved projects and backups from every release have to keep opening. If you change what is saved, old files must still load, and `regression/saved` must not be rewritten: those files stand for ones on other people's computers.
+
+## Our words
+
+| Word | What we mean by it |
+|---|---|
+| **Engine** | The radio math, in `engine/`. It knows nothing about the page |
+| **Explorer, planner** | The same thing: the app people plan with. The folder is called `explorer` |
+| **Importer** | The app that turns a floor plan into walls and rooms |
+| **Profile** | The record of one real access point, each figure with its source |
+| **Knob** | A setting the user can turn |
+| **Design check** | A rule a design is tested against, such as coverage or power |
+| **Pinned result** | A number from the last accepted run. The suite says so when it moves. It doesn't say which one is right |
+| **Calibration** | Fitting the prediction to readings from the real building. Without it a plan is **uncalibrated**, and we say so on the screen |
+| **Worktree** | A second folder of the same repo on another branch, so two tasks don't touch each other |
+| **RSSI, SNR** | How strong the signal is, and how far it stands above the noise. In dBm and dB. Closer to zero is stronger: -55 dBm beats -70 |
+| **EIRP** | The power that leaves the antenna in its best direction: transmit power plus antenna gain |
+| **Path loss** | What the signal loses on the way, by distance and by walls |
+| **Channel width** | How much of the band one access point uses. Wider is faster, and leaves fewer channels to share |

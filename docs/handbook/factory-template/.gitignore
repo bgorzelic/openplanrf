@@ -1,0 +1,5 @@
+.factory/
+.claude/worktrees/
+node_modules/
+.env
+__pycache__/

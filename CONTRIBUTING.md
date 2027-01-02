@@ -78,12 +78,10 @@ If the heat map speed test fails on a slow or busy computer, put `CI=1` in front
 
 ## Contribution terms
 
-These terms are a draft and still under review. Until that is finished, pull requests are read and discussed but not merged.
+Before we merge your first pull request, you agree to the [contributor agreement](CLA.md) by posting one sentence as a comment. It takes a few minutes to read. In short:
 
-You keep the copyright to your work. By opening a pull request and ticking the box in it, you agree that:
+- You keep the copyright, and your work is published under the [GNU AGPL, version 3 only](LICENSE).
+- The project's owner may also license it under other terms, including commercial ones, and sell those licenses. What is published as open source stays open source.
+- You are allowed to give it: you made it, and your employer has no objection.
 
-1. The work is yours to give, or you have permission to give it. If your employer has rights to what you write, they have agreed.
-2. It is released under this repository's license, the [GNU AGPL, version 3 only](LICENSE).
-3. You also give the project's owner, Brian Gorzelic, a perpetual, worldwide, non-exclusive, royalty-free, irrevocable license to use, change, distribute and sublicense it under other terms, including commercial ones, and the same for any patent you hold that your contribution would otherwise infringe.
-
-The third point lets the owner ship the apps through app stores and sell separate licenses. Versions already published here stay available under their license. If you can't agree to it, open an issue instead: a good report helps as much.
+You only do this once. If you can't agree to it, open an issue instead: a good report helps as much.

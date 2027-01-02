@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "repohunter": {
+      "command": "uvx",
+      "args": ["--from", "repohunter==0.13.1", "repohunter-mcp"]
+    },
+    "linear": {
+      "type": "http",
+      "url": "https://mcp.linear.app/mcp/readonly"
+    }
+  }
+}

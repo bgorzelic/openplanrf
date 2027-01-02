@@ -1,4 +1,5 @@
-// Bundle the importer and pdf.js into one self-contained offline HTML file. Run: node build.mjs [out.html]
+// Bundle the importer and pdf.js into one self-contained offline HTML file. Run: node build.mjs [out.html] [--debug]
+// --debug keeps the source readable in the browser's developer tools (source map, nothing minified). Never publish that build.
 // The pdf.js worker (shipped pdf.worker.min.mjs, Apache-2.0) is inlined as a string and started from a Blob URL at runtime;
 // the web-ifc wasm (MPL-2.0) is inlined as base64 the same way, and so are the two image decoders of pdf.js (JBIG2 and CCITT, JPEG 2000) that scanned PDFs need.
 import { build, transform } from 'esbuild';
@@ -29,8 +30,9 @@ const inlineWorker = {
     b.onLoad({ filter: /^pdf-decoders$/, namespace: 'inline' }, () => ({ contents: `export default ${JSON.stringify(Object.fromEntries(['jbig2.wasm', 'openjpeg.wasm'].map((f) => [f, readFileSync(`node_modules/pdfjs-dist/wasm/${f}`).toString('base64')])))};`, loader: 'js' }));
   },
 };
+const debug = process.argv.includes('--debug');
 const out = await build({
-  entryPoints: ['src/app.js'], bundle: true, minify: true, format: 'iife', target: 'es2022', write: false, legalComments: 'eof', plugins: [inlineWorker], logLevel: 'warning',
+  entryPoints: ['src/app.js'], bundle: true, minify: !debug, sourcemap: debug && 'inline', format: 'iife', target: 'es2022', write: false, legalComments: 'eof', plugins: [inlineWorker], logLevel: 'warning',
 });
 const js = out.outputFiles[0].text;
 if (js.includes('<!--')) console.warn('warning: bundle contains "<!--", which can confuse the HTML parser inside <script>');
@@ -44,6 +46,6 @@ const ocrAssets = [
 ].map(([id, f]) => `<script type="application/octet-stream" id="${id}">${readFileSync(f).toString('base64')}</script>`).join('\n');
 const htmlOut = html.replace('<!--__OCR_ASSETS__-->', () => ocrAssets);
 console.log('OCR assets', Math.round(ocrAssets.length / 1024), 'KB');
-const target = process.argv[2] || 'plan-import.html';
+const target = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'plan-import.html';
 writeFileSync(target, htmlOut);
 console.log(target, Math.round(htmlOut.length / 1024), 'KB');

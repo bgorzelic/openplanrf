@@ -6,7 +6,7 @@ What changed for people who use the planner. Downloads are on the [release page]
 
 - A link can open a bundled site straight away, at one step or in 3D, for example `#open=clinic-campus&step=chk`. If you have changed that site, your copy opens. Your other projects stay as they are.
 - Project cards no longer carry the "Synthetic planning example" tag.
-- A [developer handbook](docs/handbook/README.md): your first change from zero, and how to build a small software factory.
+- A [developer handbook](docs/handbook/README.md): your first change from zero, and how to build a small software factory. It now covers finding a bug, adding your first access point, and the whole factory from A to Z.
 
 ## v0.3.0, 2027-01-01
 
