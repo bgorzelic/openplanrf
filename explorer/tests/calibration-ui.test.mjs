@@ -61,3 +61,10 @@ test('a bias that rounds to zero never prints as -0.0', () => {
   const h = calibrationPaneHtml(DEFAULT_RF, { res: fake({ after: { n: 300, rmse: 2.5, bias: -0.01, within5: 0.95 } }) });
   assert.ok(!h.includes('-0.0'));
 });
+
+test('walk previews require held-out qualification before applying to a design', () => {
+  const weak = fake({calibrated:false, reasons:['Need independent coverage']});
+  assert.match(calibrationPaneHtml(DEFAULT_RF, {fieldWalk:true,res:weak}), /data-cal-act="apply" disabled/);
+  assert.match(calibrationPaneHtml(DEFAULT_RF, {fieldWalk:true,res:fake()}), /data-cal-act="apply">Apply/);
+  assert.match(calibrationPaneHtml(DEFAULT_RF, {res:weak}), /data-cal-act="apply">Apply/);
+});

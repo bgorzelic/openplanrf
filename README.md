@@ -89,18 +89,21 @@ The rules are in [CONTRIBUTING.md](CONTRIBUTING.md). [ROADMAP.md](ROADMAP.md) li
 
 ## Other ways to run it
 
-**PDF, DXF and IFC drawings.** [Download the importer](https://github.com/bgorzelic/openplanrf/releases/latest/download/openplanrf-importer.html) (18 MB). It traces the walls and saves its own project file. The planner cannot open that file yet.
+**PDF, DXF and IFC drawings.** [Download the importer](https://github.com/bgorzelic/openplanrf/releases/latest/download/openplanrf-importer.html) (18 MB). It traces the walls and saves its own project file. The integrated planner accepts saved Import JSON, PDF, DXF and IFC. Review scale and materials before using predictions.
 
 **From source.** You need Git, Node.js 22 and Python 3.
 
 ```sh
 git clone https://github.com/bgorzelic/openplanrf.git
 cd openplanrf/explorer
+npm ci --prefix ../importer
 npm ci
 python3 spec.py                                      # makes the demo campus
 node build.mjs model.json openplan-explorer.html     # builds the planner
 node serve.mjs                                       # http://localhost:4173
 ```
+
+For indoor field verification choose **Floor plan → Import site survey**. Register two landmarks, map each known radio to an AP, and inspect **Explore signal errors**. An uncalibrated preview is available before a fit. Read the [drawing and survey guide](tests-e2e/workflow/README.md) for limits, field checks and the local verifier.
 
 The importer builds the same way:
 

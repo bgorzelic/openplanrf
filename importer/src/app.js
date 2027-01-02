@@ -1,3 +1,4 @@
+import { connectPlanner } from './planner-bridge.js';
 // Floor-plan importer UI: open a plan, set scale, detect and edit walls, detect and label rooms, save and export.
 import * as pdfjs from 'pdfjs-dist/build/pdf.mjs';
 import workerSource from 'virtual:pdf-worker';
@@ -1111,3 +1112,5 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Shift') { S.shift = t
 
 initTheme(); onTheme(draw);
 syncControls(); update();
+
+if (typeof __PLANNER_EMBED__ !== 'undefined' && __PLANNER_EMBED__) connectPlanner({S, openFile, mpp, record, syncControls, update, applyWalls, runRooms, serializeProject, projectState});

@@ -1,6 +1,6 @@
 # Indoor survey review
 
-Use the isolated review build. Open the Clinic sample and choose **Calibrate → Try sample walk**. It fills landmarks A and B at (2, 2) and (18, 2) metres. Select the first indoor AP for the sample radio and choose **Preview readings**. Expect 25 matches. Simulation files can never be applied through this workflow.
+Use the planner. Open the Clinic sample and choose **Calibrate → Try sample walk**. It fills landmarks A and B at (2, 2) and (18, 2) metres. Select the first indoor AP for the sample radio and choose **Preview readings**. Expect 25 matches. Simulation files can never be applied through this workflow.
 
 For a field walk use **Import field walk** with an `openplan-survey/taps` v1 JSON export. Pick the building and floor. Match the same two landmarks in the same order on the map or enter their plan coordinates in metres. Keep the image proportions unchanged. Match each pseudonymous radio tag to a known indoor AP in that building. Tags provide grouping only. Skip uncertain matches. Preview residuals against the uncalibrated baseline.
 

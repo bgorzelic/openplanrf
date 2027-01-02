@@ -1,6 +1,7 @@
-import { floorsOf } from '../../../explorer/src/heatmap.js';
+import { groupedErrors, compareWalk } from './compare.js';
+import { floorsOf } from '../../src/heatmap.js';
 import sample from '../walk.json' with {type:'json'};
-import { MIN_BAND, calibrationFingerprint } from '../../../explorer/src/calibration.js';
+import { MIN_BAND, calibrationFingerprint } from '../../src/calibration.js';
 import { MAX_BYTES, parseWalk, previewWalk, floorScope, fitWalk } from './walk.js';
 
 // Called by Explorer's syncCalibration hook after design and RF edits.
@@ -14,9 +15,9 @@ export function mountSurvey({ root, getModel, getRF, onFit }) {
   panel.innerHTML = `
     <style>
       #walk{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
-      #walk .act{width:auto;min-height:38px;margin:0}
+      #walk .act{width:auto;min-height:44px;margin:0}
       #walk label{display:block;font-size:12px;margin-top:6px;color:var(--ink)}
-      #walk select,#walk input[type=number]{display:block;box-sizing:border-box;width:100%;min-width:0;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:5px;background:var(--sub);color:var(--ink);padding:8px 5px}
+      #walk select,#walk input[type=number]{display:block;box-sizing:border-box;width:100%;min-height:44px;min-width:0;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:5px;background:var(--sub);color:var(--ink);padding:8px 5px}
       #walk .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
       #walk canvas{width:100%;display:block;cursor:crosshair;border-radius:6px;margin-top:8px;touch-action:manipulation}
       #walk .results{max-height:168px;overflow:auto}
@@ -49,7 +50,9 @@ export function mountSurvey({ root, getModel, getRF, onFit }) {
   let walk, floors, scope, toMeters, sourceFingerprint, next = 0, pending = false, serial = 0;
   const marks = () => [0,2].map(i => ({ x: nums[i].valueAsNumber, y: nums[i+1].valueAsNumber }));
   const fail = e => { error.hidden = false; error.textContent = e.message; };
+  let activeChart;
   function invalidate() {
+    activeChart?.close(); activeChart=null;
     results.replaceChildren();
     error.hidden = true;
     if (pending) { pending = false; onFit({}); }
@@ -68,7 +71,7 @@ export function mountSurvey({ root, getModel, getRF, onFit }) {
     canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
   }
   // A CSV upload supersedes a pending JSON fit, and vice versa.
-  root.addEventListener('change', e => { if (e.target.matches('[data-cal-file]') && e.target.files.length) reset(); });
+  root.addEventListener('change', e => { if (e.target.matches('[data-cal-file]') && e.target.files.length) reset(); }, true);
   clear.onclick = reset;
   $('[data-open]').onclick = () => file.click();
   checkSurvey = () => {
@@ -104,6 +107,7 @@ export function mountSurvey({ root, getModel, getRF, onFit }) {
     const f = file.files[0];
     if (!f) return;
     reset();
+    onFit({});
     const id = serial;
     try {
       if (f.size > MAX_BYTES) throw Error('Choose a field JSON file up to 8 MB.');
@@ -187,7 +191,9 @@ export function mountSurvey({ root, getModel, getRF, onFit }) {
       const mapping = new Map([...radios.querySelectorAll('select')].map(el => [el.dataset.radio, el.value]));
       const floor = floors[floorSelect.value];
       const data = previewWalk(walk, { model:getModel(), rf:getRF(), floor, marks:marks(), mapping });
-      draw(data.points);
+      // When several radios share a survey position, the last one should not hide larger errors.
+      const worst = groupedErrors(data.points);
+      draw(worst);
       const note = (text, cls = 'note') => {
         const p = document.createElement('p');
         p.className = cls; p.textContent = text; results.append(p);
@@ -199,21 +205,27 @@ export function mountSurvey({ root, getModel, getRF, onFit }) {
       for (const [why,n] of reasons) note(n + ' × ' + why, 'bw');
       if (!stats.n) return;
       note('Baseline RMSE ' + stats.rmse.toFixed(1) + ' dB · bias ' + stats.bias.toFixed(1) + ' dB', 'bsum');
+      note('Map shows the largest absolute error at each of '+worst.length+' locations. The table includes all matched readings.');
       note('Uncalibrated model. Error = baseline prediction − reading. Dots are within 5 dB. Rust squares are outside. Dark squares mark APs.');
       const box = document.createElement('div');
       box.className = 'results'; box.tabIndex = 0;
-      box.innerHTML = '<table class="bomt"><thead><tr><th>Tap</th><th>GHz</th><th>Read dBm</th><th>Model dBm</th><th>Δ dB</th></tr></thead><tbody></tbody></table>';
+      box.innerHTML = '<table class="bomt"><thead><tr><th>Tap</th><th>AP</th><th>GHz</th><th>Read dBm</th><th>Model dBm</th><th>Δ dB</th></tr></thead><tbody></tbody></table>';
       const rows = box.querySelector('tbody');
       for (const p of points) {
         const tr = rows.insertRow();
         tr.title = p.ap + ' · ' + p.x.toFixed(2) + ', ' + p.y.toFixed(2) + ' m';
-        for (const value of [p.row,p.band,p.rssi,p.predicted.toFixed(1),p.error.toFixed(1)]) tr.insertCell().textContent = value;
+        for (const value of [p.row,p.ap,p.band,p.rssi,p.predicted.toFixed(1),p.error.toFixed(1)]) tr.insertCell().textContent = value;
       }
       results.append(box);
+      const compare = document.createElement('button');
+      compare.type='button'; compare.className='act'; compare.textContent='Explore signal errors';
+      compare.dataset.compare='';
+      compare.onclick=()=>{activeChart=compareWalk(data,scope,floor);};
+      results.append(compare);
       if (data.simulated) return note('Simulation only. A field walk is required to fit the model.');
       if (!data.enough) return note('A fit requires at least ' + MIN_BAND + ' matched readings on one band.');
       const fit = document.createElement('button');
-      fit.type = 'button'; fit.className = 'act primary'; fit.textContent = 'Review fit';
+      fit.dataset.fit=''; fit.type = 'button'; fit.className = 'act primary'; fit.textContent = 'Review fit';
       fit.onclick = () => {
         try {
           onFit(fitWalk(data, getModel(), getRF()));

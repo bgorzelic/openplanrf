@@ -87,7 +87,8 @@ export function calibrate(model, readings, s) {
   const params = fit(obs, DEFAULTS, { freeOffsets: true }), before = evaluate(obs, DEFAULTS), after = evaluate(obs, params), heldOut = crossValidate(obs, 5, { freeOffsets: true });
   if (obs.length < POINT_FLOOR) reasons.push(`Needs ${POINT_FLOOR} readings to claim calibration; this has ${obs.length}.`);
   if (blocks < MIN_BLOCKS) reasons.push(`Needs readings in ${MIN_BLOCKS} different ${BLOCK_M} m blocks to test on unseen places; this has ${blocks}.`);
-  if (!(heldOut.calibrated.rmse < heldOut.uncalibrated.rmse)) reasons.push('On blocks held out of the fit, the fitted model is no better than the typical values.');
+  if (!heldOut.calibrated.n || !heldOut.uncalibrated.n) reasons.push('No independent readings were available for validation.');
+  else if (!(heldOut.calibrated.rmse < heldOut.uncalibrated.rmse)) reasons.push('On blocks held out of the fit, the fitted model is no better than the typical values.');
   const fitAreas = [...new Map(obs.map((o) => {
     const area = { campus: o.pt.campus, building: o.pt.building, floor: o.floor, band: o.band };
     return [canonicalJson(area), area];

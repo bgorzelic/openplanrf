@@ -1,7 +1,7 @@
 // Local adapter for the field app. Only retain geometry and the fields used by the RF model.
 import { DEFAULTS, predict, metrics } from '../../../engine/src/calibrate.mjs';
 import { outdoorAp, pointInRoom } from '../../../engine/src/rf.mjs';
-import { buildObservations, calibrate, calibrationFingerprint, MIN_BAND } from '../../../explorer/src/calibration.js';
+import { buildObservations, calibrate, calibrationFingerprint, MIN_BAND } from '../../src/calibration.js';
 
 export const MAX_BYTES = 8_000_000;
 const pair = p => ({ x: p.x, y: p.y });
@@ -89,5 +89,5 @@ export function fitWalk(preview, model, rf) {
     throw Error('The design or RF settings changed. Review the walk again.');
   const res = calibrate(model, preview.readings, rf);
   if (!res.n) throw Error('A fit requires at least ' + MIN_BAND + ' usable readings on one band.');
-  return { res, rejected: preview.rejected, fitFingerprint: res.fitFingerprint, fileName: 'Field walk' };
+  return { fieldWalk: true, res, rejected: preview.rejected, fitFingerprint: res.fitFingerprint, fileName: 'Field walk' };
 }

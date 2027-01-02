@@ -1,4 +1,4 @@
-// Review bridge between the offline Importer's vector exports and Explorer projects.
+// Drawing bridge between the offline Importer's vector exports and Explorer projects.
 // Only metre geometry is persisted. No floor-plan image, PDF or raw CAD file is retained.
 import { ARCHETYPES, SCHEMA, DESIGNER_SCHEMA, parseProject } from '../../../importer/src/project.mjs';
 import { polygonArea, polygonBBox } from '../../../importer/src/detect.mjs';
@@ -6,7 +6,7 @@ import { MATERIALS as choices, DEFAULT_MATERIAL, isKnownMaterial } from '../../.
 import { wallLoss } from '../../../importer/src/attenuation.mjs';
 import { P2040 } from '../../../engine/src/materials.mjs';
 import { attachWalls } from '../../../engine/src/rf.mjs';
-import { buildModel, scenarioPlan, newId } from '../../../explorer/src/projects.js';
+import { buildModel, scenarioPlan, newId } from '../../src/projects.js';
 
 // Conductive metal slabs overflow the current loss model at ordinary wall thicknesses.
 export const MATERIALS = choices.filter(m => m.id !== 'metal');

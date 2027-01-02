@@ -23,6 +23,8 @@ jobs:
         run: |
           npm ci
           node --test tests/*.test.mjs
+      - run: npm ci
+        working-directory: importer
       - name: Test and build the planner
         working-directory: explorer
         run: |
@@ -35,7 +37,6 @@ jobs:
       - name: Test and build the importer
         working-directory: importer
         run: |
-          npm ci
           node --test tests/*.test.mjs
           node build.mjs ../release/openplanrf-importer.html
       - name: Test whole flows, pinned results and files from earlier releases

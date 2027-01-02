@@ -39,9 +39,13 @@ jobs:
           cache-dependency-path: explorer/package-lock.json
       - run: npm ci
         working-directory: explorer
+      - run: npm ci
+        working-directory: importer
       - name: Generate the synthetic demo campus
         run: python3 spec.py
         working-directory: explorer
+      - name: Verify geometry changes, walk registration and evidence checks
+        run: node --test tests-e2e/workflow/*/*.test.mjs
       - name: Build the single-file explorer
         run: node build.mjs model.json openplan-explorer.html
         working-directory: explorer
@@ -97,6 +101,10 @@ jobs:
         working-directory: tests-e2e
       - run: npx playwright install --with-deps chromium firefox webkit
         working-directory: tests-e2e
+      - name: Tablet drawing and survey workflow
+        run: |
+          ENGINE=chromium node tests-e2e/workflow/ipad/run.mjs
+          ENGINE=webkit node tests-e2e/workflow/ipad/run.mjs
       - run: xvfb-run -a node regression/browsers/smoke.mjs # a virtual screen: Firefox has no 3D without one on a machine with no graphics card
 
   importer:

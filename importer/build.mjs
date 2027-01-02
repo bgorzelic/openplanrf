@@ -30,7 +30,7 @@ const inlineWorker = {
   },
 };
 const out = await build({
-  entryPoints: ['src/app.js'], bundle: true, minify: true, format: 'iife', target: 'es2022', write: false, legalComments: 'eof', plugins: [inlineWorker], logLevel: 'warning',
+  entryPoints: ['src/app.js'], define: { __PLANNER_EMBED__: String(process.argv.includes('--embedded')) }, bundle: true, minify: true, format: 'iife', target: 'es2022', write: false, legalComments: 'eof', plugins: [inlineWorker], logLevel: 'warning',
 });
 const js = out.outputFiles[0].text;
 if (js.includes('<!--')) console.warn('warning: bundle contains "<!--", which can confuse the HTML parser inside <script>');

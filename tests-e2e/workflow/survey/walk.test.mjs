@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_RF } from '../../../engine/src/rf.mjs';
 import { parseReadings, calibrate } from '../../../explorer/src/calibration.js';
-import { parseWalk, registration, previewWalk, fitWalk } from './walk.js';
+import { parseWalk, registration, previewWalk, fitWalk } from '../../../explorer/field/survey/walk.js';
 
 // Artificial grid and radio tags only. No survey or network identifiers from a real site.
 const floor = { campus: 'C', building: 'B', floor: 1 };
@@ -104,10 +104,10 @@ test('simulation, sparse bands and stale plan previews cannot produce an applica
 
 test('built-in field export registers all 25 readings on the imported clinic without making a fit', async () => {
   const { readFileSync } = await import('node:fs');
-  const { makeProject } = await import('../drawing/index.js');
+  const { makeProject } = await import('../../../explorer/field/drawing/index.js');
   const { floorsOf } = await import('../../../explorer/src/heatmap.js');
   const { model } = makeProject(JSON.parse(readFileSync(new URL('../drawing/clinic.plan.json',import.meta.url),'utf8')), 'Test site');
-  const walk = parseWalk(readFileSync(new URL('../walk.json',import.meta.url),'utf8'));
+  const walk = parseWalk(readFileSync(new URL('../../../explorer/field/walk.json',import.meta.url),'utf8'));
   assert.equal(walk.simulated,true);
   const opts = { ...makeOptions(), model, floor:floorsOf(model)[0],
     mapping:new Map([[walk.radios[0],model.devices.find(d=>d.type==='ap').id]]) };

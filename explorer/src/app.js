@@ -1,3 +1,5 @@
+import { mountWalls } from '../field/editor.js';
+import { mountSurvey, refreshSurvey } from '../field/survey/index.js';
 import * as THREE from 'three';
 import { drawnRooms } from './plan3d.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -1114,6 +1116,7 @@ const BROWSER_LS = localStore();
 const BOM_ID = window.__PROJECT__?.id ?? 'demo';
 let staleTab = false; // another tab saved this project, its design or the edits beside it: nothing of it may be written from here any more
 let modelRev = window.__PROJECT__ ? window.__PROJECT__.rev ?? null : undefined; // the design version this tab holds
+const failedWrites = new Set();
 let sideFail = null; // why the last write of BOM edits, calibration or survey did not reach browser storage
 const guard = projectGuard(BROWSER_LS, BOM_ID, Object.values(SIDECARS)), mine = (k) => Object.values(SIDECARS).some((p) => k === p + BOM_ID);
 let lost = false, leaving = false; // lost: an edit made here did not reach browser storage. leaving: the user has already said that is fine.
@@ -1123,7 +1126,7 @@ export function mayLeave() { if (unsaved() && !window.confirm('Your last changes
 addEventListener('beforeunload', (e) => { if (unsaved()) { e.preventDefault(); e.returnValue = true; } });
 const mayWrite = () => { if (!staleTab && !guard.ok(modelRev)) tabNotice(); if (staleTab) lost = true; return !staleTab; };
 const LS = { getItem: (k) => BROWSER_LS.getItem(k), setItem: (k, v) => { if (!mine(k)) return BROWSER_LS.setItem(k, v); if (!mayWrite()) return;
-  try { if (!BROWSER_LS.available) throw new Error('no storage'); BROWSER_LS.setItem(k, v); guard.wrote(); sideFail = null; } catch (e) { sideFail = 'browser storage is full or blocked, so the last edit is kept only until this page closes.'; throw e; } finally { overviewRender(); } },
+  try { if (!BROWSER_LS.available) throw new Error('no storage'); BROWSER_LS.setItem(k, v); guard.wrote(); failedWrites.delete(k); if (!failedWrites.size) sideFail = null; } catch (e) { failedWrites.add(k); sideFail = 'browser storage is full or blocked, so the last edit is kept only until this page closes.'; throw e; } finally { overviewRender(); } },
   removeItem: (k) => { if (!mine(k)) BROWSER_LS.removeItem(k); else if (mayWrite()) { BROWSER_LS.removeItem(k); guard.wrote(); } }, get length() { return BROWSER_LS.length; }, key: (i) => BROWSER_LS.key(i) };
 let bomEdits = readBomEdits(LS, BOM_ID);
 const RF_SETTINGS_KEY = SIDECARS.rfSettings + BOM_ID;
@@ -1136,7 +1139,7 @@ let lastRfSnapshot = JSON.stringify(rfSnapshot());
 function persistRfSettings() {
   const next = rfSnapshot(), text = JSON.stringify(next);
   if (text === lastRfSnapshot || !window.__PROJECT__) return;
-  if (!validRfSettings(next)) { sideFail = 'RF settings contain an unsupported value and were not saved.'; saveRender(); overviewRender(); return; }
+  if (!validRfSettings(next)) { failedWrites.add(RF_SETTINGS_KEY); sideFail = 'RF settings contain an unsupported value and were not saved.'; saveRender(); overviewRender(); return; }
   try { LS.setItem(RF_SETTINGS_KEY, text); if (LS.getItem(RF_SETTINGS_KEY) === text) lastRfSnapshot = text; } catch { /* the guarded storage reports failure */ }
   saveRender();
 }
@@ -1312,8 +1315,9 @@ function bomWire() {
 }
 // ---------- calibration: readings in, fit, apply (kept per project; the design itself is untouched) ----------
 const calBanner = (floor = FLOORS[HM.fi]) => calibrationViewLabel(RFS, floor, HM.band, HM.clientH);
-let calView = {};
+let calView = {}, calRequest = 0;
 function syncCalibration() {
+  refreshSurvey();
   for (const key of CAL_KEYS) delete RFS[key];
   Object.assign(RFS, structuredClone(effectiveCalibration(calSaved, model, RFS)));
   if (calView.fitFingerprint && calView.fitFingerprint !== calibrationFingerprint(model, RFS)) {
@@ -1327,16 +1331,33 @@ function aiContext() { // what is sent: a digest of the open design, never the f
   const cov = FLOORS.map((f) => { const B = heatmap(model, RFS, f, { ...hmOpts(), report: rfNow(), bands: ['5'] }).bands['5'].stats.pct; return { label: f.label, primary: B.primary, all: B.all }; });
   return designContext({ model, rules: activeRules(), rf: rfNow().summary, rfRows: rfNow().rows, coverage: cov, bom: buildBom(model).totals, calibration: RFS.calInfo ? calibrationLabel(RFS) : '', scenario: presetLabel() });
 }
-function calRender() { $('#calview').innerHTML = calibrationPaneHtml(RFS, calView); }
-function calRefresh() { syncCalibration(); calRender(); refreshChecks(); if (!$('#plan').hidden) planRender(); if (rfOn) rfUpdate(); else hmSchedule(); refreshOutdoorAnalysis(); overviewRender(); }
+function calRender() {
+  const pane = $('#calview');
+  pane.innerHTML = calibrationPaneHtml(RFS, calView);
+  if (sideFail || lost) {
+    const message = document.createElement('p');
+    message.className = 'bw'; message.setAttribute('role','alert');
+    message.textContent = 'Not saved. ' + (sideFail || 'Check the design in the other tab.');
+    pane.prepend(message);
+  }
+}
+function calRefresh() { syncCalibration(); calRender(); saveRender(); refreshChecks(); if (!$('#plan').hidden) planRender(); if (rfOn) rfUpdate(); else hmSchedule(); refreshOutdoorAnalysis(); overviewRender(); }
 function calWire() {
   const root = $('#calview'), ban = $('#hmban'); if (ban) ban.textContent = calBanner();
   root.addEventListener('change', (e) => {
     const f = e.target.files?.[0]; if (!e.target.matches('[data-cal-file]') || !f) return;
+    const request = ++calRequest, original = calibrationFingerprint(model,RFS);
+    calView = {}; calRender();
     f.text().then((text) => {
+      if (request !== calRequest) return;
+      if (original !== calibrationFingerprint(model,RFS)) {
+        calView = {error:'Design changed. Choose your readings again.'}; calRender(); return;
+      }
       try { const { readings, rejected } = parseReadings(text, model), res = calibrate(model, readings, RFS); calView = { res, rejected, fileName: f.name, fitFingerprint: res.fitFingerprint ?? calibrationFingerprint(model, RFS) }; }
       catch (err) { calView = { error: err.message }; }
       calRender();
+    }, () => {
+      if (request === calRequest) { calView = {error:'Cannot read CSV. Choose the file again.'}; calRender(); }
     });
   });
   root.addEventListener('click', (e) => {
@@ -1344,6 +1365,7 @@ function calWire() {
     if (b.dataset.calAct === 'choose') root.querySelector('[data-cal-file]').click();
     else if (b.dataset.calAct === 'template') download('survey-readings-template.csv', CSV_TEMPLATE, 'text/csv');
     else if (b.dataset.calAct === 'apply' && calView.res) {
+      if (calView.fieldWalk && !calView.res.calibrated) return;
       if (calView.fitFingerprint !== calibrationFingerprint(model, RFS)) { syncCalibration(); return; }
       const applied = calPatch(applyCalibration({}, calView.res));
       if (!applied.calInfo) return;
@@ -1382,7 +1404,7 @@ function tabNotice() {
         for (const [k] of beside) BROWSER_LS.removeItem(k + p.id);
         throw new Error('There is not enough browser storage for the copy, so it was not saved. This page still holds your version.');
       }
-      lost = false; sideFail = null;
+      lost = false; failedWrites.clear(); sideFail = null;
       if (getOpenId(BROWSER_LS, SS) === p.id) location.reload();
       else {
         box.querySelector('p').textContent = 'The copy and its edits are saved, but the browser could not open it automatically. Open it from All projects.';
@@ -1543,7 +1565,9 @@ function afterModelChange() {
   mver++; D = devById(); FLOORS = floorsOf(model); AP.prop = AP.diff = AP.sel = HM.hl = null; fixes?.stale(); ghostsBuild(); // a preview is stale once the design changes
   syncCalibration();
   refreshOutdoorAnalysis();
-  buildDevices(); buildLinks(); layoutDevices(); refreshChecks(); buildPolicy(); paintStates(); select(state.sel && D[state.sel] ? state.sel : null); buildDevSel(); facts(); rollRender(); topoRender(); if (rfOn) rfUpdate(); else hmSchedule(); if (desOn()) desRender();
+  buildDevices(); buildLinks();
+  if (model.import?.drawing) { bare = paused(); if (!bare) buildDecor(); }
+  layoutDevices(); refreshChecks(); buildPolicy(); paintStates(); select(state.sel && D[state.sel] ? state.sel : null); buildDevSel(); facts(); rollRender(); topoRender(); if (rfOn) rfUpdate(); else hmSchedule(); if (desOn()) desRender();
   persistModel(); overviewRender(); saveRender(); if (!$('#pane-demo').hidden) faultsRender();
 }
 // Only while its pane is open: each fault is tried on a copy of the design.
@@ -1582,6 +1606,10 @@ onTheme(() => {
   scene.background.set(SC().bg); scene.fog.color.set(SC().bg); groundPaint(); gridBuild(); scenery(); layoutDevices(); paintStates();
   if (state.mode === 'plan') planRender(); if (HM.drape) drapeRender(); if (HM.air) airRender(); lobeRender(); harmRender(); wake();
 });
-init(); bomWire(); calWire(); outdoorSurveyWire(); frame();
+init(); bomWire(); calWire();
+mountSurvey({root: $('#calview'), getModel: () => model, getRF: () => RFS,
+  onFit: view => { ++calRequest; calView = view; calRender(); }});
+mountWalls({getModel: () => model, commit, survey: () => activateTab('cal')});
+outdoorSurveyWire(); frame();
 window.__campus = { get model() { return model; }, get fixes() { return fixes; }, setMode, select, runRules: activeRules, state, camera, controls, view, rf: RFS, applyPreset, hm: HM, reportHtml, planRender, get planView() { return planView; },
   autoplace: { get prop() { return AP.prop; }, get diff() { return AP.diff; }, get undoable() { return AP.undo.length > 0; }, opts: AP, preview: apPreview, apply: apApply, undo: apUndo, clear: apClear }, channels: { plan: () => chNow().p, compare: () => chNow().cmp, csv: () => planCsv(model, chNow().p), opts: CH, src: chSrc } };

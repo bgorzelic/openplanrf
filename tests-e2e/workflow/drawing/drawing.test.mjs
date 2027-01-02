@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { editWall, parseDrawing, makeProject, reopenDrawing, applyDrawing } from './index.js';
-import { dxf } from '../samples.mjs';
+import { editWall, parseDrawing, makeProject, reopenDrawing, applyDrawing } from '../../../explorer/field/drawing/index.js';
+import { dxf } from '../../../explorer/field/samples.mjs';
 import { parseDxf, toMetres } from '../../../importer/src/dxf.mjs';
 import { cadWalls, makeFrame, guessLayer, toPx } from '../../../importer/src/cad.mjs';
 import { barrierMask, detectRooms } from '../../../importer/src/detect.mjs';
@@ -146,7 +146,7 @@ test('review DXF sample passes the native parser, wall finder and room detector,
 });
 
 test('IFC metal assemblies need an explicit substitute, persisted without changing the input', async ()=>{
-  const {metalGroups,useAssumptions}=await import('./substitute.js');
+  const {metalGroups,useAssumptions}=await import('../../../explorer/field/drawing/substitute.js');
   const file=clinic();
   file.source.kind='ifc';
   file.walls[0].layers=[{material:'metal',thicknessM:0.09,name:'Studs'}];

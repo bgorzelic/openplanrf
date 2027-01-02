@@ -2,6 +2,12 @@
 
 Why the larger choices were made, newest first. Add an entry when a change picks one approach over another: the date, what was chosen, and the reason.
 
+## 2027-01-02 · Editable drawings and indoor survey evidence
+
+The normal planner owns its drawing editor and walk review. The offline build carries a compressed copy of Import. Hosted builds fetch a separate same-origin text asset only when someone chooses a drawing. A private message port passes a file to the sandboxed importer and returns reviewed geometry. This preserves single-file offline use and avoids downloading OCR and CAD tools on every hosted page load.
+
+A field walk is scoped to a floor, two landmarks and explicit radio assignments. Changing the geometry or RF settings invalidates the preview. Show repeated positions by their largest absolute error, retain every matched reading for statistics and prevent applying simulated or unqualified field-walk fits. The existing CSV workflow remains separate.
+
 ## 2026-12-31: AGPL-3.0 for new versions
 The license changed from Apache-2.0 to the GNU AGPL, version 3 only. The planner stays free for everyone, paid work included. Whoever passes on or hosts a changed version has to publish the changes. The owner can also offer licenses with other terms, which is why pull requests carry contribution terms. Release v0.1.0 stays under Apache-2.0.
 

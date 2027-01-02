@@ -1,3 +1,4 @@
+import { mountIntake } from '../field/editor.js';
 // Project list and new-project wizard: the screen in front of the design workspace.
 // Pure UI over projects.js. Opening or creating a project stores its id and reloads, so the
 // workspace bundle starts with that project's model (the bootstrap script in template.html).
@@ -77,6 +78,12 @@ export function initProjects({ baseModel, current, failed = null, mayLeave = () 
   let renameTarget = null;
 
   const open = (id) => { setOpenId(ls, id, tab); reload(); };
+  mountIntake(p => {
+    if (ls.pending(STORE_KEY) || held) throw Error('Back up existing projects and resolve storage issues before importing.');
+    if (!mayLeave()) return false;
+    saveProjectForOpen(storage, readStore(ls), p, {tab});
+    reload();
+  });
   const projectById = (id) => readStore(ls).projects.find((p) => p.id === id);
 
   // ---- saving to a file, bringing one back, and damaged data ----

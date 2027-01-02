@@ -28,7 +28,7 @@ export function calibrationPaneHtml(s, view = {}) {
   if (error) return `${head}<p class="bw" role="alert">${esc(error)}</p>`;
   if (!res) return head;
   const rej = (view.rejected ?? []).concat(res.skipped ?? []);
-  const cov = `${res.n} readings used · ${res.coverage.blocks} ten-metre blocks · ${list(res.coverage.perBand, ' GHz')} · ${list(res.coverage.perFloor, '')}`.replace(/(\d+): /g, 'floor $1: ');
+  const cov = `${res.n} readings used · ${res.coverage.blocks} ten-metre block${res.coverage.blocks === 1 ? '' : 's'} · ${list(res.coverage.perBand, ' GHz')} · ${list(res.coverage.perFloor, '')}`.replace(/(\d+): /g, 'floor $1: ');
   return `${head}
 <h3>${esc(fileName || 'Readings')}</h3>
 <p class="bsum">${esc(cov)}</p>
@@ -38,5 +38,5 @@ ${rej.length ? `<details><summary>${rej.length} ${rej.length === 1 ? 'row' : 'ro
 ${row('Typical values', res.before)}${row('Fitted, same readings', res.after)}${row('Fitted, held-out blocks', res.heldOut.calibrated)}${row('Typical values, held-out blocks', res.heldOut.uncalibrated)}</tbody></table>
 <p class="${res.calibrated ? 'bsum' : 'bw'}" data-cal-verdict>${res.calibrated ? `Enough to call this calibrated: ${res.n} readings, and the fit beats the typical values on blocks it never saw.` : `Not enough to call this calibrated. ${esc(res.reasons.join(' '))}`}</p>
 <p class="note">Fitted: ${esc(res.bands.map((b) => `${b} GHz exponent ${res.params.n[b].toFixed(2)}, offset ${res.params.offset[b].toFixed(1)} dB`).join('; '))}; wall loss × ${res.params.wallScale.toFixed(2)}. Exponent and offset trade off against each other, so trust their combined effect (the error above), not each alone. The floor is ${POINT_FLOOR} readings.</p>
-<button type="button" class="act primary" style="width:auto" data-cal-act="apply">Apply to this design</button>`;
+<button type="button" class="act primary" style="width:auto" data-cal-act="apply"${view.fieldWalk && !res.calibrated ? ' disabled' : ''}>${view.fieldWalk && !res.calibrated ? 'Preview only · more evidence needed' : 'Apply to this design'}</button>`;
 }

@@ -74,7 +74,7 @@ async function smoke(browser, url, dir, shots, kind) {
     await tap('#walk [data-preview]');
     const score=await text('#walk [data-results]');
     check(score.includes('25 matched · 0 excluded') && await l('#walk tbody tr').count()===25,score.slice(0,150));
-    check(!await l('#walk [data-results] button').count(),'simulation gate');
+    check(!await l('#walk [data-results] [data-fit]').count(),'simulation gate');
     await capture('04');
     await tap('#walk [data-clear]');
     await tap('#walk [data-sample]');

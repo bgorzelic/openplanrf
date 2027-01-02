@@ -8,10 +8,10 @@ const { build } = createRequire(new URL('../../../explorer/package.json', import
 const result = await build({
   stdin: {
     contents: `
-      import { mountSurvey, refreshSurvey } from './index.js';
+      import { mountSurvey, refreshSurvey } from '../../../explorer/field/survey/index.js';
       import { DEFAULT_RF } from '../../../engine/src/rf.mjs';
       import { calibrationPaneHtml } from '../../../explorer/src/calibration-ui.js';
-      import { makeProject } from '../drawing/index.js';
+      import { makeProject } from '../../../explorer/field/drawing/index.js';
       import clinic from '../drawing/clinic.plan.json';
       const { model } = makeProject(clinic, 'Sample');
       const rf = { ...DEFAULT_RF };
@@ -47,7 +47,7 @@ try {
   await sample();
   assert.deepEqual(await coords(),['2','2','18','2']);
   await match();
-  assert.equal(await q('[data-results] button').count(),0);
+  assert.equal(await q('[data-results] [data-fit]').count(),0);
   await page.evaluate(()=>window.editDesign());
   assert.equal(await q('tbody tr').count(),0);
   assert.match(await q('[data-error]').innerText(),/changed/);
@@ -73,9 +73,9 @@ try {
   assert.equal((await coords()).every(Boolean),true);
   for (const [i,n] of [2,2,18,2].entries()) await q('input[type=number]').nth(i).fill(String(n));
   await match();
-  await q('[data-results] button').tap();
+  await q('[data-results] [data-fit]').tap();
   assert.match(await page.locator('[data-cal-verdict]').innerText(),/Not enough/);
-  assert.equal(await page.locator('[data-cal-act=apply]').count(),1);
+  assert.equal(await page.locator('[data-cal-act=apply]').isDisabled(),true);
   assert.equal(await page.locator('[data-cal-act=reset]').count(),0);
   await q('input[type=number]').first().fill('4');
   assert.equal(await page.locator('[data-cal-act=apply]').count(),0);

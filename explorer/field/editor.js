@@ -19,7 +19,7 @@ function sheet() {
   return d;
 }
 function top(d,step,body,quit){
-  d.innerHTML='<div class="wf-top"><div><small>OPENPLANRF  /  DESIGN REVIEW</small><strong></strong></div><div class="wf-tools"></div></div><div class="wf-msg" role="status"></div>'+body;
+  d.innerHTML='<div class="wf-top"><div><small>OPENPLANRF  /  FLOOR PLAN</small><strong></strong></div><div class="wf-tools"></div></div><div class="wf-msg" role="status"></div>'+body;
   $(d,'strong').textContent=step;
   action($(d,'.wf-tools'),'Cancel',quit,'wf-close');
   return $(d,'.wf-msg');
@@ -28,7 +28,7 @@ export function mountIntake(save){
   for(const id of ['pimport','himport']){
     const ref=document.getElementById(id);
     if(!ref) continue;
-    ref.textContent='PNG / JPEG';
+    ref.textContent='Import floor plan'; ref.title='PNG or JPEG';
     const b=action(ref.parentNode,'Import PDF / CAD',()=>intake(save),'pbtn');
     b.id='wf-'+id; ref.before(b);
   }
@@ -54,8 +54,18 @@ function intake(save){
       if(!/\.(pdf|ifc|dxf)$/i.test(file.name)) throw Error('Choose a PDF, DXF, IFC or saved Import JSON.');
       msg.textContent='Opening the offline drawing tools…';
       for(const a of d.querySelectorAll('input,.wf-examples button')) a.disabled=true;
-      const bytes=Uint8Array.from(atob(document.getElementById('wf-bundle').textContent),c=>c.charCodeAt(0));
-      const html=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      let html;
+      const payload=document.getElementById('wf-bundle').textContent;
+      if(payload){
+        if(!globalThis.DecompressionStream)throw Error('Use a current browser to open offline drawings.');
+        const bytes=Uint8Array.from(atob(payload),c=>c.charCodeAt(0));
+        html=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      }else{
+        const res=await fetch('./drawing-tools.txt',{mode:'same-origin',redirect:'error'});
+        if(!res.ok)throw Error('Drawing tools are unavailable. Reload the planner and try again.');
+        html=await res.text();
+        if(!html.includes('openplan-drawing-v1'))throw Error('The drawing tools could not load. Sign in again or use the offline planner.');
+      }
       if(!d.open) return;
       d.classList.remove('wf-compact');
       const status=top(d,'01   Check the drawing',`
@@ -69,7 +79,8 @@ function intake(save){
       status.textContent='Reading '+file.name+'…';
       if(sample && file.name.endsWith('.pdf'))width.value='20';
       frame.onload=()=>{
-        frame.contentWindow.postMessage('openplan-review','*',[port2]);
+        frame.onload=null;
+        frame.contentWindow.postMessage('openplan-drawing-v1','*',[port2]);
         port1.postMessage({file});
       };
       port1.onmessage=({data})=>{
