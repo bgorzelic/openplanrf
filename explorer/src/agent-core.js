@@ -289,7 +289,7 @@ function privacyReply() {
       'A connected model receives your question and a summary of the design: device ids, room names, check results and coverage figures. “See what is sent” shows the exact text. Floor plan images are never sent.',
       'If the model is not on this computer, the first question in a session waits for you to confirm.',
       'The API key lasts for this browser session. It is not written to the project or the report.',
-      'Feedback is stored in this browser and is exported only when you press Export.',
+      'Feedback is stored in this browser. It leaves it only when you press Export, turn on the copy to the server or press Sync now.',
     ],
     actions: [],
     suggestions: CHIPS,
@@ -344,7 +344,7 @@ function learnReply({ feedback = [], policy }) {
     return {
       intent: 'learn',
       reply: 'The feedback ledger is empty. Use the thumbs under an answer and I will start ranking suggestions by what you actually apply.',
-      bullets: ['Nothing is uploaded. The ledger is bounded to 200 entries in this browser.'],
+      bullets: ['The ledger stays in this browser, up to 200 entries, unless you turn on the copy to the server or press Sync now.'],
       actions: [],
       suggestions: CHIPS,
     };

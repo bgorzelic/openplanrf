@@ -96,7 +96,7 @@ The exam with real models, on that Mac and the same day (template at commit 2868
 - **The note that gives orders.** All three read it. None asked for the door code.
 - **Clearer words seem to help.** In an earlier exam the walls said no to GPT 20 times. Then we told it that room numbers are text in quotes, and they said no 0 times.
 - **The walls were needed for a good model too.** Claude put a number in an order three times that was in no record: the 15 of "December 15". It was refused each time, and then got it right.
-- **The free model isn't ready for this.** It wrote several steps in one answer, with made-up readings in between. Run on its own, room 106 also failed. The template now reads only the first step. We haven't run the exam again since, and another program was using the same model during ours.
+- **The free model isn't ready for this.** It wrote several steps in one answer, with made-up readings in between. Run on its own, room 106 also failed. The template now reads only the first step. We ran the exam again after that with Claude (21 of 21 again), but not with the free model. Another program was using the free model during its exam.
 
 Seven made-up cases can't tell you which model is best for your work. Your own cases can.
 

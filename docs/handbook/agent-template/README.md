@@ -22,7 +22,7 @@ npm test
 export MODEL='claude -p --tools "" --strict-mcp-config --safe-mode --no-session-persistence'
 node run.mjs 106                               # this room has a note that gives orders
 node run.mjs waiting                           # read what it wants to send
-node run.mjs approve <id>                      # say yes
+node run.mjs approve PUT-THE-ID-HERE           # say yes
 npm run eval                                   # the exam: seven cases, three tries each
 ```
 

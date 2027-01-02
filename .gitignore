@@ -1,7 +1,8 @@
 node_modules/
 desktop/dist/
-desktop/src-tauri/target/
-desktop/src-tauri/gen/
+# what desktop/pack.mjs copies in, and the license list it needs: both are rebuilt for each release
+desktop/pages/
+/LICENSES.txt
 __pycache__/
 .DS_Store
 .impeccable/

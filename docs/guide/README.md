@@ -4,10 +4,11 @@
 
 For engineers opening OpenplanRF for the first time. It assumes you know Wi-Fi, not this tool.
 
-Start with [Your first design](first-design.md). It uses a built-in sample, so you need no floor plan. To get the planner itself, [download it](https://github.com/bgorzelic/openplanrf/releases/latest/download/openplanrf-planner.html) and open it in your browser.
+Start with [Your first design](first-design.md). It uses a built-in sample, so you need no floor plan. To get the planner itself, see [Install OpenplanRF](install.md).
 
 | Guide | Read it to |
 |---|---|
+| [Install OpenplanRF](install.md) | Choose between the browser, one file and an app for your computer |
 | [Your first design](first-design.md) | Go from an empty screen to a report, fixing one weak room on the way |
 | [Bring in a floor plan](floor-plan.md) | Import a picture, or get there from PDF, DXF or IFC |
 | [Access points and channels](access-points.md) | Place, move and refine access points, and plan channels |

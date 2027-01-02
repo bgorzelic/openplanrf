@@ -26,6 +26,7 @@ The planner can't open the importer's file yet. That is the [first item on the r
 | `engine/bench` | Predictions scored against readings from a real building | [Its page](../../engine/bench/README.md) |
 | `explorer/src` | The planner | `explorer/tests`, and `tests-e2e` in a real browser |
 | `importer/src` | Wall and room detection, scale, drawings, text recognition | `importer/tests` |
+| `desktop` | The Windows, Mac and Linux app: a window around the two built files | `desktop/check.test.mjs`, and `desktop/smoke.mjs` on a packaged app |
 | `regression` | Whole jobs from start to end, pinned results, files from earlier releases | [Its page](../../regression/README.md) |
 | `site`, `middleware.js` | Sign-in for a hosted copy | `site/tests` |
 

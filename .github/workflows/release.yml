@@ -1,18 +1,19 @@
-# Builds the two single-file apps and attaches them to a GitHub release when a version tag (v0.1.0) is pushed.
+# Builds the two single-file apps, puts them into the desktop app for Windows, Mac and Linux, and attaches everything to a GitHub release when a version
+# tag (v0.1.0) is pushed. A pull request that changes the packaging builds and starts the same packages and publishes nothing.
 name: Release
 
 on:
   push:
     tags: ['v*']
+  pull_request:
+    paths: ['desktop/**', '.github/workflows/release.yml']
 
 permissions:
   contents: read
 
 jobs:
-  release:
+  apps:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -41,12 +42,118 @@ jobs:
       - name: Test whole flows, pinned results and files from earlier releases
         run: node --test regression/tests/*.test.mjs
       - name: Collect the licenses of everything bundled
+        run: node scripts/third-party-licenses.mjs release/LICENSES.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-apps
+          path: release
+          retention-days: 7
+
+  desktop:
+    needs: apps
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      # A tag gives the version. A pull request builds a test version.
+      VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0-test' }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      # The packager skips Mac signing on pull requests, to guard a certificate. There is none here, and an app with no signature at all doesn't start on Apple silicon.
+      CSC_FOR_PULL_REQUEST: 'true'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-apps
+          path: release
+      - name: Package
         run: |
-          node scripts/third-party-licenses.mjs release/LICENSES.txt
-          cd release && sha256sum * > SHA256SUMS.txt
+          cp release/openplanrf-planner.html explorer/openplan-explorer.html
+          cp release/openplanrf-importer.html importer/openplan-importer.html
+          cp release/LICENSES.txt .
+          cd desktop && npm ci && node --test check.test.mjs && node pack.mjs "$VERSION"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.os }}
+          path: desktop/dist/openplanrf-*
+          if-no-files-found: error
+          retention-days: 7
+
+  # Every package people can download is installed here the way they would do it, on the kind of computer it is for, and the app does a short job:
+  # open, save, predict, 3D, import, close, open again. Nothing is published unless all of them pass.
+  try:
+    needs: desktop
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Ubuntu, os: ubuntu-24.04, from: ubuntu-24.04, packages: linux-amd64.deb linux-x86_64.AppImage linux-x64.tar.gz }
+          - { system: Fedora, os: ubuntu-24.04, from: ubuntu-24.04, packages: linux-x86_64.rpm, container: 'fedora:43' }
+          - { system: Windows, os: windows-latest, from: windows-latest, packages: windows-x64-setup.exe windows-x64.zip }
+          - { system: ARM Windows, os: windows-11-arm, from: windows-latest, packages: windows-arm64-setup.exe windows-arm64.zip }
+          - { system: Apple silicon Mac, os: macos-latest, from: macos-latest, packages: mac-arm64.dmg mac-arm64.zip }
+          # GitHub's Intel Macs have no graphics, so the app can't draw there. An Apple chip runs the same app through Apple's translator (Rosetta), slowly.
+          - { system: Intel Mac, os: macos-latest, from: macos-latest, packages: mac-x64.dmg mac-x64.zip, patience: 240000 }
+    name: try on ${{ matrix.system }}
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Get a virtual screen
+        if: matrix.container
+        run: dnf install -y xorg-x11-server-Xvfb xorg-x11-xauth
+      - name: Use the sandbox rule a normal Ubuntu has
+        if: matrix.system == 'Ubuntu'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-${{ matrix.from }}
+          path: packages
+      - name: Install each package and use it
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+          PACKAGES: ${{ matrix.packages }}
+          PATIENCE: ${{ matrix.patience }}
+        run: |
+          (cd tests-e2e && npm ci)
+          desktop/try.sh $(for p in $PACKAGES; do echo "packages/openplanrf-$p"; done)
+
+  publish:
+    needs: try
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: release
+          merge-multiple: true
+      - name: Bundle the web files and add checksums
+        run: |
+          cd release
+          tar -czf openplanrf-web.tar.gz openplanrf-planner.html openplanrf-importer.html LICENSES.txt
+          sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           # The release already exists when it was made on the Releases page, which also creates the tag.
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then gh release upload "$GITHUB_REF_NAME" release/* --clobber

@@ -1,0 +1,25 @@
+{
+  "name": "openplanrf",
+  "productName": "OpenplanRF",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Plan Wi-Fi for a building, offline: the OpenplanRF planner and importer as a desktop app.",
+  "homepage": "https://openplanrf.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bgorzelic/openplanrf.git"
+  },
+  "desktopName": "openplanrf.desktop",
+  "author": "OpenplanRF contributors <20882185+bgorzelic@users.noreply.github.com>",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "app": "node pack.mjs",
+    "test": "node --test check.test.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  }
+}

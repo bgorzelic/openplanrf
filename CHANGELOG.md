@@ -2,10 +2,12 @@
 
 What changed for people who use the planner. Downloads are on the [release page](https://github.com/bgorzelic/openplanrf/releases).
 
-## Not released yet
+## v0.4.0, 2027-01-02
 
+- OpenplanRF also comes as an app for Windows, Mac and Linux, with the planner and the importer in one window. The single HTML files stay. See [Install OpenplanRF](docs/guide/install.md).
 - A link can open a bundled site straight away, at one step or in 3D, for example `#open=clinic-campus&step=chk`. If you have changed that site, your copy opens. Your other projects stay as they are.
 - Project cards no longer carry the "Synthetic planning example" tag.
+- Two of the assistant's answers said feedback never leaves your browser. It does if you turn on the copy to the server or press Sync now, and they now say so.
 - A [developer handbook](docs/handbook/README.md): your first change from zero, and how to build a small software factory. It now covers finding a bug, adding your first access point, and the whole factory from A to Z.
 
 ## v0.3.0, 2027-01-01

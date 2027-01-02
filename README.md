@@ -14,7 +14,8 @@
 </p>
 
 <p align="center">
-  One HTML file, 4 MB. Open it in your browser and pick a sample building.
+  One HTML file, 4 MB. Open it in your browser and pick a sample building.<br>
+  Or <a href="https://openplanrf.com/planner/">open it without a download</a>, or <a href="docs/guide/install.md">install the app</a> for Windows, Mac or Linux.
 </p>
 
 <p align="center">
@@ -88,6 +89,8 @@ The rules are in [CONTRIBUTING.md](CONTRIBUTING.md). [ROADMAP.md](ROADMAP.md) li
 - A predicted design does not replace a validation survey.
 
 ## Other ways to run it
+
+**As an app.** [Installers for Windows, Mac and Linux](docs/guide/install.md), with the planner and the importer in one window.
 
 **PDF, DXF and IFC drawings.** [Download the importer](https://github.com/bgorzelic/openplanrf/releases/latest/download/openplanrf-importer.html) (18 MB). It traces the walls and saves its own project file. The planner cannot open that file yet.
 

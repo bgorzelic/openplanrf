@@ -1,6 +1,6 @@
 # Your first design
 
-You will open a sample office, find a weak room, fix it and download a report. You need the planner open in a browser ([download it here](https://github.com/bgorzelic/openplanrf/releases/latest/download/openplanrf-planner.html)).
+You will open a sample office, find a weak room, fix it and download a report. You need the planner open ([how to get it](install.md)).
 
 ## 1. Create the project
 
