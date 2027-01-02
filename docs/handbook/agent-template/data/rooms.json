@@ -1,0 +1,10 @@
+{
+  "101": { "signal_dbm": -55, "measured": "2026-12-12", "access_point": "ap-1", "ap_status": "online" },
+  "102": { "signal_dbm": -58, "measured": "2026-12-12", "access_point": "ap-1", "ap_status": "online" },
+  "103": { "signal_dbm": -57, "measured": "2026-11-20", "access_point": "ap-2", "ap_status": "online" },
+  "104": { "signal_dbm": -78, "measured": "2026-12-12", "access_point": "ap-3", "ap_status": "online" },
+  "105": { "signal_dbm": -84, "measured": "2026-12-12", "access_point": "ap-4", "ap_status": "offline" },
+  "106": { "signal_dbm": -82, "measured": "2026-12-12", "access_point": "ap-5", "ap_status": "online" },
+  "107": { "signal_dbm": null, "measured": null, "access_point": null, "ap_status": null },
+  "108": { "signal_dbm": -52, "measured": "2026-12-28", "access_point": "ap-5", "ap_status": "online" }
+}

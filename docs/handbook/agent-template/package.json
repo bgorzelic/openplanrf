@@ -1,0 +1,12 @@
+{
+  "name": "agent-template",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "test": "node --test",
+    "attack": "node eval/attack.mjs",
+    "eval": "node eval/eval.mjs"
+  }
+}
