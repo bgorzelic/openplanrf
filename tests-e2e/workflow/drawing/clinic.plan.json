@@ -1,0 +1,19 @@
+{
+  "schema": "openplan-wlan/plan-import",
+  "version": 1,
+  "source": {"kind":"pdf", "name":"Synthetic clinic.pdf", "page":1, "pageCount":1},
+  "image": {"width":480, "height":320},
+  "scale": {"metresPerPixel":0.05, "unit":"m", "points":[[40,40],[440,40]], "distance":20},
+  "walls": [
+    {"id":"w1","a":[40,40],"b":[440,40],"thicknessPx":4,"material":"brick"},
+    {"id":"w2","a":[440,40],"b":[440,280],"thicknessPx":4,"material":"brick"},
+    {"id":"w3","a":[440,280],"b":[40,280],"thicknessPx":4,"material":"brick"},
+    {"id":"w4","a":[40,280],"b":[40,40],"thicknessPx":4,"material":"brick"},
+    {"id":"w5","a":[240,40],"b":[240,280],"thicknessPx":2.4,"material":"drywallPartition"}
+  ],
+  "rooms": [
+    {"id":"r1","archetype":"office","name":"Reception","polygon":[[40,40],[240,40],[240,280],[40,280]],"areaPx":48000},
+    {"id":"r2","archetype":"office","name":"Exam suite","polygon":[[240,40],[440,40],[440,280],[240,280]],"areaPx":48000}
+  ],
+  "exportOptions":{"floor":1,"floorHeightM":3.6}
+}
