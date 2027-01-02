@@ -1,0 +1,19 @@
+name: Ask a question
+description: How something works, how to get started, or what to work on.
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: No question is too small. If a command failed, paste what you ran and what it printed.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where were you?
+      description: The page, the handbook step or the part of the planner, if it helps.
+  - type: markdown
+    attributes:
+      value: "Questions are public. Leave out customer names, floor plans, addresses and network names."

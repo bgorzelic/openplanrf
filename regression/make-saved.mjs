@@ -37,8 +37,12 @@ const put = (kind, id, value) => storage.setItem(SIDECARS[kind] + id, JSON.strin
 put('calibration', office.id, calPatch(applyCalibration(rf, calibrate(office.model, parseReadings(csv, office.model).readings, rf))));
 put('rfSettings', office.id, captureRfSettings('baseline', rf, { ...DEFAULT_HM, band: '5', layer: 'primary', ssid: '', iotTx: 14, iotReq: -70 }, DEFAULT_ROLLOUT));
 put('bomEdits', office.id, [{ key: 'ap:REF-AP', qty: 12, note: 'two spares' }]);
-const outdoorCsv = `x_m,y_m,floor,band,rssi,ap\n${[2, 5, 9].map((d) => `${(yard.pos[0] + d).toFixed(1)},${yard.pos[2].toFixed(1)},1,5,${-50 - d},${yard.id}`).join('\n')}`;
-put('outdoorSurvey', clinic.id, { parsed: parseOutdoorSurveyCsv(outdoorCsv, clinic.model), fileName: 'yard.csv' });
+// One metre in from the wall the access point hangs on: the wall line itself belongs to the room behind it, and the planner refuses readings there.
+const garden = clinic.model.rooms.find((r) => r.name === yard.room), yardY = Math.min(yard.pos[2], garden.box[2] + garden.box[5] - 1);
+const outdoorCsv = `x_m,y_m,floor,band,rssi,ap\n${[2, 5, 9].map((d) => `${(yard.pos[0] + d).toFixed(1)},${yardY.toFixed(1)},1,5,${-50 - d},${yard.id}`).join('\n')}`;
+const outdoor = parseOutdoorSurveyCsv(outdoorCsv, clinic.model);
+if (outdoor.rejected.length) throw new Error(`the release refused its own yard readings: ${outdoor.rejected[0].why}`);
+put('outdoorSurvey', clinic.id, { parsed: outdoor, fileName: 'yard.csv' });
 const plan = importDrawing(sampleDxf(), 'two-rooms.dxf', importerCode);
 mkdirSync(out, { recursive: true });
 const write = (name, text) => writeFileSync(`${out}${name}`, `${text}\n`), json = (v) => JSON.stringify(v);

@@ -1,6 +1,6 @@
 // Entry point: settle whose storage this is, pick up the open project from it, and only then load the app, which reads both as it starts.
 import { openSpace, watchAccount, localStore, sessionStore } from './space.js';
-import { bootProject, openFailure } from './projects.js';
+import { bootProject, openFailure, openFromLink } from './projects.js';
 import { initTheme } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
@@ -21,6 +21,8 @@ openSpace().then(async (me) => {
     if (now.state === 'unknown') return gate('Could not check who is signed in', 'This page has stopped saving. Everything saved up to now is kept for your account. It opens again by itself when the connection is back.', 'Try again', again);
     return gate('A different account is signed in', 'This page was opened by another account and has stopped saving. Everything saved up to now is kept for that account.', 'Open my projects', again);
   });
+  // Once only: the address is cleaned up, so a reload or All projects does not open the linked site again. Without storage the project list opens instead.
+  try { if (openFromLink(localStore(), window.__BASE_MODEL__, location.hash, sessionStore())) history.replaceState(null, '', location.pathname + location.search); } catch (e) { console.error(e); }
   Object.assign(window, bootProject(localStore(), window.__BASE_MODEL__, sessionStore())); initTheme();
   // The project list does not depend on the workspace: without 3D graphics, or with a project that cannot be drawn, it still opens and says what happened.
   let app = null, failed = null;

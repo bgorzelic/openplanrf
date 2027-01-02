@@ -2,6 +2,8 @@
 
 Thanks for helping. Bug reports, hardware data and survey readings matter as much as code.
 
+**Never used GitHub, or never sent a pull request?** Start with the [developer handbook](docs/handbook/README.md). It goes from making an account to a finished change, one step at a time. **Want something small to do?** Pick a [starter task](https://github.com/bgorzelic/openplanrf/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). **Have a question?** [Ask it](https://github.com/bgorzelic/openplanrf/issues/new?template=question.yml).
+
 - [Report what breaks](#report-what-breaks)
 - [Add a real access point](#add-a-real-access-point)
 - [Share survey readings](#share-survey-readings)
@@ -68,6 +70,9 @@ If the heat map speed test fails on a slow or busy computer, put `CI=1` in front
 2. Branch from `main` and add or update tests with the change.
 3. Prefer checks against published references over snapshots. The pinned results in `regression/pinned` only show that an answer moved, not that it is right.
 4. Open a pull request and fill in the checklist.
+5. Someone reads it and answers. Accepted changes are tested in the maintainer's private repository first, then merged here under your name ([what happens next](docs/handbook/1-your-first-change.md#8-what-happens-next)).
+
+[The code](docs/handbook/code.md) says which folder does what and how each kind of change is tested.
 
 [AGENTS.md](AGENTS.md) has the short rules for coding agents. Its "one owner per path" rule is about the maintainer's own agents: you can propose a change to any folder. [DECISIONS.md](DECISIONS.md) says why the larger choices were made, and [DESIGN.md](DESIGN.md) covers how the apps look.
 

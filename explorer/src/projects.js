@@ -350,6 +350,22 @@ export function updateSamples(store, { baseModel = null, get = () => null, openI
   store.examplesSeeded = true; store.sampleVersions = seen; return changed;
 }
 
+// A link from another page can open one of the bundled sites: #open=clinic-campus&step=chk (a template id from SCENARIOS, or demo; step is a pane, or 3d).
+// The visitor's own copy opens when there is one, edits included; nothing that is saved is replaced. Returns true when a project was opened.
+export const LINK_STEPS = ['flr', 'des', 'cov', 'chk', 'bom', '3d'];
+export function openFromLink(storage, baseModel, hash, tab = null, now = Date.now()) {
+  const q = new URLSearchParams(String(hash ?? '').replace(/^#/, '')), scenario = q.get('open'), def = scenario !== 'blank' && SCENARIOS.find((s) => s.id === scenario), id = scenario === 'demo' ? 'demo' : `example-${scenario}`;
+  if (!def && scenario !== 'demo') return false;
+  if (preserveDamaged(storage, now)) return false; // the project list explains what happened to the saved projects first
+  const store = readStore(storage), firstRun = !store.projects.length;
+  if (firstRun || (scenario === 'demo' && !store.projects.some((p) => p.id === id))) upsertProject(store, demoProject(baseModel, now));
+  updateSamples(store, { baseModel, get: (k) => storage.getItem(k), openId: getOpenId(storage, tab), now, firstRun });
+  if (!store.projects.some((p) => p.id === id)) upsertProject(store, Object.assign(createProject({ id, name: def.name, scenario, now }, baseModel), { example: true }));
+  writeStore(storage, store); setOpenId(storage, id, tab);
+  if (LINK_STEPS.includes(q.get('step'))) try { tab?.setItem('openplan.step', q.get('step')); } catch { /* the design then opens on Coverage */ }
+  return true;
+}
+
 export function resolveModel(project, baseModel) { return project?.model ?? baseModel; }
 
 export function upsertProject(store, project) {

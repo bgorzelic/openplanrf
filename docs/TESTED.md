@@ -5,7 +5,7 @@
 | Part | State | How |
 |---|---|---|
 | Planning math | Tested on every change | Engine tests, and pinned results for every sample building. Pinned means "the same as before", not "correct": see [ACCURACY.md](ACCURACY.md) |
-| Projects saved by an earlier release | Tested on every change | Files made with v0.1.0 are opened and compared. v0.2.0 writes the same format |
+| Projects saved by an earlier release | Tested on every change | Files made with v0.1.0 are opened and compared. v0.2.0 and v0.3.0 write the same format |
 | Planner in Chromium | Tested on every change | Opened, dragged, backed up and restored in a real browser |
 | Planner in Firefox and WebKit (Safari's engine) | Tested on every change | The [same short job](../regression/browsers/smoke.mjs) as Chromium, and the answers have to match |
 | A browser without 3D graphics (WebGL) | **Designs do not open.** The project list does, and a project can still be saved to a file | Found when Firefox ran on a test machine with no screen. Most computers have WebGL, in software if there is no graphics card |

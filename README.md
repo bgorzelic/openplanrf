@@ -74,7 +74,9 @@ You don't have to write code. These are the most useful things right now:
 | Experience with sync, storage or accounts | [Help build project sharing for teams](CONTRIBUTING.md#build-project-sharing-for-teams) |
 | Ten minutes | [Try it and report what breaks](CONTRIBUTING.md#report-what-breaks) |
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md). [ROADMAP.md](ROADMAP.md) lists what we want to build next.
+New to GitHub? The [developer handbook](docs/handbook/README.md) takes you from making an account to your first change, and then shows how to build a software factory of your own. Small, ready-made tasks are labelled [good first issue](https://github.com/bgorzelic/openplanrf/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+
+The rules are in [CONTRIBUTING.md](CONTRIBUTING.md). [ROADMAP.md](ROADMAP.md) lists what we want to build next.
 
 ## Honest limits
 

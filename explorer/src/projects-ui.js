@@ -169,7 +169,6 @@ export function initProjects({ baseModel, current, failed = null, mayLeave = () 
         el('p', { class: 'pnext' }, a.text),
         el('p', { class: 'pwhen' }, `Edited ${rel(project.updatedAt, nowFn())}, kept in this browser`),
         project.demo ? el('span', { class: 'ptag' }, 'Bundled demo · synthetic site') : '',
-        project.example ? el('span', { class: 'ptag' }, 'Synthetic planning example · assumptions only') : '',
         el('div', { class: 'pgo' }, el('button', { type: 'button', class: 'pbtn', 'aria-label': `Continue ${project.name}: ${step.label}`, onclick: go }, `Continue to ${step.label}`))),
       el('div', { class: 'pcover' }), btn, pop);
     c.job = { card: c, project };
@@ -334,7 +333,7 @@ export function initProjects({ baseModel, current, failed = null, mayLeave = () 
   if (opened) {
     if (back) { back.hidden = false; back.addEventListener('click', () => { if (!mayLeave()) return; setOpenId(ls, null, tab); reload(); }); }
     const ctx = $('#ctx');
-    if (ctx) ctx.textContent = opened.demo ? 'synthetic demo campus, reference hardware' : `${opened.name} · modelled, uncalibrated`;
+    if (ctx) ctx.textContent = `${opened.name} · modelled, uncalibrated`;
   }
   render(); damageNotice(); if (failed) say(failed, true);
   // Another tab changed the list: show it. Only while this screen is up; the workspace has its own notice for the open design.

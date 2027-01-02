@@ -45,4 +45,4 @@ Commit the difference with the change that caused it, and say why in the pull re
 - **A fixed bug:** add the test that would have caught it.
 - **A source file:** some test has to use it, or `regression/tests/suite.test.mjs` fails and names it.
 - **A template:** add its id to `GROUPS` in `regression/lib/designs.mjs`, then run `--update`.
-- **A release:** if the saved formats changed since the last folder in `regression/saved/`, run `node regression/make-saved.mjs <release source> v1.2.3`. Never rewrite an older folder: people still have those files. `v0.1.0` also stands for v0.2.0, which writes the same files.
+- **A release:** if the saved formats changed since the last folder in `regression/saved/`, run `node regression/make-saved.mjs <release source> v1.2.3`. Never rewrite an older folder: people still have those files. `v0.1.0` also stands for v0.2.0 and v0.3.0, which write the same fields.

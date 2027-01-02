@@ -1536,7 +1536,7 @@ function init() {
   addEventListener('keydown', onKey);
   select(null); resize(); new ResizeObserver(() => { resize(); topoRender(); }).observe(stage); view(physDir(), biggestCampus()); tween.to.dur = 0.01; setMode('plan'); saveRender();
   const want = SS.getItem('openplan.step'); SS.removeItem('openplan.step'); // the step chosen on the project card
-  if (['flr', 'des', 'cov', 'chk', 'bom'].includes(want)) activateTab(want); else if (innerWidth > 1100 || innerWidth <= 760) activateTab(model.devices.some((d) => d.type === 'ap') ? 'cov' : 'des'); // engineering tool: the plan is the default workspace
+  if (want === '3d') setMode('physical'); else if (['flr', 'des', 'cov', 'chk', 'bom'].includes(want)) activateTab(want); else if (innerWidth > 1100 || innerWidth <= 760) activateTab(model.devices.some((d) => d.type === 'ap') ? 'cov' : 'des'); // engineering tool: the plan is the default workspace
   stage.addEventListener('pointermove', (e) => pick(e, false)); stage.addEventListener('click', (e) => pick(e, true));
 }
 function afterModelChange() {
